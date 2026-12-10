@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   QuantMiniBroker,
@@ -17,6 +18,7 @@ import {
   signConsentGrant,
   validateManifestV1,
 } from '../src/index.mjs';
+import { createQuantChatServer } from '../src/server.mjs';
 import { auditQuantChat } from '../../../scripts/license-firewall.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -803,6 +805,216 @@ describe('QuantMini Security Sandbox & Mini-Broker', () => {
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });
       }
+    });
+  });
+
+  describe('6. QuantChat HTTP Server, Hardened Headers, Static Web UI & Live Broker Endpoints', () => {
+    let server;
+    let baseUrl;
+
+    before(async () => {
+      const created = createQuantChatServer();
+      server = created.server;
+      await new Promise((resolve) => {
+        server.listen(0, '127.0.0.1', resolve);
+      });
+      const addr = server.address();
+      baseUrl = `http://127.0.0.1:${addr.port}`;
+    });
+
+    after(async () => {
+      if (server) {
+        await new Promise((resolve) => server.close(resolve));
+      }
+    });
+
+    it('serves hardened static apps/web/ assets with zero path traversal, zero emojis, and zero upstream trademarks', async () => {
+      const indexRes = await fetch(`${baseUrl}/`);
+      assert.equal(indexRes.status, 200);
+      assert.equal(indexRes.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(indexRes.headers.get('x-frame-options'), 'DENY');
+      assert.equal(indexRes.headers.get('referrer-policy'), 'no-referrer');
+      assert.match(indexRes.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
+      assert.match(indexRes.headers.get('content-type') ?? '', /^text\/html/);
+
+      const html = await indexRes.text();
+      assert.match(html, /QuantChat/);
+      assert.match(html, /\/styles\.css/);
+      assert.match(html, /\/app\.mjs/);
+      assert.match(html, /\/favicon\.svg/);
+
+      for (const [assetPath, expectedType] of [
+        ['/styles.css', 'text/css'],
+        ['/app.mjs', 'application/javascript'],
+        ['/favicon.svg', 'image/svg+xml'],
+      ]) {
+        const res = await fetch(`${baseUrl}${assetPath}`);
+        assert.equal(res.status, 200, `Expected 200 for ${assetPath}`);
+        assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+        assert.equal(res.headers.get('x-frame-options'), 'DENY');
+        assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+        assert.ok(
+          (res.headers.get('content-type') ?? '').includes(expectedType),
+          `Expected Content-Type to include ${expectedType}`,
+        );
+        const body = await res.text();
+        assert.ok(body.length > 50, `Expected non-empty content for ${assetPath}`);
+      }
+
+      // Path traversal must fail closed (raw request bypassing client URL normalization)
+      const addr = server.address();
+      const traversalStatus = await new Promise((resolve, reject) => {
+        const req = http.request(
+          { host: '127.0.0.1', port: addr.port, path: '/%2e%2e/package.json', method: 'GET' },
+          (res) => {
+            res.resume();
+            resolve(res.statusCode);
+          },
+        );
+        req.on('error', reject);
+        req.end();
+      });
+      assert.equal(traversalStatus, 403);
+
+      const missingRes = await fetch(`${baseUrl}/package.json`);
+      assert.equal(missingRes.status, 404);
+
+      // Zero emojis & zero upstream trademarks across apps/web/
+      const webDir = path.join(REPO_ROOT, 'apps', 'web');
+      const emojiRegex = /\p{Extended_Pictographic}/u;
+      const trademarkRegex = /\b(?:wechat|snapchat|dimina|didi|openim|bluesky)\b/i;
+      for (const file of ['index.html', 'styles.css', 'app.mjs', 'favicon.svg']) {
+        const content = fs.readFileSync(path.join(webDir, file), 'utf8');
+        assert.equal(emojiRegex.test(content), false, `Found Unicode emoji in apps/web/${file}`);
+        assert.equal(trademarkRegex.test(content), false, `Found upstream trademark in apps/web/${file}`);
+      }
+    });
+
+    it('serves /health and /v1/mini/crl with hardened security headers', async () => {
+      const healthRes = await fetch(`${baseUrl}/health`);
+      assert.equal(healthRes.status, 200);
+      assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
+      assert.equal(healthRes.headers.get('referrer-policy'), 'no-referrer');
+      const health = await healthRes.json();
+      assert.equal(health.ok, true);
+      assert.equal(health.service, 'quant-chat/mini-broker');
+      assert.ok(health.crlCount >= 1);
+
+      const crlRes = await fetch(`${baseUrl}/v1/mini/crl`);
+      assert.equal(crlRes.status, 200);
+      const crl = await crlRes.json();
+      assert.equal(crl.ok, true);
+      assert.ok(Array.isArray(crl.entries));
+      assert.ok(crl.entries.some((e) => e.targetId === 'shady-scraper' && e.level === 'L3_KILL'));
+    });
+
+    it('verifies signed bundles via /v1/mini/verify and rejects 1-byte tampered bundles fail-closed', async () => {
+      const okRes = await fetch(`${baseUrl}/v1/mini/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appId: 'city-bite', sub: 'qid-arpita-01', deviceId: 'web-shell-01' }),
+      });
+      assert.equal(okRes.status, 200);
+      const okBody = await okRes.json();
+      assert.equal(okBody.ok, true);
+      assert.equal(okBody.verified, true);
+      assert.equal(okBody.appId, 'city-bite');
+      assert.equal(okBody.trustBadge.label, 'Verified Business');
+      assert.ok(okBody.sessionId);
+      assert.match(okBody.enforcedCsp, /default-src 'none'/);
+
+      // 1-byte tampered ZIP fails closed
+      const tamperRes = await fetch(`${baseUrl}/v1/mini/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appId: 'city-bite', tamperTest: true }),
+      });
+      assert.equal(tamperRes.status, 403);
+      const tamperBody = await tamperRes.json();
+      assert.equal(tamperBody.ok, false);
+      assert.equal(tamperBody.verified, false);
+      assert.ok(tamperBody.error.code);
+    });
+
+    it('enforces fail-closed /v1/mini/consent and mints scoped capability JWTs on explicit approval', async () => {
+      const verifyRes = await fetch(`${baseUrl}/v1/mini/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appId: 'city-bite', sub: 'qid-arpita-01', deviceId: 'web-shell-01' }),
+      });
+      const { sessionId } = await verifyRes.json();
+
+      // Explicit deny fails closed
+      const denyRes = await fetch(`${baseUrl}/v1/mini/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, capabilities: ['location.city'], decision: 'deny' }),
+      });
+      assert.equal(denyRes.status, 403);
+      const denyBody = await denyRes.json();
+      assert.equal(denyBody.decision, 'denied');
+      assert.equal(denyBody.error.code, 'CONSENT_USER_DENIED');
+
+      // Blocked v1 capability rejected fail-closed
+      const blockedRes = await fetch(`${baseUrl}/v1/mini/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId, capabilities: ['contact.read'], decision: 'approve' }),
+      });
+      assert.equal(blockedRes.status, 403);
+      const blockedBody = await blockedRes.json();
+      assert.equal(blockedBody.error.code, 'CAPABILITY_BLOCKED_IN_V1');
+
+      // payment.inapp with remember: true rejected fail-closed
+      const rememberPayRes = await fetch(`${baseUrl}/v1/mini/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          capabilities: ['payment.inapp'],
+          decision: 'approve',
+          remember: true,
+        }),
+      });
+      assert.equal(rememberPayRes.status, 403);
+      const rememberPayBody = await rememberPayRes.json();
+      assert.equal(rememberPayBody.error.code, 'CONSENT_PAYMENT_REMEMBER_FORBIDDEN');
+
+      // Approved location.city with declared HTTPS origin succeeds
+      const approveRes = await fetch(`${baseUrl}/v1/mini/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          capabilities: ['location.city'],
+          decision: 'approve',
+          targetUrl: 'https://api.citybite.example/v1/nearby',
+        }),
+      });
+      assert.equal(approveRes.status, 200);
+      const approveBody = await approveRes.json();
+      assert.equal(approveBody.ok, true);
+      assert.equal(approveBody.decision, 'approved');
+      assert.ok(approveBody.token);
+      assert.equal(approveBody.claims.ttl_seconds, 900);
+      assert.equal(approveBody.egressCheck.authorized, true);
+
+      // Approved payment.inapp without remember succeeds with <=5m TTL (300s)
+      const payRes = await fetch(`${baseUrl}/v1/mini/consent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId,
+          capabilities: ['payment.inapp'],
+          decision: 'approve',
+          remember: false,
+        }),
+      });
+      assert.equal(payRes.status, 200);
+      const payBody = await payRes.json();
+      assert.equal(payBody.ok, true);
+      assert.equal(payBody.claims.ttl_seconds, 300);
     });
   });
 });
