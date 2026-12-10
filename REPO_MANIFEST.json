@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-chat",
+  "wave": "W3",
+  "role": "QuantChat — Sovereign Superapp Shell (Centrifugo + Tuwunel E2EE Messaging, LiveKit HD Calls & QuantMini Security Sandbox)",
+  "domains": [
+    "chat.quantrinity.in"
+  ],
+  "ports": {
+    "web": 3013,
+    "api": 4280,
+    "miniBroker": 4281
+  },
+  "databases": [
+    "quant_chat"
+  ],
+  "natsPrefix": "quant.chat",
+  "mcpEndpoint": "/mcp",
+  "upstreams": [
+    {
+      "repo": "centrifugal/centrifugo",
+      "license": "Apache-2.0",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "matrix-construct/tuwunel",
+      "license": "Apache-2.0",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "livekit/livekit",
+      "license": "Apache-2.0",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "didi/dimina",
+      "license": "Apache-2.0",
+      "pattern": "soft-fork"
+    },
+    {
+      "repo": "matrix-org/matrix-js-sdk",
+      "license": "Apache-2.0",
+      "pattern": "pinned-lib"
+    }
+  ]
+}

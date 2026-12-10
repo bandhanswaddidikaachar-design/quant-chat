@@ -1,0 +1,46 @@
+name: quant-chat CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quant-chat-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  license-ee-firewall:
+    uses: quantrinitylab/quant-platform/.github/workflows/reusable-quant-ci.yml@93ca0b49ba09013b070c06d13e6bb9a41b1f5d1f
+    permissions:
+      contents: read
+    with:
+      repo_name: quant-chat
+      node-version: "24"
+      run-typecheck: false
+      run-tests: true
+      run-build: false
+
+  mini-broker-and-firewall:
+    name: QuantMini Sandbox Tests & AGPL/EE Firewall
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout quant-chat
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Enforce Local AGPL / openim-sdk-core / EE Firewall
+        run: node scripts/license-firewall.mjs
+
+      - name: Run QuantMini Security Sandbox Test Suite
+        run: node --test services/mini-broker/tests/mini-broker.test.mjs

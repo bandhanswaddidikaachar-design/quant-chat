@@ -1,0 +1,38 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION — quant-chat
+==============================================================
+This repository adheres strictly to the QuantOS Permissive License Policy
+(ADR-023) and the ADR-031 standalone repository boundary.
+
+EXPLICIT BAN NOTICE:
+- openimsdk/openim-sdk-core (AGPL-3.0), Element X (AGPL-3.0), Redis >= 7.4
+  (RSAL/SSPL), MinIO (AGPL/BSL), and Grafana (AGPL) are STRICTLY PROHIBITED
+  and blocked by CI license-firewall enforcement.
+
+All approved permissive upstream components (100% Apache-2.0 / MIT):
+
+1. centrifugal/centrifugo
+   - License: Apache-2.0
+   - Integration: SIDECAR (real-time pub/sub, typing, presence, ephemeral snaps,
+     kill-switch push)
+   - Upstream: https://github.com/centrifugal/centrifugo
+
+2. matrix-construct/tuwunel
+   - License: Apache-2.0
+   - Integration: SIDECAR (Matrix DAG persistent store & E2EE federation)
+   - Upstream: https://github.com/matrix-construct/tuwunel
+
+3. livekit/livekit
+   - License: Apache-2.0
+   - Integration: SIDECAR (WebRTC SFU for 1:1 & group HD voice/video calls)
+   - Upstream: https://github.com/livekit/livekit
+
+4. didi/dimina
+   - License: Apache-2.0
+   - Integration: SOFT-FORK (QuantMini dual-thread Mini-App runtime shell;
+     all upstream DiDi/Dimina trademarks removed from QuantChat UI surfaces)
+   - Upstream: https://github.com/didi/dimina
+
+5. matrix-org/matrix-js-sdk
+   - License: Apache-2.0
+   - Integration: PINNED-LIB (Matrix client & Olm/Megolm E2EE SDK)
+   - Upstream: https://github.com/matrix-org/matrix-js-sdk
