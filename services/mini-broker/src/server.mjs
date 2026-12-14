@@ -35,11 +35,11 @@ export const DEFAULT_SECURITY_HEADERS = Object.freeze({
 
 const STATIC_CSP = [
   "default-src 'none'",
-  "script-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
   "base-uri 'none'",
   "form-action 'self'",
