@@ -13,6 +13,22 @@ export const ALLOWED_SPDX = new Set([
   'MPL-2.0',
 ]);
 
+// ADR-032 (owner directive 2026-12-18): narrow, named exception for the
+// standalone QuantChat Signal deep-fork repos. They live OUTSIDE this repo,
+// remain AGPL-3.0-only, and are NOT exempted from AGPL obligations; this
+// allowlist is documentation only and never relaxes the default AGPL/GPL
+// ban enforced below for quant-chat and every other repo.
+export const ALLOWED_AGPL_REPOS = new Set([
+  'bandhanswaddidikaachar-design/quant-chat-android',
+  'bandhanswaddidikaachar-design/quant-chat-desktop',
+  'bandhanswaddidikaachar-design/quant-chat-server',
+  'bandhanswaddidikaachar-design/quant-chat-ios',
+]);
+
+export function isAdr032AllowedAgplRepo(repoFullName) {
+  return ALLOWED_AGPL_REPOS.has(String(repoFullName ?? '').trim().toLowerCase());
+}
+
 export const BANNED_LICENSE_PATTERNS = [
   /\bAGPL(?:-|\b)/i,
   /\bGPL(?:-|\b)/i,

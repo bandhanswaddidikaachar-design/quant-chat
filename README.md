@@ -9,6 +9,20 @@ Standalone repository for **QuantChat** — Quantrinity's high-speed communicati
 - `quant-platform` supplies only shared spine contracts (`@quant/id-sdk`, `@quant/sign`, `@quant/trust-sdk`, `@quant/pay`, `@quant/notify`, reusable CI workflows, and spine infra).
 - **100% Permissive Stack (ADR-023):** Built exclusively on Apache-2.0 / MIT components (`centrifugal/centrifugo`, `matrix-construct/tuwunel`, `livekit/livekit`, `didi/dimina`, `matrix-org/matrix-js-sdk`). `openimsdk/openim-sdk-core` (AGPL-3.0) and all AGPL/GPL/SSPL/RSAL/BSL packages are strictly banned and enforced by CI.
 
+## QuantChat Architecture
+
+QuantChat is split into separate standalone repositories so the permissive web shell never mixes with AGPL code:
+
+- **Native messaging clients (AGPL-3.0-only Signal deep-forks, separate repos):**
+  - **Android (created Wave 31C):** https://github.com/bandhanswaddidikaachar-design/quant-chat-android (fork of `signalapp/Signal-Android`; primary client).
+  - **Desktop:** `quant-chat-desktop` (fork of `signalapp/Signal-Desktop`, pending).
+  - **Server:** `quant-chat-server` (fork of `signalapp/Signal-Server`, pending).
+  - **iOS:** `quant-chat-ios` (fork of `signalapp/Signal-iOS`, pending Apple tooling).
+- **Web/PWA superapp shell (this repo, Apache-2.0):** QuantID SSO, QR router, Official Accounts directory, QuantMini sandbox (`mini-broker` + `dimina`), and Stage-3 payment links. Contains zero AGPL code.
+- **Policy:** ADR-032 (`.brain/DECISIONS.md`) grants a narrow, named AGPL exception for those four fork repos only. `scripts/license-firewall.mjs` keeps the default AGPL/GPL ban for `quant-chat`; `ALLOWED_AGPL_REPOS` is documentation only and does not weaken the firewall.
+- **Dependencies:** `signalapp/libsignal` is consumed pinned/unmodified (AGPL-3.0); `signalapp/Signal-TLS-Proxy` (MIT) is used unmodified.
+- **Deep-fork plan:** `C:\antigravity\quant-os\.brain\research\quantchat-signal-deepfork.md`.
+
 ## Directory Layout
 
 - `infra/spike-compose.yml` — Pinned Stage-1 spike (`S1-06`) sidecar stack (`Centrifugo` + `Tuwunel` + `LiveKit`, 100% Apache-2.0).
