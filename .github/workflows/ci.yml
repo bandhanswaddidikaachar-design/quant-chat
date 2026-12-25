@@ -360,3 +360,59 @@ jobs:
           TAURI_ENV_PLATFORM: ios
       # Simulator target: no Apple account or signing certificate needed.
       - run: pnpm tauri ios build --debug --target aarch64-sim --config '{"build":{"beforeBuildCommand":""}}'
+
+  # Two-user browser test. The API runs locally (workerd, throwaway D1/R2/secrets), never
+  # against production. Contract with apps/client: the `build:web` and `test:e2e:web`
+  # scripts. The test gets QC_API_URL and QC_ADMIN_TOKEN and serves the bundle itself.
+  web-e2e:
+    name: Web two-user test (local API)
+    needs: changes
+    if: needs.changes.outputs.client == 'true' || needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      QC_API_URL: http://127.0.0.1:8787
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Start the API locally
+        working-directory: apps/api
+        run: |
+          pnpm install --frozen-lockfile
+          admin=$(openssl rand -hex 24)
+          printf 'TOKEN_SECRET=%s\nADMIN_TOKEN=%s\n' "$(openssl rand -hex 32)" "$admin" > .dev.vars
+          echo "QC_ADMIN_TOKEN=$admin" >> "$GITHUB_ENV"
+          CI=true pnpm exec wrangler d1 migrations apply quantchat --local
+          nohup pnpm exec wrangler dev --ip 127.0.0.1 --port 8787 > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 60); do
+            curl -s -o /dev/null "$QC_API_URL/" && break
+            sleep 2
+          done
+          curl -fsS -X POST "$QC_API_URL/admin/invite" -H "x-admin-token: $admin" \
+            -H 'content-type: application/json' -d '{"email":"harness@example.test"}' | grep -q '"success":true'
+      - name: Look for the web test
+        id: web
+        working-directory: apps/client
+        run: |
+          has=$(node -p "Boolean(require('./package.json').scripts['test:e2e:web'])")
+          echo "present=$has" >> "$GITHUB_OUTPUT"
+          if [ "$has" != true ]; then echo "::notice::No test:e2e:web script yet; only the local API was checked"; fi
+      - name: Build the web bundle and run the test
+        if: steps.web.outputs.present == 'true'
+        working-directory: apps/client
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm run build:web
+          pnpm run test:e2e:web
+      - name: API log
+        if: failure()
+        run: cat "$RUNNER_TEMP/api.log" || true
