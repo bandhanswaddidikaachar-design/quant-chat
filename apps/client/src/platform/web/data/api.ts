@@ -69,10 +69,12 @@ export const refreshTokens = (staleToken: string): Promise<void> => {
     if (!session) throw new ApiError(401, LOGIN_AGAIN)
     if (session.token !== staleToken) return
     const result = await send('POST', 'oauth/anyTenant/refresh', { body: { refreshToken: session.refreshToken } })
-    if (result.code !== 200) {
+    // Only a rejected token ends the session. A server error must not delete the local history.
+    if (result.code === 401) {
       signOutLocally()
       throw new ApiError(401, LOGIN_AGAIN)
     }
+    if (result.code !== 200) throw new ApiError(result.code ?? 0, result.msg || NETWORK_ERROR)
     const data = result.data as { token: string; refreshToken: string }
     writeSession({ uid: session.uid, token: data.token, refreshToken: data.refreshToken })
   }
