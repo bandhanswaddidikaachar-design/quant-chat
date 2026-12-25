@@ -1,0 +1,46 @@
+name: quant-chat web bundle
+
+# Builds the browser app against the production API so it can be deployed with
+# apps/client/wrangler.web.jsonc. It does not deploy and uses no secrets.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/client/**', '.github/workflows/web-bundle.yml']
+  pull_request:
+    branches: [main]
+    paths: ['apps/client/**', '.github/workflows/web-bundle.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: Web bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quantchat-web
+          path: apps/client/dist-web
+          if-no-files-found: error
+          retention-days: 7
