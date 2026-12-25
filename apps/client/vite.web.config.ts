@@ -43,6 +43,9 @@ const BOOT_SCRIPT = `if (localStorage.getItem('qc-web-session') && location.path
 }
 `
 
+// Vant lists a CDN copy of its icon font after the inlined one. The CSP refuses it, so it is removed.
+const CDN_FONT = /,\s*url\(["']?(?:https?:)?\/\/at\.alicdn\.com\/[^)]*\)\s*format\(["']?woff["']?\)/g
+
 const webPlugin = (apiUrl: string): Plugin => {
   const api = new URL(apiUrl)
   const socket = `${api.protocol === 'https:' ? 'wss:' : 'ws:'}//${api.host}`
@@ -59,6 +62,14 @@ const webPlugin = (apiUrl: string): Plugin => {
     "base-uri 'self'",
     "frame-ancestors 'none'"
   ].join('; ')
+  const headers = [
+    '/*',
+    `  Content-Security-Policy: ${csp}`,
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: no-referrer',
+    '  Permissions-Policy: geolocation=(), camera=(), microphone=()',
+    ''
+  ].join('\n')
   const routesId = 'virtual:qc-routes'
 
   return {
@@ -80,17 +91,17 @@ const webPlugin = (apiUrl: string): Plugin => {
     transformIndexHtml() {
       return [{ tag: 'script', attrs: { src: '/web-boot.js' }, injectTo: 'head-prepend' }]
     },
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: BOOT_SCRIPT })
-      const headers = [
-        '/*',
-        `  Content-Security-Policy: ${csp}`,
-        '  X-Content-Type-Options: nosniff',
-        '  Referrer-Policy: no-referrer',
-        '  Permissions-Policy: geolocation=(), camera=(), microphone=()',
-        ''
-      ].join('\n')
-      this.emitFile({ type: 'asset', fileName: '_headers', source: headers })
+    generateBundle: {
+      // After the CSS assets exist.
+      order: 'post',
+      handler(_options, bundle) {
+        for (const asset of Object.values(bundle)) {
+          if (asset.type !== 'asset' || !asset.fileName.endsWith('.css')) continue
+          asset.source = String(asset.source).replace(CDN_FONT, '')
+        }
+        this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: BOOT_SCRIPT })
+        this.emitFile({ type: 'asset', fileName: '_headers', source: headers })
+      }
     }
   }
 }

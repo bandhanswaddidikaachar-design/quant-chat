@@ -1,5 +1,6 @@
 /** Local message history in IndexedDB, one database per account; the counterpart of the Rust SQLite store. */
 import { request } from './api'
+import { readSession } from './session'
 
 export type WireMessage = {
   fromUser: { uid: string; nickname?: string | null }
@@ -46,6 +47,8 @@ export const useAccount = (uid: string) => {
 }
 
 const open = () => {
+  // After a reload the app reads history before it restores the login.
+  account ||= readSession()?.uid ?? ''
   if (!account) return Promise.reject(new Error('Please log in again'))
   database ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open(PREFIX + account, 1)
