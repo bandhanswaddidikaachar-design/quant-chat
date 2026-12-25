@@ -10,6 +10,7 @@ import { MittEnum, MessageStatusEnum, MsgEnum, RoomTypeEnum, StoresEnum, TauriCo
 import type { MarkItemType, MessageType, RevokedMsgType, SessionItem } from '@/services/types'
 import { useGlobalStore } from '@/stores/global.ts'
 import { useFeedStore } from '@/stores/feed.ts'
+import { useI18nGlobal } from '@/services/i18n'
 import { useGroupStore } from '@/stores/group.ts'
 import { useUserStore } from '@/stores/user.ts'
 import { getSessionDetail, markMsgRead } from '@/utils/ImRequestUtils'
@@ -497,7 +498,7 @@ export const useChatStore = defineStore(
           }
         },
         {
-          customErrorMessage: '获取消息列表失败',
+          customErrorMessage: useI18nGlobal().t('chatStore.getMessageListFailed'),
           errorType: ErrorType.Network
         }
       )
@@ -552,7 +553,7 @@ export const useChatStore = defineStore(
               )
             : undefined
         const data: any = await invokeWithErrorHandler(TauriCommand.LIST_CONTACTS, undefined, {
-          customErrorMessage: '获取会话列表失败',
+          customErrorMessage: useI18nGlobal().t('chatStore.getSessionListFailed'),
           errorType: ErrorType.Network
         }).catch(() => {
           sessionOptions.isLoading = false
@@ -730,10 +731,10 @@ export const useChatStore = defineStore(
         const formattedText =
           msg.message.type === MsgEnum.RECALL
             ? session.type === RoomTypeEnum.GROUP
-              ? `${lastMsgUserName}:撤回了一条消息`
+              ? useI18nGlobal().t('chatStore.groupRecallOneMessage', { name: lastMsgUserName })
               : msg.fromUser.uid === userStore.userInfo!.uid
-                ? '你撤回了一条消息'
-                : '对方撤回了一条消息'
+                ? useI18nGlobal().t('chatStore.youRecalledOneMessage')
+                : useI18nGlobal().t('chatStore.otherRecalledOneMessage')
             : renderReplyContent(
                 lastMsgUserName,
                 msg.message.type,
@@ -848,7 +849,7 @@ export const useChatStore = defineStore(
             }
           },
           {
-            customErrorMessage: '保存消息标记',
+            customErrorMessage: useI18nGlobal().t('chatStore.saveMessageMarkFailed'),
             errorType: ErrorType.Client
           }
         )
@@ -944,29 +945,29 @@ export const useChatStore = defineStore(
           // 当前用户是撤回操作执行者
           if (data.recallUid === senderUid) {
             // 自己的视角
-            recallMessageBody = '你撤回了一条消息'
+            recallMessageBody = useI18nGlobal().t('chatStore.youRecalledOneMessage')
           } else {
             // 撤回他人的消息
-            recallMessageBody = `你撤回了${senderName}的一条消息`
+            recallMessageBody = useI18nGlobal().t('chatStore.youRecalledOtherMessage', { name: senderName })
           }
         } else {
           // 当前用户不是撤回操作执行者
           if (isGroup) {
             // 群聊下，展示撤回人昵称
-            const recallerLabel = recallerName || '对方'
+            const recallerLabel = recallerName || useI18nGlobal().t('chatStore.otherParty')
             if (isSenderCurrentUser) {
-              recallMessageBody = `${recallerLabel}撤回了你的一条消息`
+              recallMessageBody = useI18nGlobal().t('chatStore.groupRecalledYourMessage', { name: recallerLabel })
             } else {
-              recallMessageBody = `${recallerLabel}撤回了一条消息`
+              recallMessageBody = useI18nGlobal().t('chatStore.groupRecalledMessage', { name: recallerLabel })
             }
           } else {
             // 非群聊保持原有单聊逻辑
             if (isSenderCurrentUser) {
               // 当前用户是被撤回消息的发送者（被撤回者视角）
-              recallMessageBody = '对方撤回了你的一条消息'
+              recallMessageBody = useI18nGlobal().t('chatStore.otherRecalledYourMessage')
             } else {
               // 当前用户是旁观者（其他成员视角）
-              recallMessageBody = '对方撤回了一条消息'
+              recallMessageBody = useI18nGlobal().t('chatStore.otherRecalledOneMessage')
             }
           }
         }
@@ -985,7 +986,7 @@ export const useChatStore = defineStore(
               messageBody: recallMessageBody
             },
             {
-              customErrorMessage: '更新撤回消息状态失败',
+              customErrorMessage: useI18nGlobal().t('chatStore.updateRecallStatusFailed'),
               errorType: ErrorType.Client
             }
           )
@@ -1009,7 +1010,7 @@ export const useChatStore = defineStore(
         for (const id of messageList) {
           const msg = currentMessageMap.value?.[id]
           if (msg) {
-            msg.message.body.reply.body = '原消息已被撤回'
+            msg.message.body.reply.body = useI18nGlobal().t('chatStore.originalMessageRecalled')
           }
         }
       }

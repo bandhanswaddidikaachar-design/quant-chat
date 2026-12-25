@@ -1,0 +1,33 @@
+{
+  "messageStrategy": {
+    "uploadNotSupported": "该消息类型不支持文件上传",
+    "contentTooLong": "消息内容超过限制500，请分段发送",
+    "imageFormatNotSupported": "仅支持 JPEG、PNG、WebP 格式的图片",
+    "imageTooLarge": "图片大小不能超过2MB",
+    "imageLoadFailed": "图片加载失败",
+    "imagePreviewFailed": "图片预览失败",
+    "fileNotExist": "文件不存在",
+    "getUploadLinkFailed": "获取上传链接失败，请重试",
+    "fileUploadFailed": "文件上传失败，请重试",
+    "invalidLocationData": "无效的位置数据，缺少必要字段",
+    "invalidLocationFormat": "位置数据格式错误，必须是有效的JSON",
+    "fileTooLarge": "文件大小不能超过500MB",
+    "readFileFailed": "无法读取文件，请检查文件是否存在",
+    "selectFile": "请选择要发送的文件",
+    "getFileUploadLinkFailed": "获取文件上传链接失败，请重试",
+    "invalidEmojiUrl": "无效的表情包URL",
+    "videoFormatNotSupported": "仅支持 MP4/MOV/AVI/WMV 格式的视频",
+    "videoTooLarge": "视频大小不能超过50MB",
+    "blobUrlExtractFailed": "无法提取视频 Blob URL",
+    "blobVideoCreateFailed": "无法从 Blob URL 创建视频文件",
+    "videoReadFailed": "无法读取视频文件，请检查文件路径是否正确",
+    "getThumbnailUploadLinkFailed": "获取缩略图上传链接失败，请重试",
+    "thumbnailUploadFailed": "缩略图上传失败，请重试",
+    "getVideoUploadLinkFailed": "获取视频上传链接失败",
+    "invalidVideoUrl": "检查是否是有效的视频URL",
+    "unsupportedMessageType": "暂不支持该类型消息",
+    "methodNotImplemented": "方法暂未实现",
+    "getVoiceUploadLinkFailed": "获取语音上传链接失败，请重试",
+    "voiceUploadFailed": "语音文件上传失败，请重试"
+  }
+}

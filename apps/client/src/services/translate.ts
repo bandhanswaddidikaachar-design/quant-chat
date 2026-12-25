@@ -1,6 +1,7 @@
 import { fetch } from '@tauri-apps/plugin-http'
 import { AppException } from '@/common/exception.ts'
 import { getSettings } from '@/services/tauriCommand'
+import { useI18nGlobal } from '@/services/i18n'
 import type { TranslateProvider } from './types.ts'
 
 // 入参、翻译平台
@@ -28,7 +29,7 @@ export const translateText = async (
   text: string,
   provider: TranslateProvider = 'tencent'
 ): Promise<TranslateResult> => {
-  if (!text?.trim()) throw new AppException('翻译文本不能为空')
+  if (!text?.trim()) throw new AppException(useI18nGlobal().t('logic2-hooks.translate.emptyText'))
   const settings = await getSettings()
   const resp = await fetch(`${settings.backend.base_url}/system/anyTenant/translate/text`, {
     method: 'POST',
@@ -36,7 +37,9 @@ export const translateText = async (
     body: JSON.stringify({ text, provider })
   })
   const json = (await resp.json()) as { code?: number; data?: BackendTranslateResponse; msg?: string }
-  if (!json || json.code !== 200 || !json.data) throw new AppException(json?.msg || '翻译失败')
+  if (!json || json.code !== 200 || !json.data) {
+    throw new AppException(json?.msg || useI18nGlobal().t('logic2-hooks.translate.failed'))
+  }
   return { text: json.data.text, provider: json.data.provider }
 }
 
@@ -50,7 +53,7 @@ export const translateTextStream = async (
   provider: TranslateProvider = 'tencent',
   onSegment?: (seg: string) => void
 ): Promise<TranslateResult> => {
-  if (!text?.trim()) throw new AppException('翻译文本不能为空')
+  if (!text?.trim()) throw new AppException(useI18nGlobal().t('logic2-hooks.translate.emptyText'))
   const settings = await getSettings()
   const url = `${settings.backend.base_url}/system/anyTenant/translate/stream?text=${encodeURIComponent(text)}&provider=${encodeURIComponent(provider)}`
   return new Promise<TranslateResult>((resolve, reject) => {
@@ -67,7 +70,7 @@ export const translateTextStream = async (
     })
     es.addEventListener('error', () => {
       es.close()
-      reject(new AppException('流式翻译失败'))
+      reject(new AppException(useI18nGlobal().t('logic2-hooks.translate.streamFailed')))
     })
   })
 }
@@ -81,7 +84,7 @@ export const translateTextSegments = async (
   text: string,
   provider: TranslateProvider = 'tencent'
 ): Promise<{ segments: string[]; provider: string }> => {
-  if (!text?.trim()) throw new AppException('翻译文本不能为空')
+  if (!text?.trim()) throw new AppException(useI18nGlobal().t('logic2-hooks.translate.emptyText'))
   const settings = await getSettings()
   const resp = await fetch(`${settings.backend.base_url}/system/anyTenant/translate/segment`, {
     method: 'POST',
@@ -89,6 +92,8 @@ export const translateTextSegments = async (
     body: JSON.stringify({ text, provider })
   })
   const json = (await resp.json()) as { code?: number; data?: BackendTranslateSegmentsResponse; msg?: string }
-  if (!json || json.code !== 200 || !json.data) throw new AppException(json?.msg || '翻译失败')
+  if (!json || json.code !== 200 || !json.data) {
+    throw new AppException(json?.msg || useI18nGlobal().t('logic2-hooks.translate.failed'))
+  }
   return { segments: json.data.segments, provider: json.data.provider }
 }

@@ -7,6 +7,7 @@ import { useFileDownloadStore } from '@/stores/fileDownload'
 import { useImageViewer as useImageViewerStore } from '@/stores/imageViewer'
 import type { FilesMeta } from '@/services/types'
 import { extractFileName } from '@/utils/Formatting'
+import { useI18nGlobal } from '@/services/i18n'
 import { getFilesMeta } from '@/utils/PathUtil'
 
 type WorkerResponse = {
@@ -38,7 +39,7 @@ const ensureWorker = () => {
     workerRequests.delete(url)
 
     if (!success || !buffer) {
-      request.reject(new Error(error || '下载失败'))
+      request.reject(new Error(error || useI18nGlobal().t('logic2-hooks.useImageViewer.downloadFailed')))
       return
     }
 
@@ -55,7 +56,7 @@ const ensureWorker = () => {
 const downloadImageWithWorker = (url: string, fileName: string) => {
   ensureWorker()
   if (!imageDownloadWorker) {
-    return Promise.reject(new Error('Web Worker 不可用'))
+    return Promise.reject(new Error(useI18nGlobal().t('logic2-hooks.useImageViewer.workerUnavailable')))
   }
 
   const existing = workerRequests.get(url)

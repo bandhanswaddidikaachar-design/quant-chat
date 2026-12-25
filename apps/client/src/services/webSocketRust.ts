@@ -74,7 +74,7 @@ class ListenerController {
     try {
       await Promise.race([
         Promise.all(cleanupPromises),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('清理超时')), 5000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Cleanup timed out')), 5000))
       ])
     } catch (err) {
       warn(`[ListenerController] 部分监听器清理可能未完成: ${err}`)

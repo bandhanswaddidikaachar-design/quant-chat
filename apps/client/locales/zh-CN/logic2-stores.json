@@ -1,0 +1,44 @@
+{
+  "botStore": {
+    "readmeChinese": "README (中文)",
+    "markdownDocument": "Markdown 文档",
+    "externalLink": "外部链接",
+    "previewingModel": "正在预览模型"
+  },
+  "chatStore": {
+    "groupRecallOneMessage": "{name}:撤回了一条消息",
+    "youRecalledOneMessage": "你撤回了一条消息",
+    "otherRecalledOneMessage": "对方撤回了一条消息",
+    "youRecalledOtherMessage": "你撤回了{name}的一条消息",
+    "groupRecalledYourMessage": "{name}撤回了你的一条消息",
+    "groupRecalledMessage": "{name}撤回了一条消息",
+    "otherRecalledYourMessage": "对方撤回了你的一条消息",
+    "otherParty": "对方",
+    "originalMessageRecalled": "原消息已被撤回",
+    "getMessageListFailed": "获取消息列表失败",
+    "getSessionListFailed": "获取会话列表失败",
+    "saveMessageMarkFailed": "保存消息标记",
+    "updateRecallStatusFailed": "更新撤回消息状态失败"
+  },
+  "fileDownloadStore": {
+    "requestFailed": "下载失败: {status} {statusText}",
+    "noReadableStream": "无法读取响应流",
+    "downloadFailed": "下载失败",
+    "fileDownloadError": "文件下载失败: {message}",
+    "unknownError": "未知错误",
+    "saveFailed": "保存失败"
+  },
+  "downloadQueueStore": {
+    "allFiles": "所有文件",
+    "saveFailed": "保存失败"
+  },
+  "emojiStore": {
+    "addSuccess": "添加表情成功"
+  },
+  "scannerStore": {
+    "initFailed": "初始化扫描器失败",
+    "selectDirectoryFirst": "请先选择目录",
+    "startingScan": "开始扫描...",
+    "getDirectoryInfoFailed": "获取目录信息失败"
+  }
+}

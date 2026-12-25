@@ -3,6 +3,8 @@
  * 提供图片格式检测、转换、处理等功能
  */
 
+import { useI18nGlobal } from '@/services/i18n'
+
 /**
  * 图片信息类型
  */
@@ -72,7 +74,7 @@ export const imageUrlToUint8Array = async (imageUrl: string): Promise<Uint8Array
         // 获取 2D 上下文并绘制图片
         const ctx = canvas.getContext('2d')
         if (!ctx) {
-          reject(new Error('无法获取 Canvas 上下文'))
+          reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.canvasContextUnavailable')))
           return
         }
 
@@ -81,7 +83,7 @@ export const imageUrlToUint8Array = async (imageUrl: string): Promise<Uint8Array
         // 将 canvas 转换为 PNG 格式的 blob
         canvas.toBlob((blob) => {
           if (!blob) {
-            reject(new Error('图片转换失败'))
+            reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.imageConvertFailed')))
             return
           }
 
@@ -92,7 +94,7 @@ export const imageUrlToUint8Array = async (imageUrl: string): Promise<Uint8Array
             resolve(new Uint8Array(arrayBuffer))
           }
           reader.onerror = () => {
-            reject(new Error('读取图片数据失败'))
+            reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.readImageFailed')))
           }
           reader.readAsArrayBuffer(blob)
         }, 'image/png') // 强制转换为 PNG 格式
@@ -102,7 +104,7 @@ export const imageUrlToUint8Array = async (imageUrl: string): Promise<Uint8Array
     }
 
     img.onerror = () => {
-      reject(new Error('图片加载失败'))
+      reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.imageLoadFailed')))
     }
 
     // 处理跨域问题
@@ -133,7 +135,7 @@ export const rgbaToFile = async (
       const ctx = canvas.getContext('2d')
 
       if (!ctx) {
-        reject(new Error('无法创建 Canvas 上下文'))
+        reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.canvasContextUnavailable')))
         return
       }
 
@@ -158,7 +160,7 @@ export const rgbaToFile = async (
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error('Canvas 转换为 Blob 失败'))
+            reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.canvasToBlobFailed')))
             return
           }
 
@@ -190,7 +192,7 @@ export const rgbaToUint8Array = async (imageData: Uint8Array, width: number, hei
       const ctx = canvas.getContext('2d')
 
       if (!ctx) {
-        reject(new Error('无法创建 Canvas 上下文'))
+        reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.canvasContextUnavailable')))
         return
       }
 
@@ -215,7 +217,7 @@ export const rgbaToUint8Array = async (imageData: Uint8Array, width: number, hei
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error('Canvas 转换为 Blob 失败'))
+            reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.canvasToBlobFailed')))
             return
           }
 
@@ -225,7 +227,7 @@ export const rgbaToUint8Array = async (imageData: Uint8Array, width: number, hei
             resolve(new Uint8Array(arrayBuffer))
           }
           reader.onerror = () => {
-            reject(new Error('读取图片数据失败'))
+            reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.readImageFailed')))
           }
           reader.readAsArrayBuffer(blob)
         },
@@ -309,7 +311,7 @@ export const getImageDimensions = async (
       if (shouldRevokeUrl && previewUrl) {
         URL.revokeObjectURL(previewUrl)
       }
-      reject(new Error('图片加载失败'))
+      reject(new Error(useI18nGlobal().t('logic2-hooks.imageUtils.imageLoadFailed')))
     }
   })
 }

@@ -24,6 +24,7 @@ import { globalFileUploadQueue } from './useFileUploadQueue.ts'
 import { useTrigger } from './useTrigger'
 import { UploadProviderEnum, useUpload } from './useUpload.ts'
 import { useI18n } from 'vue-i18n'
+import { useI18nGlobal } from '@/services/i18n'
 
 /**
  * 光标管理器
@@ -133,12 +134,12 @@ export const useMsgInput = (messageInputDom: Ref) => {
   const topicList = ref([
     {
       uid: '1',
-      label: '话题1',
+      label: useI18nGlobal().t('logic2-hooks.useMsgInput.topic', { n: 1 }),
       value: '话题1'
     },
     {
       uid: '2',
-      label: '话题2',
+      label: useI18nGlobal().t('logic2-hooks.useMsgInput.topic', { n: 2 }),
       value: '话题2'
     }
   ])
@@ -204,7 +205,7 @@ export const useMsgInput = (messageInputDom: Ref) => {
               return
             } else {
               // 当既没有图片也没有文本时，显示提示信息
-              alert('无法获取当前剪贴板中对于的类型的内容，请使用 ctrl/command + v')
+              alert(useI18nGlobal().t('logic2-hooks.useMsgInput.pasteUnsupported'))
             }
           }
         } catch (error) {
@@ -412,14 +413,16 @@ export const useMsgInput = (messageInputDom: Ref) => {
     const targetRoomId = globalStore.currentSessionRoomId
     // 判断输入框中的图片或者文件数量是否超过限制
     if (messageInputDom.value.querySelectorAll('img').length > LimitEnum.COM_COUNT) {
-      window.$message.warning(`一次性只能上传${LimitEnum.COM_COUNT}个文件或图片`)
+      window.$message.warning(
+        useI18nGlobal().t('logic2-hooks.useMsgInput.maxFilesCount', { count: LimitEnum.COM_COUNT })
+      )
       return
     }
     const contentType = getMessageContentType(messageInputDom)
     //根据消息类型获取消息处理策略
     const messageStrategy = messageStrategyMap[contentType]
     if (!messageStrategy) {
-      window.$message.warning('暂不支持发送类型消息')
+      window.$message.warning(useI18nGlobal().t('logic2-hooks.useMsgInput.unsupportedType'))
       return
     }
     // 排除id="replyDiv"的元素的内容
@@ -730,7 +733,7 @@ export const useMsgInput = (messageInputDom: Ref) => {
     }
 
     // TODO: (临时展示) 显示AI对接中的提示
-    window.$message.info('当前ai正在对接，敬请期待')
+    window.$message.info(useI18nGlobal().t('logic2-hooks.useMsgInput.aiComingSoon'))
     // 关闭AI选择弹窗
     aiDialogVisible.value = false
 
@@ -831,7 +834,7 @@ export const useMsgInput = (messageInputDom: Ref) => {
   ): Promise<void> => {
     const MAX_UPLOAD_SIZE = 500 * 1024 * 1024
     if (file.size > MAX_UPLOAD_SIZE) {
-      throw new Error('文件大小不能超过500MB')
+      throw new Error(useI18nGlobal().t('logic2-hooks.useMsgInput.fileTooLarge500'))
     }
 
     const msg = {

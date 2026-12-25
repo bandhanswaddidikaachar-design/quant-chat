@@ -6,6 +6,7 @@ import { getImageCache } from '@/utils/PathUtil.ts'
 import { isMobile } from '@/utils/PlatformConstants'
 import { UploadSceneEnum } from '../enums'
 import { useUpload } from './useUpload'
+import { useI18nGlobal } from '@/services/i18n'
 import { removeTempFile } from '@/utils/TempFileManager'
 
 // 导入worker计时器
@@ -95,8 +96,8 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
       options.onStart?.()
     } catch (error) {
       console.error('开始录音失败:', error)
-      window.$message?.error('录音失败')
-      options.onError?.('录音失败')
+      window.$message?.error(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.recordFailed'))
+      options.onError?.(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.recordFailed'))
     }
   }
 
@@ -179,7 +180,7 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
         clearInterval(audioMonitor.value)
         audioMonitor.value = null
       }
-      options.onError?.('停止录音失败')
+      options.onError?.(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.stopFailed'))
     }
   }
 
@@ -210,7 +211,7 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
       console.error('取消录音失败:', error)
       // 确保状态被重置
       isRecording.value = false
-      options.onError?.('取消录音失败')
+      options.onError?.(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.cancelFailed'))
     }
   }
 
@@ -231,7 +232,7 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
     try {
       const userUid = userStore.userInfo!.uid
       if (!userUid) {
-        throw new Error('用户未登录')
+        throw new Error(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.notLoggedIn'))
       }
 
       // 生成文件名
@@ -266,8 +267,8 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
       options.onStop?.(audioBlob, duration, fullPath)
     } catch (error) {
       console.error('保存音频文件失败:', error)
-      window.$message?.error('音频保存失败')
-      options.onError?.('音频保存失败')
+      window.$message?.error(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.saveFailed'))
+      options.onError?.(useI18nGlobal().t('logic2-hooks.useVoiceRecordRust.saveFailed'))
     }
   }
 
