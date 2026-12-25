@@ -39,6 +39,8 @@ Change bindings in both.
 Logs, backup, restore, report review and load testing: [docs/operations.md](docs/operations.md).
 Assistant access (Quanti AI): [docs/agent-api.md](docs/agent-api.md).
 
+Payment links: [docs/payment-link.md](docs/payment-link.md).
+
 ## Signup
 
 Invite-only. The operator creates a six-character code for an email address:
