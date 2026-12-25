@@ -25,12 +25,12 @@ export async function membership(c: AuthedCtx, roomId: number): Promise<Membersh
   return row;
 }
 
-const memberIds = async (env: Env, roomId: number): Promise<number[]> =>
+export const memberIds = async (env: Env, roomId: number): Promise<number[]> =>
   (await env.DB.prepare("SELECT user_id FROM members WHERE room_id = ?").bind(roomId).all<{ user_id: number }>()).results.map(
     (r) => r.user_id,
   );
 
-async function broadcast(env: Env, uids: number[], type: string, data: unknown): Promise<void> {
+export async function broadcast(env: Env, uids: number[], type: string, data: unknown): Promise<void> {
   for (let i = 0; i < uids.length; i += 50) {
     await Promise.allSettled(uids.slice(i, i + 50).map((uid) => userStub(env, uid).notify(type, data)));
   }
@@ -38,14 +38,16 @@ async function broadcast(env: Env, uids: number[], type: string, data: unknown):
 
 async function requireFriends(c: AuthedCtx, uids: number[]): Promise<void> {
   const row = await c.env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM friends WHERE user_id = ? AND friend_id IN (SELECT value FROM json_each(?))",
+    `SELECT COUNT(*) AS n FROM friends WHERE user_id = ?1 AND friend_id IN (SELECT value FROM json_each(?2))
+       AND friend_id NOT IN (SELECT blocked_id FROM blocks WHERE user_id = ?1)
+       AND friend_id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = ?1)`,
   )
     .bind(c.session.uid, JSON.stringify(uids))
     .first<{ n: number }>();
   if (row!.n !== uids.length) throw new ApiError(403, "You can only add friends");
 }
 
-async function memberList(env: Env, roomId: number, only?: number[]) {
+export async function memberList(env: Env, roomId: number, only?: number[]) {
   const { results } = await env.DB.prepare(
     `SELECT u.id, u.account, u.name, u.avatar, u.online, u.last_seen_at, m.my_name, m.role
      FROM members m JOIN users u ON u.id = m.user_id
@@ -71,7 +73,7 @@ async function memberList(env: Env, roomId: number, only?: number[]) {
   }));
 }
 
-async function memberChange(env: Env, roomId: number, changeType: number, users: Awaited<ReturnType<typeof memberList>>, also: number[] = []) {
+export async function memberChange(env: Env, roomId: number, changeType: number, users: Awaited<ReturnType<typeof memberList>>, also: number[] = []) {
   const current = await memberIds(env, roomId);
   await broadcast(env, [...new Set([...current, ...also])], "memberChange", {
     roomId: String(roomId),

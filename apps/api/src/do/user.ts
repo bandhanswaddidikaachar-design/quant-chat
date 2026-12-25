@@ -145,6 +145,13 @@ export class UserDO extends DurableObject<Env> {
     }
   }
 
+  /** Account deletion. */
+  wipe(): void {
+    this.disconnect();
+    this.sql.exec("DELETE FROM inbox");
+    this.sql.exec("DELETE FROM cursors");
+  }
+
   hit(bucket: string, limit: number, windowMs: number, cost = 1): boolean {
     return this.limiter(bucket, limit, windowMs, cost);
   }

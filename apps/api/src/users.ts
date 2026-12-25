@@ -2,6 +2,7 @@
 import { limit, type AuthedCtx } from "./context";
 import { userStub, type Env } from "./env";
 import { ApiError, bad, bool, id, idList, str } from "./http";
+import { blockedBetween } from "./safety";
 
 interface UserRow {
   id: number;
@@ -97,9 +98,10 @@ export async function searchUsers(c: AuthedCtx) {
   await limit(c.env, c.session.uid, "search", 20, 60_000);
   const key = str(c.input.key, "key", 254, 1).trim().toLowerCase();
   const { results } = await c.env.DB.prepare(
-    "SELECT id, account, name, avatar FROM users WHERE (account = ?1 OR email = ?1) AND status = 0",
+    `SELECT id, account, name, avatar FROM users WHERE (account = ?1 OR email = ?1) AND status = 0
+       AND id NOT IN (SELECT user_id FROM blocks WHERE blocked_id = ?2)`,
   )
-    .bind(key)
+    .bind(key, c.session.uid)
     .all<UserRow>();
   return results.map((u) => ({ uid: String(u.id), name: u.name, avatar: u.avatar, account: u.account }));
 }
@@ -117,7 +119,8 @@ export async function applyFriend(c: AuthedCtx) {
   const target = id(c.input.targetUid, "targetUid");
   const msg = str(c.input.msg, "msg", 60);
   if (target === me) bad("You cannot add yourself");
-  if (!(await c.env.DB.prepare("SELECT 1 FROM users WHERE id = ? AND status = 0").bind(target).first())) {
+  const reachable = await c.env.DB.prepare("SELECT 1 FROM users WHERE id = ? AND status = 0").bind(target).first();
+  if (!reachable || (await blockedBetween(c.env.DB, me, target))) {
     throw new ApiError(404, "User not found");
   }
   if (await c.env.DB.prepare("SELECT 1 FROM friends WHERE user_id = ? AND friend_id = ?").bind(me, target).first()) {

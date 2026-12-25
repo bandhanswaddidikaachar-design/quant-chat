@@ -7,6 +7,7 @@ import * as extras from "./extras";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { handleDownload, handleUpload, uploadToken } from "./media";
+import * as safety from "./safety";
 import * as users from "./users";
 
 export { GuardDO } from "./do/guard";
@@ -33,6 +34,12 @@ const open: Record<string, Public> = {
 const admin: Record<string, Public> = {
   "POST admin/invite": auth.adminInvite,
   "POST admin/user": auth.adminSetStatus,
+  "POST admin/user/delete": safety.adminDeleteUser,
+  "POST admin/reports": safety.adminReports,
+  "POST admin/report/resolve": safety.adminResolveReport,
+  "POST admin/message/remove": safety.adminRemoveMessage,
+  "POST admin/file/remove": safety.adminRemoveFile,
+  "POST admin/group/remove": safety.adminRemoveGroup,
 };
 
 const empty: Authed = () => [];
@@ -52,6 +59,12 @@ const authed: Record<string, Authed> = {
   "GET system/anyTenant/storage/provider": () => ({ provider: "minio" }),
   "GET system/anyTenant/ossToken": uploadToken,
   "GET system/model/list": empty,
+
+  "PUT im/user/black": safety.block,
+  "DELETE im/user/black": safety.unblock,
+  "GET im/user/black/list": safety.blockList,
+  "POST im/report": safety.report,
+  "POST im/user/deleteAccount": safety.deleteAccount,
 
   "GET im/user/userInfo": users.userInfo,
   "PUT im/user/info": users.updateInfo,

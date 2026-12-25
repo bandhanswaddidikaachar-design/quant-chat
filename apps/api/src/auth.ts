@@ -36,10 +36,13 @@ async function throttle(env: Env, key: string, max: number, windowMs: number): P
   if (!(await guardStub(env, key).hit("n", max, windowMs))) throw new ApiError(429, "Too many attempts, try again later");
 }
 
-/** A tight limit per caller and a loose one per account, so a stranger cannot easily lock someone out. */
-async function throttleAccount(c: Ctx, key: string, perIp: number, total: number): Promise<void> {
+/**
+ * A tight limit per caller and a loose one per account. Devices that have signed in before skip the
+ * account-wide one, so strangers spread over many addresses cannot lock the owner out of them.
+ */
+async function throttleAccount(c: Ctx, key: string, perIp: number, total: number, knownDevice = false): Promise<void> {
   await throttle(c.env, `${key}:ip:${c.ip}`, perIp, 900_000);
-  await throttle(c.env, `${key}:all`, total, 3600_000);
+  if (!knownDevice) await throttle(c.env, `${key}:all`, total, 3600_000);
 }
 
 const email = (value: unknown): string => {
@@ -108,7 +111,12 @@ export async function login(c: Ctx) {
   const secret = str(c.input.password, "password", 128, 1);
   const clientId = str(c.input.clientId, "clientId", 128, 1);
   await throttle(c.env, `ip:${c.ip}:login`, 30, 600_000);
-  await throttleAccount(c, `login:${account}`, 10, 100);
+  const known = await c.env.DB.prepare(
+    "SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.client_id = ?1 AND (u.email = ?2 OR u.account = ?2)",
+  )
+    .bind(clientId, account)
+    .first();
+  await throttleAccount(c, `login:${account}`, 10, 100, known !== null);
   const user = await c.env.DB.prepare("SELECT id, pass_hash, status FROM users WHERE email = ?1 OR account = ?1")
     .bind(account)
     .first<{ id: number; pass_hash: string; status: number }>();
@@ -185,7 +193,7 @@ export async function adminSetStatus(c: Ctx) {
   const uid = id(c.input.uid, "uid");
   const disabled = c.input.disabled === true;
   await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE users SET status = ? WHERE id = ?").bind(disabled ? 1 : 0, uid),
+    c.env.DB.prepare("UPDATE users SET status = ? WHERE id = ? AND status <> 2").bind(disabled ? 1 : 0, uid),
     c.env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND ? = 1").bind(Date.now(), uid, disabled ? 1 : 0),
   ]);
   if (disabled) await userStub(c.env, uid).disconnect();

@@ -43,7 +43,8 @@ export function wire(row: MessageRow, viewerUid: number, marks: Marks = {}) {
   let body: any = JSON.parse(row.body);
   if (row.recalled_by !== null) {
     type = TYPE.recalled;
-    body = { content: row.recalled_by === viewerUid ? "You recalled a message" : "This message was recalled" };
+    const recalled = row.recalled_by === viewerUid ? "You recalled a message" : "This message was recalled";
+    body = { content: row.recalled_by === 0 ? "This message was removed by a moderator" : recalled };
   }
   return {
     fromUser: { uid: String(row.sender_id), nickname: row.sender_name },
