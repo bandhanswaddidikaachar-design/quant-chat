@@ -177,7 +177,7 @@ const doUpdate = async () => {
   if (!(await confirm(t('message.check_update.confirm_update')))) {
     return
   }
-  await createWebviewWindow('更新', 'update', 490, 335, '', false, 490, 335, false, true)
+  await createWebviewWindow(t('ui-views.check_update.window_title'), 'update', 490, 335, '', false, 490, 335, false, true)
   const windows = await WebviewWindow.getAll()
   windows.forEach((window) => {
     if (window.label === 'login' || window.label === 'home' || window.label === 'checkupdate') {

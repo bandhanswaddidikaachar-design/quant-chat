@@ -82,7 +82,7 @@ const startScan = async () => {
   } catch (err) {
     console.error('扫码异常:', err)
     const name = (err as { name?: string })?.name
-    alert(name === 'NotAllowedError' ? '没有相机权限，请在系统设置中开启权限' : '扫码过程中发生错误')
+    alert(name === 'NotAllowedError' ? 'Camera permission denied. Enable it in system settings.' : 'An error occurred while scanning.')
     router.back()
   }
 }

@@ -295,7 +295,7 @@ const buildGroupQrShareCanvas = async (): Promise<HTMLCanvasElement | null> => {
 
   ctx.fillStyle = '#6b7280'
   ctx.font = '14px "PingFang SC", system-ui'
-  const groupLabel = truncateCanvasText(ctx, `群号：${groupId}`, maxTextWidth)
+  const groupLabel = truncateCanvasText(ctx, t('groupQrCode.group_id_label', { id: groupId }), maxTextWidth)
   ctx.fillText(groupLabel, textX, avatarY + 42)
 
   // 绘制二维码

@@ -1,0 +1,18 @@
+{
+  "left_menu": {
+    "settings_window_title": "设置",
+    "about_window_title": "关于",
+    "sign_out_failed": "退出登录失败，请重试"
+  },
+  "left_hook": {
+    "nickname_required": "昵称不能为空",
+    "no_rename_chances": "改名次数不足",
+    "save_success": "保存成功",
+    "wear_success": "佩戴成功",
+    "wear_failed": "佩戴失败，请稍后重试"
+  },
+  "layout": {
+    "drop_parse_failed": "解析拖拽文件失败",
+    "drop_unrecognized": "无法识别拖拽的文件"
+  }
+}

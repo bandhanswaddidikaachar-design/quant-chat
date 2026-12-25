@@ -429,7 +429,7 @@ const buildPathUploadFiles = async (paths: string[]) => {
     return await FileUtil.map2PathUploadFile(paths, filesMeta)
   } catch (error) {
     console.error('[layout] 解析拖拽文件元数据失败:', error)
-    window.$message?.error?.('解析拖拽文件失败')
+    window.$message?.error?.(t('ui-layout.layout.drop_parse_failed'))
     return []
   }
 }
@@ -441,7 +441,7 @@ const handleNativeFileDrop = async (paths: string[]) => {
     if (pathFiles.length > 0) {
       useMitt.emit(MittEnum.GLOBAL_FILES_DROP, pathFiles)
     } else {
-      window.$message?.error?.('无法识别拖拽的文件')
+      window.$message?.error?.(t('ui-layout.layout.drop_unrecognized'))
     }
   } catch (error) {
     console.error('[layout] 处理原生拖拽文件失败:', error)

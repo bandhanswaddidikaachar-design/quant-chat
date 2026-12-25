@@ -358,7 +358,7 @@ export const useWindow = () => {
     // 监听错误事件
     modalWindow.once('tauri://error', async (e) => {
       console.error(`${title}窗口创建失败:`, e)
-      window.$message?.error(`创建${title}窗口失败`)
+      window.$message?.error(`Failed to create the ${title} window`)
       await parentWindow?.setEnabled(true)
     })
 

@@ -1,7 +1,7 @@
 <template>
   <MobileScaffold :show-footer="false">
     <template #header>
-      <HeaderBar :isOfficial="false" border :hidden-right="true" room-name="群成员" />
+      <HeaderBar :isOfficial="false" border :hidden-right="true" :room-name="t('ui-mobile.groupChatMember.title')" />
     </template>
 
     <template #container>
@@ -12,7 +12,7 @@
             <div class="flex flex-1">
               <n-input
                 v-model:value="formData.keyword"
-                placeholder="搜索"
+                :placeholder="t('ui-mobile.groupChatMember.search')"
                 size="medium"
                 class="text-center border-none w-full rounded-10px" />
             </div>
@@ -21,7 +21,7 @@
           <div class="relative flex flex-1">
             <div ref="measure" class="flex absolute w-full h-full top-0 left-0 z-1"></div>
             <div class="absolute z-10 w-full">
-              <div v-if="filteredList.length === 0" class="flex w-full justify-center mt-20px">无数据</div>
+              <div v-if="filteredList.length === 0" class="flex w-full justify-center mt-20px">{{ t('ui-mobile.groupChatMember.empty') }}</div>
               <n-virtual-list
                 v-else
                 :style="{ height: virtualScrollerHeight + 'px', width: '100%' }"
@@ -51,6 +51,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useDebounceFn } from '@vueuse/core'
 import type { UserItem } from '@/services/types'
 import { useGroupStore } from '@/stores/group'

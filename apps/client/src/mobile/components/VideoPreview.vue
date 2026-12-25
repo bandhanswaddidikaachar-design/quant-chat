@@ -8,7 +8,7 @@
         @click="handleClose">
         <div class="relative w-full h-full flex items-center justify-center overflow-hidden">
           <div class="absolute rounded-8 bg-black/75 z-20 shadow-lg" :style="backStyle">
-            <n-button quaternary circle class="bg-white/20" @click.stop="handleClose" aria-label="返回">
+            <n-button quaternary circle class="bg-white/20" @click.stop="handleClose" :aria-label="t('ui-mobile.videoPreview.back')">
               <template #icon>
                 <svg class="size-22px text-white rotate-180">
                   <use href="#right"></use>
@@ -32,7 +32,7 @@
               size="medium"
               class="bg-white/20"
               @click.stop="handleSave"
-              aria-label="保存">
+              :aria-label="t('ui-mobile.videoPreview.save')">
               <template #icon>
                 <svg class="size-22px text-white"><use href="#Importing"></use></svg>
               </template>
@@ -44,7 +44,7 @@
               size="medium"
               class="bg-white/20"
               @click.stop="handleMore"
-              aria-label="更多">
+              :aria-label="t('ui-mobile.videoPreview.more')">
               <template #icon>
                 <svg class="size-22px text-white"><use href="#more"></use></svg>
               </template>
@@ -57,6 +57,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import type { CSSProperties } from 'vue'
 import { useChatStore } from '@/stores/chat'
 import { useFileDownloadStore } from '@/stores/fileDownload'
@@ -149,15 +151,15 @@ const handleSave = async () => {
         fileStore.addFile(fileInfo)
       }
     }
-    window.$message?.success?.('视频已保存')
+    window.$message?.success?.(t('ui-mobile.videoPreview.saved'))
   } catch (error) {
     console.error('保存视频失败:', error)
-    window.$message?.error?.('保存失败')
+    window.$message?.error?.(t('ui-mobile.videoPreview.saveFailed'))
   }
 }
 
 const handleMore = () => {
-  window.$message?.warning?.('更多功能暂未实现')
+  window.$message?.warning?.(t('ui-mobile.videoPreview.moreUnavailable'))
 }
 
 watch(

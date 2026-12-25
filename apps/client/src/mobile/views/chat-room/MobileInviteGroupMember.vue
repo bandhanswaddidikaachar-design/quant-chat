@@ -6,7 +6,7 @@
         :hidden-right="true"
         :enable-default-background="false"
         :enable-shadow="false"
-        room-name="邀请群友" />
+        :room-name="t('ui-mobile.inviteGroupMember.title')" />
     </template>
 
     <template #container>
@@ -16,7 +16,7 @@
           round
           v-model:value="keyword"
           class="rounded-10px relative text-14px flex-1 shrink-0"
-          placeholder="搜索联系人~"
+          :placeholder="t('ui-mobile.inviteGroupMember.searchPlaceholder')"
           clearable
           spellCheck="false"
           autoComplete="off"
@@ -26,7 +26,7 @@
             <svg class="w-12px h-12px"><use href="#search"></use></svg>
           </template>
         </n-input>
-        <n-button strong secondary round class="py-5px" @click="doSearch">搜索</n-button>
+        <n-button strong secondary round class="py-5px" @click="doSearch">{{ t('ui-mobile.inviteGroupMember.search') }}</n-button>
       </div>
 
       <!-- 好友列表 -->
@@ -63,7 +63,7 @@
                       </span>
                       <div class="text-12px text-gray-500 flex items-center gap-4px truncate">
                         <n-badge :color="item.activeStatus === OnlineEnum.ONLINE ? '#1ab292' : '#909090'" dot />
-                        {{ item.activeStatus === OnlineEnum.ONLINE ? '在线' : '离线' }}
+                        {{ item.activeStatus === OnlineEnum.ONLINE ? t('ui-mobile.inviteGroupMember.online') : t('ui-mobile.inviteGroupMember.offline') }}
                       </div>
                     </div>
                   </div>
@@ -78,7 +78,7 @@
     <template #footer>
       <!-- 底部操作栏 -->
       <div class="px-16px py-10px border-t border-gray-200 flex justify-between items-center">
-        <n-text class="text-14px">已选择 {{ selectedList.length }} 人</n-text>
+        <n-text class="text-14px">{{ t('ui-mobile.inviteGroupMember.selected', { count: selectedList.length }) }}</n-text>
         <n-button
           strong
           secondary
@@ -87,7 +87,7 @@
           :disabled="selectedList.length === 0"
           :loading="isLoading"
           @click="handleInvite">
-          邀请
+          {{ t('ui-mobile.inviteGroupMember.invite') }}
         </n-button>
       </div>
     </template>
@@ -95,6 +95,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { OnlineEnum } from '@/enums'
 import { useContactStore } from '@/stores/contacts.ts'
 import { useGlobalStore } from '@/stores/global'
@@ -154,7 +156,7 @@ const doSearch = () => {
 // 处理邀请
 const handleInvite = async () => {
   if (selectedList.value.length === 0) {
-    window.$message.warning('请选择要邀请的好友')
+    window.$message.warning(t('ui-mobile.inviteGroupMember.selectFirst'))
     return
   }
 
@@ -165,12 +167,12 @@ const handleInvite = async () => {
       uidList: selectedList.value
     })
 
-    window.$message.success(`成功邀请 ${selectedList.value.length} 位好友`)
+    window.$message.success(t('ui-mobile.inviteGroupMember.invited', { count: selectedList.value.length }))
     // 返回群设置页面
     router.back()
   } catch (error) {
     console.error('邀请失败:', error)
-    window.$message.error('邀请失败，请重试')
+    window.$message.error(t('ui-mobile.inviteGroupMember.failed'))
   } finally {
     isLoading.value = false
   }

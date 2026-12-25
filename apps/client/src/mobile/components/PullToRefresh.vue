@@ -21,7 +21,7 @@
       }">
       <template v-if="isRefreshing">
         <img class="size-18px" src="@/assets/img/loading.svg" alt="" />
-        <span class="ml-2 text-sm color-#333">正在刷新...</span>
+        <span class="ml-2 text-sm color-#333">{{ t('ui-mobile.pullToRefresh.refreshing') }}</span>
       </template>
       <template v-else>
         <div class="flex-center flex-col">
@@ -34,7 +34,7 @@
           </svg>
 
           <span class="text-xs mt-1">
-            {{ distance >= threshold ? '释放立即刷新' : '下拉可以刷新' }}
+            {{ distance >= threshold ? t('ui-mobile.pullToRefresh.release') : t('ui-mobile.pullToRefresh.pullDown') }}
           </span>
         </div>
       </template>
@@ -55,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useEventListener } from '@vueuse/core'
 
 type Props = {

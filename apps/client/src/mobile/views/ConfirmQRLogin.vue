@@ -6,9 +6,9 @@
         <div class="flex flex-col items-center gap-15px">
           <img class="w-100px h-100px" :src="qrCodeIcon" alt="" />
           <div class="text-20px font-bold text-#343434">
-            登录
+            {{ t('ui-mobile.confirmQRLogin.login') }}
             <span class="text-#6B9C89">{{ props.deviceType }}</span>
-            &nbsp;的HULA
+            {{ t('ui-mobile.confirmQRLogin.brandSuffix') }}
           </div>
         </div>
 
@@ -16,15 +16,15 @@
 
         <div class="flex flex-col w-80% gap-20px mt-10px">
           <div class="flex justify-between w-full">
-            <span>登录IP</span>
+            <span>{{ t('ui-mobile.confirmQRLogin.ip') }}</span>
             <span>{{ props.ip }}</span>
           </div>
           <div class="flex justify-between">
-            <span>登录地址</span>
+            <span>{{ t('ui-mobile.confirmQRLogin.location') }}</span>
             <span>{{ props.locPlace }}</span>
           </div>
           <div class="flex justify-between">
-            <span>登录时间</span>
+            <span>{{ t('ui-mobile.confirmQRLogin.time') }}</span>
             <span>{{ nowFormatted }}</span>
           </div>
         </div>
@@ -36,7 +36,7 @@
           :disabled="countdown <= 0"
           @click="handleConfirmLogin"
           class="px-50px bg-#6B9C89 text-white absolute bottom-20%">
-          {{ countdown > 0 ? `登录 (${countdown}s)` : '二维码已过期' }}
+          {{ countdown > 0 ? t('ui-mobile.confirmQRLogin.confirmCountdown', { s: countdown }) : t('ui-mobile.confirmQRLogin.expired') }}
         </n-button>
       </div>
     </div>
@@ -47,6 +47,9 @@
 import dayjs from 'dayjs'
 import router from '@/router'
 import { confirmQRCodeAPI } from '@/utils/ImRequestUtils'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const now = ref(dayjs()) // 当前时间对象
 

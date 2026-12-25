@@ -5,14 +5,14 @@
       :hidden-right="true"
       :enable-default-background="false"
       :enable-shadow="false"
-      room-name="发起群聊" />
+      :room-name="t('ui-mobile.startGroupChat.title')" />
 
     <!-- 顶部搜索框 -->
     <div class="px-16px mt-10px flex gap-3">
       <div class="flex-1 py-5px shrink-0">
         <n-input
           v-model:value="keyword"
-          placeholder="搜索联系人~"
+          :placeholder="t('ui-mobile.startGroupChat.searchPlaceholder')"
           clearable
           round
           spellCheck="false"
@@ -25,7 +25,7 @@
         </n-input>
       </div>
       <div class="flex justify-end items-center">
-        <n-button strong secondary round @click="doSearch">搜索</n-button>
+        <n-button strong secondary round @click="doSearch">{{ t('ui-mobile.startGroupChat.search') }}</n-button>
       </div>
     </div>
 
@@ -70,7 +70,7 @@
                       </template>
                       <template v-else>
                         <n-badge :color="item.activeStatus === OnlineEnum.ONLINE ? '#1ab292' : '#909090'" dot />
-                        <n-text>{{ item.activeStatus === OnlineEnum.ONLINE ? '在线' : '离线' }}</n-text>
+                        <n-text>{{ item.activeStatus === OnlineEnum.ONLINE ? t('ui-mobile.startGroupChat.online') : t('ui-mobile.startGroupChat.offline') }}</n-text>
                       </template>
                     </div>
                   </div>
@@ -84,13 +84,15 @@
 
     <!-- 底部操作栏 -->
     <div class="px-16px py-10px bg-white border-t border-gray-200 flex justify-between items-center">
-      <span class="text-14px">已选择 {{ selectedList.length }} 人</span>
-      <n-button type="primary" :disabled="selectedList.length === 0" @click="createGroup">发起群聊</n-button>
+      <span class="text-14px">{{ t('ui-mobile.startGroupChat.selected', { count: selectedList.length }) }}</span>
+      <n-button type="primary" :disabled="selectedList.length === 0" @click="createGroup">{{ t('ui-mobile.startGroupChat.create') }}</n-button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { storeToRefs } from 'pinia'
 import { OnlineEnum } from '@/enums'
 import { useContactStore } from '@/stores/contacts'
@@ -161,7 +163,7 @@ const filteredContacts = computed(() => {
 // 点击发起群聊
 const createGroup = async () => {
   if (selectedList.value.length < 2) {
-    window.$message.success('两个人无法建群哦')
+    window.$message.success(t('ui-mobile.startGroupChat.twoPersonLimit'))
     return
   }
 
@@ -191,9 +193,9 @@ const createGroup = async () => {
     }
 
     resetCreateGroupState()
-    window.$message.success('创建群聊成功')
+    window.$message.success(t('ui-mobile.startGroupChat.created'))
   } catch (error) {
-    window.$message.error('创建群聊失败')
+    window.$message.error(t('ui-mobile.startGroupChat.createFailed'))
   }
 }
 

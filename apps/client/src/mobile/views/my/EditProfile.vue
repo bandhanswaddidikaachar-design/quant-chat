@@ -73,7 +73,7 @@
 
               <n-divider class="my-3! p-0!" />
 
-              <n-form-item label="地区" :placeholder="t('mobile_edit_profile.placeholder.brithday')">
+              <n-form-item :label="t('ui-mobile.editProfile.region')" :placeholder="t('mobile_edit_profile.placeholder.brithday')">
                 <n-input
                   @click="pickerState.region = true"
                   v-model:value="region"
@@ -311,7 +311,7 @@ const updateCurrentUserCache = (key: 'name' | 'wearingItemId' | 'avatar', value:
 
 const saveEditInfo = () => {
   if (!localUserInfo.value.name || localUserInfo.value.name.trim() === '') {
-    window.$message.error('昵称不能为空')
+    window.$message.error(t('ui-mobile.editProfile.nameRequired'))
     return
   }
   // if (localUserInfo.value.modifyNameChance === 0) {
@@ -335,7 +335,7 @@ const saveEditInfo = () => {
     updateCurrentUserCache('name', localUserInfo.value.name) // 更新缓存里面的用户信息
     if (!localUserInfo.value.modifyNameChance) return
     localUserInfo.value.modifyNameChance -= 1
-    window.$message.success('修改成功')
+    window.$message.success(t('ui-mobile.editProfile.saved'))
   })
 }
 

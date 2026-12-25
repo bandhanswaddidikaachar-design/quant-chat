@@ -7,7 +7,7 @@
           :hidden-right="true"
           :enable-default-background="false"
           :enable-shadow="false"
-          room-name="添加好友" />
+          :room-name="t('ui-mobile.confirmAddFriend.title')" />
       </template>
 
       <template #container>
@@ -20,7 +20,7 @@
 
                 <n-flex vertical :size="10">
                   <p class="text-[--text-color]">{{ userInfo.name }}</p>
-                  <p class="text-(12px [--text-color])">账号: {{ userInfo.account }}</p>
+                  <p class="text-(12px [--text-color])">{{ t('ui-mobile.confirmAddFriend.account', { account: userInfo.account }) }}</p>
                 </n-flex>
               </n-flex>
 
@@ -36,9 +36,9 @@
                 autoCorrect="off"
                 autoCapitalize="off"
                 type="textarea"
-                placeholder="输入几句话，对TA说些什么吧" />
+                :placeholder="t('ui-mobile.confirmAddFriend.placeholder')" />
 
-              <n-button class="mt-30px" color="#13987f" @click="addFriend">添加好友</n-button>
+              <n-button class="mt-30px" color="#13987f" @click="addFriend">{{ t('ui-mobile.confirmAddFriend.submit') }}</n-button>
             </n-flex>
           </div>
         </div>
@@ -48,6 +48,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useCommon } from '@/hooks/useCommon.ts'
 import { useGlobalStore } from '@/stores/global.ts'
 import { useGroupStore } from '@/stores/group'
@@ -77,7 +79,7 @@ const addFriend = async () => {
     msg: requestMsg.value,
     targetUid: globalStore.addFriendModalInfo.uid as string
   })
-  window.$message.success('已发送好友申请')
+  window.$message.success(t('ui-mobile.confirmAddFriend.sent'))
   setTimeout(() => {
     router.push('/mobile/message')
   }, 2000)
@@ -85,7 +87,7 @@ const addFriend = async () => {
 
 onMounted(async () => {
   console.log(userInfo.value)
-  requestMsg.value = `我是${userStore.userInfo!.name}`
+  requestMsg.value = t('ui-mobile.confirmAddFriend.defaultRequest', { name: userStore.userInfo!.name })
 })
 </script>
 

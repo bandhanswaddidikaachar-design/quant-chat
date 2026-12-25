@@ -502,7 +502,7 @@ const jumpToReplyMsg = async (key: string): Promise<void> => {
   isLoadingMore.value = true
 
   // 显示加载状态
-  window.$message.info('正在查找消息...')
+  window.$message.info(t('ui-components.chatMain.finding_message'))
 
   // 尝试加载历史消息直到找到目标消息或无法再加载
   let foundMessage = false
@@ -538,7 +538,7 @@ const jumpToReplyMsg = async (key: string): Promise<void> => {
     })
   } else {
     // 如果尝试多次后仍未找到消息
-    window.$message.warning('无法找到原始消息，可能已被删除或太久远')
+    window.$message.warning(t('ui-components.chatMain.message_not_found'))
   }
 }
 
@@ -780,7 +780,7 @@ const handleLoadMore = async (): Promise<void> => {
     container.scrollTop = newScrollTop
   } catch (error) {
     console.error('加载历史消息失败:', error)
-    window.$message?.error('加载历史消息失败，请稍后重试')
+    window.$message?.error(t('ui-components.chatMain.load_history_failed'))
   } finally {
     isLoadingMore.value = false
 
@@ -791,7 +791,12 @@ const handleLoadMore = async (): Promise<void> => {
 const handleViewAnnouncement = (): void => {
   nextTick(async () => {
     if (!currentRoomId.value) return
-    await createWebviewWindow('查看群公告', `announList/${currentRoomId.value}/1`, 420, 620)
+    await createWebviewWindow(
+      t('ui-components.chatMain.announcement_window_title'),
+      `announList/${currentRoomId.value}/1`,
+      420,
+      620
+    )
   })
 }
 

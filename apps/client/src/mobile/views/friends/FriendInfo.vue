@@ -6,7 +6,7 @@
         :hidden-right="true"
         :enable-default-background="false"
         :enable-shadow="false"
-        room-name="用户资料" />
+        :room-name="t('ui-mobile.friendInfo.title')" />
     </template>
 
     <template #container>
@@ -28,7 +28,7 @@
 
               <!-- 空状态 -->
               <div v-else-if="feedList.length === 0" class="flex justify-center items-center py-40px text-gray-500">
-                暂无动态
+                {{ t('ui-mobile.friendInfo.noPosts') }}
               </div>
 
               <!-- 动态列表 -->
@@ -38,12 +38,12 @@
                 <!-- 加载更多 -->
                 <div v-if="!feedOptions.isLast" class="flex justify-center py-15px">
                   <n-button :loading="feedOptions.isLoading" @click="loadMore" type="primary" text size="small">
-                    {{ feedOptions.isLoading ? '加载中...' : '加载更多' }}
+                    {{ feedOptions.isLoading ? t('ui-mobile.friendInfo.loading') : t('ui-mobile.friendInfo.loadMore') }}
                   </n-button>
                 </div>
 
-                <!-- 已加载全部 -->
-                <div v-else class="flex justify-center py-15px text-12px text-gray-400">已加载全部</div>
+                <!-- {{ t('ui-mobile.friendInfo.loadedAll') }} -->
+                <div v-else class="flex justify-center py-15px text-12px text-gray-400">{{ t('ui-mobile.friendInfo.loadedAll') }}</div>
               </template>
             </template>
 
@@ -56,7 +56,7 @@
               </div>
 
               <div v-else-if="feedList.length === 0" class="flex justify-center items-center py-40px text-gray-500">
-                暂无赞过的动态
+                {{ t('ui-mobile.friendInfo.noLikes') }}
               </div>
 
               <template v-else>
@@ -64,11 +64,11 @@
 
                 <div v-if="!feedOptions.isLast" class="flex justify-center py-15px">
                   <n-button :loading="feedOptions.isLoading" @click="loadMore" type="primary" text size="small">
-                    {{ feedOptions.isLoading ? '加载中...' : '加载更多' }}
+                    {{ feedOptions.isLoading ? t('ui-mobile.friendInfo.loading') : t('ui-mobile.friendInfo.loadMore') }}
                   </n-button>
                 </div>
 
-                <div v-else class="flex justify-center py-15px text-12px text-gray-400">已加载全部</div>
+                <div v-else class="flex justify-center py-15px text-12px text-gray-400">{{ t('ui-mobile.friendInfo.loadedAll') }}</div>
               </template>
             </template>
           </CommunityTab>
@@ -78,6 +78,8 @@
   </MobileScaffold>
 </template>
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { storeToRefs } from 'pinia'
 import CommunityContent from '#/components/community/CommunityContent.vue'
 import CommunityTab from '#/components/community/CommunityTab.vue'
@@ -113,11 +115,11 @@ const loadMore = async () => {
 
 const tabOptions = reactive([
   {
-    tab: '动态',
+    tab: t('ui-mobile.friendInfo.tabPosts'),
     name: 'find'
   },
   {
-    tab: '赞过',
+    tab: t('ui-mobile.friendInfo.tabLikes'),
     name: 'follow'
   }
 ])

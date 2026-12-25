@@ -145,12 +145,12 @@ pub async fn ws_send_message(
             Ok(_) => Ok(SuccessResponse::new()),
             Err(e) => {
                 error!(" Failed to send message: {}", e);
-                Err(format!("发送失败: {}", e))
+                Err(format!("Send failed: {}", e))
             }
         }
     } else {
         error!(" WebSocket not initialized");
-        Err("WebSocket 未初始化".to_string())
+        Err("WebSocket is not initialized".to_string())
     }
 }
 
@@ -176,7 +176,7 @@ pub async fn ws_get_health(_app_handle: AppHandle) -> Result<ConnectionHealth, S
     if let Some(client) = client_guard.as_ref() {
         Ok(client.get_health_status().await)
     } else {
-        Err("WebSocket 未初始化".to_string())
+        Err("WebSocket is not initialized".to_string())
     }
 }
 
@@ -196,12 +196,12 @@ pub async fn ws_force_reconnect(_app_handle: AppHandle) -> Result<SuccessRespons
             }
             Err(e) => {
                 error!(" WebSocket reconnection failed: {}", e);
-                Err(format!("重连失败: {}", e))
+                Err(format!("Reconnect failed: {}", e))
             }
         }
     } else {
         error!(" WebSocket not initialized, cannot reconnect");
-        Err("WebSocket 未初始化".to_string())
+        Err("WebSocket is not initialized".to_string())
     }
 }
 
@@ -239,7 +239,7 @@ pub async fn ws_update_config(
         Ok(SuccessResponse::new())
     } else {
         error!(" WebSocket not initialized, cannot update configuration");
-        Err("WebSocket 未初始化".to_string())
+        Err("WebSocket is not initialized".to_string())
     }
 }
 

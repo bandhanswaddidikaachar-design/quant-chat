@@ -5,29 +5,31 @@
       :hidden-right="true"
       :enable-default-background="false"
       :enable-shadow="false"
-      room-name="登录确认" />
+      :room-name="t('ui-mobile.syncData.title')" />
 
     <div
       class="flex flex-col rounded-15px bg-white pt-30px py-20px items-center justify-between gap-20px mt-40px h-70%">
       <div class="flex flex-col items-center gap-20px">
         <div class="flex items-center">
-          <div class="text-26px">登录</div>
+          <div class="text-26px">{{ t('ui-mobile.syncData.heading') }}</div>
         </div>
 
         <van-checkbox-group v-model="checkedValues" checked-color="#487D68" class="flex flex-col gap-14px text-14px">
-          <van-checkbox name="syncRecentMessages">同步最近的消息</van-checkbox>
-          <van-checkbox name="autoLogin">自动登录该设备</van-checkbox>
+          <van-checkbox name="syncRecentMessages">{{ t('ui-mobile.syncData.syncRecent') }}</van-checkbox>
+          <van-checkbox name="autoLogin">{{ t('ui-mobile.syncData.autoLogin') }}</van-checkbox>
         </van-checkbox-group>
       </div>
       <div class="flex w-45% gap-30px justify-center items-center flex-col">
-        <van-button @click="handleConfirmLogin" color="#487D68" class="w-full" type="primary">确定登录</van-button>
-        <div @click="handleCancelLogin" class="w-full text-center text-gray-600">取消登录</div>
+        <van-button @click="handleConfirmLogin" color="#487D68" class="w-full" type="primary">{{ t('ui-mobile.syncData.confirm') }}</van-button>
+        <div @click="handleCancelLogin" class="w-full text-center text-gray-600">{{ t('ui-mobile.syncData.cancel') }}</div>
       </div>
     </div>
   </MobileLayout>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRouter } from 'vue-router'
 import { useSettingStore } from '@/stores/setting'
 

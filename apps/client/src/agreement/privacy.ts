@@ -1,5 +1,5 @@
 export const content = `
-Privacy Policy (draft)
+Privacy Policy (Placeholder)
 
-QuantChat is in invite-only testing. A privacy policy has not been published yet. Messages are not end-to-end encrypted: the server can read them.
+Placeholder: privacy policy to be provided by the QuantChat operator.
 `

@@ -882,13 +882,13 @@ pub async fn query_chat_history(
         if let Some(start_time) = date_range.start_time {
             chrono::DateTime::from_timestamp_millis(start_time)
                 .map(|dt| dt.format("%Y-%m-%d %H:%M:%S").to_string())
-                .unwrap_or_else(|| "无效时间".to_string());
+                .unwrap_or_else(|| "Invalid time".to_string());
             conditions = conditions.add(im_message::Column::SendTime.gte(start_time));
         }
         if let Some(end_time) = date_range.end_time {
             chrono::DateTime::from_timestamp_millis(end_time)
                 .map(|dt| dt.format("%Y-%m-%d %H:%M:%S").to_string())
-                .unwrap_or_else(|| "无效时间".to_string());
+                .unwrap_or_else(|| "Invalid time".to_string());
             conditions = conditions.add(im_message::Column::SendTime.lte(end_time));
         }
     }
@@ -916,7 +916,7 @@ pub async fn query_chat_history(
     let messages = query
         .all(db)
         .await
-        .map_err(|e| anyhow::anyhow!("查询聊天历史记录失败: {}", e))?;
+        .map_err(|e| anyhow::anyhow!("Failed to query chat history: {}", e))?;
 
     enrich_models_with_thumbnails(db, messages).await
 }
@@ -1005,7 +1005,7 @@ pub async fn query_file_messages(
     let messages = query
         .all(db)
         .await
-        .map_err(|e| anyhow::anyhow!("查询文件消息失败: {}", e))?;
+        .map_err(|e| anyhow::anyhow!("Failed to query file messages: {}", e))?;
 
     enrich_models_with_thumbnails(db, messages).await
 }

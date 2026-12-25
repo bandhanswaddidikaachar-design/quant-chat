@@ -1,0 +1,46 @@
+{
+  "check_update": {
+    "window_title": "更新"
+  },
+  "remote_login": {
+    "title": "下线通知",
+    "device_prefix": "您的账号在其他设备",
+    "device_suffix": "登录，如非本人登录，请尽快修改密码，建议联系管理员",
+    "confirm": "知道了",
+    "unknown_ip": "未知IP"
+  },
+  "login": {
+    "register_window_title": "注册",
+    "forget_window_title": "忘记密码",
+    "remote_login_window_title": "异地登录提醒",
+    "service_agreement_title": "服务协议",
+    "privacy_agreement_title": "隐私保护指引"
+  },
+  "invite_modal": {
+    "success": "邀请成功",
+    "failed": "邀请失败，请重试"
+  },
+  "mail": {
+    "notice_title": "公告",
+    "coming_soon": "此功能有待开发中，请联系开发者"
+  },
+  "manage_store": {
+    "pick_directory_title": "选择要扫描的目录",
+    "pick_directory_failed": "选择目录失败"
+  },
+  "notification": {
+    "no_matching_groups": "未找到匹配的群聊",
+    "no_groups": "暂无群聊",
+    "processing": "正在处理：",
+    "set_failed": "设置失败，请重试"
+  },
+  "shortcut": {
+    "send_message_error": "发送消息快捷键设置失败"
+  },
+  "file_preview": {
+    "no_document": "暂无文档可预览"
+  },
+  "message_list": {
+    "welcome": "欢迎使用QuantChat"
+  }
+}

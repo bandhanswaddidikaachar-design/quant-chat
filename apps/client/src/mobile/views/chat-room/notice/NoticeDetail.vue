@@ -1,7 +1,7 @@
 <template>
   <MobileScaffold :show-footer="false">
     <template #header>
-      <HeaderBar :isOfficial="false" border :hidden-right="true" room-name="公告详情" />
+      <HeaderBar :isOfficial="false" border :hidden-right="true" :room-name="t('ui-mobile.noticeDetail.title')" />
     </template>
 
     <template #container>
@@ -38,7 +38,7 @@
 
             <template #header-extra>
               <div class="justify-self-end self-center text-12px text-right flex gap-1 items-center">
-                <span class="text-#13987F">{{ announcement.readCount || 0 }}人已读</span>
+                <span class="text-#13987F">{{ t('ui-mobile.noticeDetail.readCount', { count: announcement.readCount || 0 }) }}</span>
               </div>
             </template>
 
@@ -48,12 +48,12 @@
 
             <template #action v-if="canEdit">
               <div class="flex justify-center">
-                <n-button strong secondary type="primary" class="m-auto" @click="goToNoticeEdit">编辑公告</n-button>
+                <n-button strong secondary type="primary" class="m-auto" @click="goToNoticeEdit">{{ t('ui-mobile.noticeDetail.edit') }}</n-button>
               </div>
             </template>
           </n-card>
 
-          <div v-else class="flex justify-center items-center h-200px text-#909090">公告不存在或已被删除</div>
+          <div v-else class="flex justify-center items-center h-200px text-#909090">{{ t('ui-mobile.noticeDetail.notFound') }}</div>
         </div>
       </div>
     </template>
@@ -61,6 +61,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 import { useGroupStore } from '@/stores/group'
 import { useGlobalStore } from '@/stores/global'
@@ -84,9 +86,9 @@ const error = ref<string | null>(null)
 
 // 获取发布者信息
 const publisherName = computed(() => {
-  if (!announcement.value) return '未知用户'
+  if (!announcement.value) return t('ui-mobile.noticeDetail.unknownUser')
   const userInfo = groupStore.getUserInfo(announcement.value.uid)
-  return userInfo?.name || userInfo?.myName || '未知用户'
+  return userInfo?.name || userInfo?.myName || t('ui-mobile.noticeDetail.unknownUser')
 })
 
 const publisherAvatar = computed(() => {
@@ -125,7 +127,7 @@ const fetchAnnouncementDetail = async () => {
     announcement.value = data
   } catch (err) {
     console.error('获取公告详情失败:', err)
-    error.value = '获取公告详情失败，请重试'
+    error.value = t('ui-mobile.noticeDetail.loadFailed')
   } finally {
     loading.value = false
   }

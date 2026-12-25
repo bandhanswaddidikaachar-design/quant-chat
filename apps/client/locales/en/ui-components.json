@@ -1,0 +1,65 @@
+{
+  "chatFooter": {
+    "recently_used": "Recently used",
+    "send_sticker_failed": "Failed to send sticker",
+    "chat_history_window_title": "Chat history",
+    "send_file_failed": "Failed to send file"
+  },
+  "chatMain": {
+    "finding_message": "Searching for message...",
+    "message_not_found": "Original message not found. It may have been deleted or is too old.",
+    "load_history_failed": "Failed to load history. Please try again later.",
+    "announcement_window_title": "Group announcement"
+  },
+  "msgInput": {
+    "stop_thinking": "Stop thinking",
+    "drag_file_failed": "Failed to process dropped file",
+    "enter_message": "Please enter a message"
+  },
+  "bot": {
+    "back": "Back",
+    "import_model": "Import model",
+    "preview_3d": "3D Preview",
+    "open_in_browser": "Open in browser",
+    "embed_not_supported": "Embedded browser is not supported here. Tried opening it in the system browser.",
+    "version": "Version {version}",
+    "local_model": "Local model",
+    "select_model": "Select model",
+    "previewing_model": "Previewing model",
+    "select_model_file_failed": "Failed to select model file. Please try again.",
+    "load_failed_retry": "Failed to load. Please try again later.",
+    "load_file_failed": "Failed to load file",
+    "error_label": "Error"
+  },
+  "chatMultiMsg": {
+    "view_forwarded": "View {count} forwarded messages",
+    "group_record_title": "Group chat history",
+    "private_record_title": "Chat history between {friend} and {me}",
+    "record_window_title": "Chat history",
+    "open_record_failed": "Failed to open chat history"
+  },
+  "feedNotification": {
+    "title": "Moments notifications",
+    "mark_all_read": "Mark all as read",
+    "close": "Close",
+    "empty": "No notifications",
+    "liked": "liked your post",
+    "commented": "commented on your post",
+    "delete": "Delete",
+    "clear_all": "Clear all notifications",
+    "comment_detail": "Comment details",
+    "feed_content": "Post content",
+    "clear_confirm": "Clear all notifications?",
+    "just_now": "Just now",
+    "minutes_ago": "{count} min ago",
+    "hours_ago": "{count} h ago",
+    "days_ago": "{count} d ago"
+  },
+  "screenshot": {
+    "capture_failed": "Screenshot failed"
+  },
+  "virtualList": {
+    "all_loaded": "This is all the messages",
+    "loading": "Loading"
+  }
+}

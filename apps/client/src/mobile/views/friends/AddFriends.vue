@@ -6,7 +6,7 @@
         :hidden-right="true"
         :enable-default-background="false"
         :enable-shadow="false"
-        room-name="添加好友/群" />
+        :room-name="t('ui-mobile.addFriends.title')" />
     </template>
 
     <template #container>
@@ -74,7 +74,7 @@
                           </template>
                         </n-space>
                         <n-flex align="center" :size="10">
-                          <span class="text-(12px [--chat-text-color])">{{ `账号：${item.account}` }}</span>
+                          <span class="text-(12px [--chat-text-color])">{{ t('ui-mobile.addFriends.account', { account: item.account }) }}</span>
                           <n-tooltip trigger="hover">
                             <template #trigger>
                               <svg
@@ -83,7 +83,7 @@
                                 <use href="#copy"></use>
                               </svg>
                             </template>
-                            <span>复制账号</span>
+                            <span>{{ t('ui-mobile.addFriends.copyAccount') }}</span>
                           </n-tooltip>
                         </n-flex>
                       </n-flex>
@@ -113,7 +113,7 @@
               <n-empty
                 class="flex-center"
                 style="height: calc(100vh / var(--page-scale, 1) - 200px)"
-                description="未找到相关结果" />
+                :description="t('ui-mobile.addFriends.noResults')" />
             </template>
 
             <!-- 默认空状态 -->
@@ -121,7 +121,7 @@
               <n-empty
                 style="height: calc(100vh / var(--page-scale, 1) - 200px)"
                 class="flex-center"
-                description="输入关键词搜索">
+                :description="t('ui-mobile.addFriends.searchHint')">
                 <template #icon>
                   <n-icon>
                     <svg>
@@ -139,6 +139,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { emitTo } from '@tauri-apps/api/event'
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { useDebounceFn } from '@vueuse/core'
@@ -165,17 +167,17 @@ const cachedStore = useCachedStore()
 const { themes } = storeToRefs(settingStore)
 // 定义标签页
 const tabs = ref([
-  { name: 'recommend', label: '推荐' },
-  { name: 'user', label: '找好友' },
-  { name: 'group', label: '找群聊' }
+  { name: 'recommend', label: t('ui-mobile.addFriends.tabRecommend') },
+  { name: 'user', label: t('ui-mobile.addFriends.tabUser') },
+  { name: 'group', label: t('ui-mobile.addFriends.tabGroup') }
 ])
 // 搜索类型
 const searchType = ref<'recommend' | 'user' | 'group'>('recommend')
 // 搜索类型对应的placeholder映射
 const searchPlaceholder = {
-  recommend: '输入推荐关键词',
-  user: '输入昵称搜索好友',
-  group: '输入群号搜索群聊'
+  recommend: t('ui-mobile.addFriends.placeholderRecommend'),
+  user: t('ui-mobile.addFriends.placeholderUser'),
+  group: t('ui-mobile.addFriends.placeholderGroup')
 }
 // 搜索值
 const searchValue = ref('')
@@ -222,7 +224,7 @@ const clearSearchResults = () => {
 // 处理复制账号
 const handleCopy = (account: string) => {
   navigator.clipboard.writeText(account)
-  window.$message.success(`复制成功 ${account}`)
+  window.$message.success(t('ui-mobile.addFriends.copied', { account }))
 }
 
 // 处理清空按钮点击
@@ -280,7 +282,7 @@ const handleSearch = useDebounceFn(async () => {
     // 通用排序函数
     searchResults.value = sortSearchResults(searchResults.value, searchType.value)
   } catch (error) {
-    window.$message.error('搜索失败')
+    window.$message.error(t('ui-mobile.addFriends.searchFailed'))
     searchResults.value = []
   } finally {
     loading.value = false
@@ -348,12 +350,12 @@ const isCurrentUser = (uid: string) => {
 const getButtonText = (uid: string, roomId: string) => {
   // 群聊逻辑
   if (searchType.value === 'group') {
-    return isInGroup(roomId) ? '发消息' : '添加'
+    return isInGroup(roomId) ? t('ui-mobile.addFriends.sendMessage') : t('ui-mobile.addFriends.add')
   }
   // 用户逻辑
-  if (isCurrentUser(uid)) return '编辑资料'
-  if (isFriend(uid)) return '发消息'
-  return '添加'
+  if (isCurrentUser(uid)) return t('ui-mobile.addFriends.editProfile')
+  if (isFriend(uid)) return t('ui-mobile.addFriends.sendMessage')
+  return t('ui-mobile.addFriends.add')
 }
 
 // 获取按钮类型

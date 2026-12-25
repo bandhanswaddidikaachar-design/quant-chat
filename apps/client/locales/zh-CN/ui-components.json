@@ -1,0 +1,65 @@
+{
+  "chatFooter": {
+    "recently_used": "最近使用",
+    "send_sticker_failed": "发送表情包失败",
+    "chat_history_window_title": "聊天记录",
+    "send_file_failed": "发送文件失败"
+  },
+  "chatMain": {
+    "finding_message": "正在查找消息...",
+    "message_not_found": "无法找到原始消息，可能已被删除或太久远",
+    "load_history_failed": "加载历史消息失败，请稍后重试",
+    "announcement_window_title": "查看群公告"
+  },
+  "msgInput": {
+    "stop_thinking": "停止思考",
+    "drag_file_failed": "处理拖拽文件失败",
+    "enter_message": "请输入消息内容"
+  },
+  "bot": {
+    "back": "返回",
+    "import_model": "导入模型",
+    "preview_3d": "3D预览",
+    "open_in_browser": "在浏览器中打开",
+    "embed_not_supported": "当前环境不支持内嵌浏览器, 已尝试在系统浏览器打开",
+    "version": "版本 {version}",
+    "local_model": "本地模型",
+    "select_model": "选择模型",
+    "previewing_model": "正在预览模型",
+    "select_model_file_failed": "选择模型文件失败，请重试",
+    "load_failed_retry": "加载失败,请稍后重试",
+    "load_file_failed": "加载文件失败",
+    "error_label": "错误"
+  },
+  "chatMultiMsg": {
+    "view_forwarded": "查看 {count} 条转发消息",
+    "group_record_title": "群聊的聊天记录",
+    "private_record_title": "{friend}和{me}的聊天记录",
+    "record_window_title": "聊天记录",
+    "open_record_failed": "打开聊天记录失败"
+  },
+  "feedNotification": {
+    "title": "朋友圈通知",
+    "mark_all_read": "全部已读",
+    "close": "关闭",
+    "empty": "暂无通知",
+    "liked": "赞了你的朋友圈",
+    "commented": "评论了你的朋友圈",
+    "delete": "删除",
+    "clear_all": "清空所有通知",
+    "comment_detail": "评论详情",
+    "feed_content": "朋友圈内容",
+    "clear_confirm": "确定要清空所有通知吗？",
+    "just_now": "刚刚",
+    "minutes_ago": "{count}分钟前",
+    "hours_ago": "{count}小时前",
+    "days_ago": "{count}天前"
+  },
+  "screenshot": {
+    "capture_failed": "截图失败"
+  },
+  "virtualList": {
+    "all_loaded": "以下是全部消息内容",
+    "loading": "加载中"
+  }
+}

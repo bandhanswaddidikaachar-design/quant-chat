@@ -170,7 +170,7 @@ const onRefresh = () => {
     .catch((error) => {
       loading.value = false
       console.log('刷新动态列表失败：', error)
-      window.$message.error('刷新失败，请重试')
+      window.$message.error(t('ui-mobile.communityIndex.refreshFailed'))
     })
 }
 
