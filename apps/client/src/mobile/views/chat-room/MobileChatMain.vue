@@ -248,8 +248,8 @@ const handleAssistantImport = async () => {
   border: 1px solid #e3e3e3;
 
   &.active {
-    color: #13987f;
-    background: rgba(19, 152, 127, 0.15);
+    color: #0f766e;
+    background: rgba(15, 118, 110, 0.15);
   }
 }
 

@@ -738,7 +738,7 @@ onUnmounted(() => {
     cursor: pointer;
 
     &:hover {
-      color: #13987f;
+      color: #0f766e;
     }
   }
 

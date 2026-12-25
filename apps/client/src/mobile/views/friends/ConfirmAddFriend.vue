@@ -38,7 +38,7 @@
                 type="textarea"
                 :placeholder="t('ui-mobile.confirmAddFriend.placeholder')" />
 
-              <n-button class="mt-30px" color="#13987f" @click="addFriend">{{ t('ui-mobile.confirmAddFriend.submit') }}</n-button>
+              <n-button class="mt-30px" color="#0f766e" @click="addFriend">{{ t('ui-mobile.confirmAddFriend.submit') }}</n-button>
             </n-flex>
           </div>
         </div>

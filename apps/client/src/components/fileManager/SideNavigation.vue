@@ -82,20 +82,20 @@ const getNavigationLabel = (item: NavigationItem) => {
   user-select: none;
 
   &:hover:not(&--active) {
-    background-color: rgba(19, 152, 127, 0.1);
-    color: #13987f;
+    background-color: rgba(15, 118, 110, 0.1);
+    color: #0f766e;
 
     .navigation-item__icon svg {
-      color: #13987f;
+      color: #0f766e;
     }
   }
 
   &--active {
-    background-color: rgba(19, 152, 127, 0.2);
-    color: #13987f;
+    background-color: rgba(15, 118, 110, 0.2);
+    color: #0f766e;
 
     .navigation-item__icon svg {
-      color: #13987f;
+      color: #0f766e;
     }
   }
 }

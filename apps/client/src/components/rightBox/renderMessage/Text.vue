@@ -44,7 +44,7 @@
                 padding: '2px 4px',
                 borderRadius: '6px',
                 color: '#000',
-                background: '#13987f'
+                background: '#0f766e'
               }" />
             <p v-else style="margin: 0">{{ item }}</p>
           </div>
@@ -59,7 +59,7 @@
           padding: '2px 4px',
           borderRadius: '6px',
           color: '#000',
-          background: '#13987f'
+          background: '#0f766e'
         }" />
       <template v-else>{{ item }}</template>
       <div

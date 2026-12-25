@@ -3062,8 +3062,8 @@ watch(
 
   :deep(.link-node),
   :deep(.footnote-link) {
-    --link-color: #13987f;
-    color: #13987f;
+    --link-color: #0f766e;
+    color: #0f766e;
   }
 }
 
@@ -3232,8 +3232,8 @@ watch(
         }
 
         &.model-item-active {
-          border-color: #13987f;
-          background: rgba(19, 152, 127, 0.1);
+          border-color: #0f766e;
+          background: rgba(15, 118, 110, 0.1);
         }
 
         .model-info {
@@ -3349,8 +3349,8 @@ watch(
         }
 
         &.active {
-          border-color: #13987f;
-          background: rgba(19, 152, 127, 0.1);
+          border-color: #0f766e;
+          background: rgba(15, 118, 110, 0.1);
         }
 
         .role-name {

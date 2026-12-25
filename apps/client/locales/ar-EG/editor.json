@@ -7,7 +7,7 @@
     "cut": "قص"
   },
   "send": "إرسال",
-  "placeholder": "الكلمة الطيبة تدفئ القلب، والكلمة الجارحة تجرحه.",
+  "placeholder": "مراسلة {name}",
   "send_or_newline": "{send} للإرسال، {newline} لسطر جديد",
   "file": "ملف",
   "image": "صورة",

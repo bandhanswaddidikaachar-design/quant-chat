@@ -22,11 +22,11 @@
             </div>
             <div class="text-(13px centent [--text-color]) px-12px leading-loose mb-20px">
               {{ t('ui-views.remote_login.device_prefix') }}
-              <span class="text-#13987f">{{ ip }}</span>
+              <span class="text-#0f766e">{{ ip }}</span>
               {{ t('ui-views.remote_login.device_suffix') }}
             </div>
           </n-flex>
-          <n-button style="color: #fff" class="w-full" color="#13987f" @click="handleConfirm">{{ t('ui-views.remote_login.confirm') }}</n-button>
+          <n-button style="color: #fff" class="w-full" color="#0f766e" @click="handleConfirm">{{ t('ui-views.remote_login.confirm') }}</n-button>
         </div>
       </div>
     </div>

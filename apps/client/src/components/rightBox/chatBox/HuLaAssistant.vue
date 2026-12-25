@@ -6,8 +6,8 @@
         :show-indicator="false"
         :height="6"
         :stroke-width="10"
-        :color="'#13987f'"
-        :rail-color="'#13987f30'"
+        :color="'#0f766e'"
+        :rail-color="'#0f766e30'"
         class="assistant-view__progress"
         type="line" />
       <span class="assistant-view__placeholder-text">
@@ -524,8 +524,8 @@ onUnmounted(() => {
   justify-content: center;
   margin: 16px;
   border-radius: 16px;
-  background: radial-gradient(ellipse at center, rgba(19, 152, 127, 0.24), rgba(19, 152, 127, 0));
-  box-shadow: inset 0 0 0 1px rgba(19, 152, 127, 0.1);
+  background: radial-gradient(ellipse at center, rgba(15, 118, 110, 0.24), rgba(15, 118, 110, 0));
+  box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.1);
   overflow: hidden;
 
   canvas {
@@ -544,7 +544,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 12px;
   font-size: 14px;
-  color: #13987f;
+  color: #0f766e;
   background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(8px);
 }

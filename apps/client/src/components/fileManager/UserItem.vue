@@ -112,7 +112,7 @@ const handleAvatarError = (event: Event) => {
 
   &--selected {
     background-color: #e8f4f1;
-    box-shadow: inset 0 0 0 1px #13987f;
+    box-shadow: inset 0 0 0 1px #0f766e;
   }
 }
 
@@ -136,7 +136,7 @@ const handleAvatarError = (event: Event) => {
   right: 2px;
   width: 8px;
   height: 8px;
-  background-color: #13987f;
+  background-color: #0f766e;
   border-radius: 50%;
   border: 2px solid var(--center-bg-color);
 }
@@ -173,8 +173,8 @@ html[data-theme='dark'] {
     }
 
     &--selected {
-      background-color: rgba(19, 152, 127, 0.2);
-      border-color: #13987f;
+      background-color: rgba(15, 118, 110, 0.2);
+      border-color: #0f766e;
     }
   }
 }

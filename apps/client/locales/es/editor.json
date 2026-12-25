@@ -7,7 +7,7 @@
     "cut": "Cortar"
   },
   "send": "Enviar",
-  "placeholder": "Una palabra amable reconforta el corazón; una palabra dura lo hiere.",
+  "placeholder": "Mensaje para {name}",
   "send_or_newline": "{send} Enviar/{newline} Salto de línea",
   "file": "Archivo",
   "image": "Imagen",
