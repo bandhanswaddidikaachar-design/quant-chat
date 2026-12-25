@@ -368,7 +368,8 @@ jobs:
     name: Web two-user test (local API)
     needs: changes
     if: needs.changes.outputs.client == 'true' || needs.changes.outputs.api == 'true'
-    runs-on: ubuntu-latest
+    # Playwright cannot install Chromium on 26.04, which ubuntu-latest now resolves to.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       NODE_OPTIONS: --max-old-space-size=6144
