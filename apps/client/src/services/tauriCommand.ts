@@ -12,6 +12,7 @@ import { getAllUserState, getUserDetail } from '../utils/ImRequestUtils'
 import { ErrorType, invokeWithErrorHandler } from '../utils/TauriInvokeHandler'
 import { getEnhancedFingerprint } from './fingerprint'
 import { ensureAppStateReady } from '@/utils/AppStateReady'
+import { useI18nGlobal } from '@/services/i18n'
 import type { UserInfoType } from './types'
 
 export type Settings = {
@@ -136,7 +137,7 @@ const loginProcess = async (token: string, refreshToken: string, client: string)
       userInfo: userDetail
     },
     {
-      customErrorMessage: '保存用户信息失败',
+      customErrorMessage: useI18nGlobal().t('logic2-hooks.tauriCommand.saveUserFailed'),
       errorType: ErrorType.Client
     }
   )

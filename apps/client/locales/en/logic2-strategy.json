@@ -1,0 +1,33 @@
+{
+  "messageStrategy": {
+    "uploadNotSupported": "This message type does not support file upload",
+    "contentTooLong": "Message content exceeds the 500 character limit. Please send it in parts",
+    "imageFormatNotSupported": "Only JPEG, PNG and WebP images are supported",
+    "imageTooLarge": "Image size cannot exceed 2MB",
+    "imageLoadFailed": "Failed to load image",
+    "imagePreviewFailed": "Failed to preview image",
+    "fileNotExist": "File does not exist",
+    "getUploadLinkFailed": "Failed to get upload link. Please try again",
+    "fileUploadFailed": "File upload failed. Please try again",
+    "invalidLocationData": "Invalid location data: required fields are missing",
+    "invalidLocationFormat": "Invalid location data format: must be valid JSON",
+    "fileTooLarge": "File size cannot exceed 500MB",
+    "readFileFailed": "Unable to read file. Check whether the file exists",
+    "selectFile": "Please select a file to send",
+    "getFileUploadLinkFailed": "Failed to get file upload link. Please try again",
+    "invalidEmojiUrl": "Invalid emoji URL",
+    "videoFormatNotSupported": "Only MP4, MOV, AVI and WMV videos are supported",
+    "videoTooLarge": "Video size cannot exceed 50MB",
+    "blobUrlExtractFailed": "Unable to extract video Blob URL",
+    "blobVideoCreateFailed": "Unable to create video file from Blob URL",
+    "videoReadFailed": "Unable to read video file. Check whether the file path is correct",
+    "getThumbnailUploadLinkFailed": "Failed to get thumbnail upload link. Please try again",
+    "thumbnailUploadFailed": "Thumbnail upload failed. Please try again",
+    "getVideoUploadLinkFailed": "Failed to get video upload link",
+    "invalidVideoUrl": "Invalid video URL",
+    "unsupportedMessageType": "This message type is not supported yet",
+    "methodNotImplemented": "Method not implemented yet",
+    "getVoiceUploadLinkFailed": "Failed to get voice upload link. Please try again",
+    "voiceUploadFailed": "Voice file upload failed. Please try again"
+  }
+}

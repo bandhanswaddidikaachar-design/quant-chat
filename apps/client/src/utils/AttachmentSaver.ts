@@ -1,5 +1,6 @@
 ﻿import { save } from '@tauri-apps/plugin-dialog'
 import type { useDownload } from '@/hooks/useDownload'
+import { useI18nGlobal } from '@/services/i18n'
 import { extractFileName } from './Formatting'
 
 const VIDEO_FILE_EXTENSIONS = ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'] as const
@@ -26,7 +27,7 @@ const saveAttachmentAs = async ({
   errorMessage
 }: SaveAttachmentOptions) => {
   if (!url) {
-    window.$message.error('未找到下载链接')
+    window.$message.error(useI18nGlobal().t('logic2-hooks.attachmentSaver.notFoundLink'))
     return
   }
 
@@ -62,16 +63,16 @@ export const saveVideoAttachmentAs = async (options: SaveAttachmentOptions) => {
         extensions: [...VIDEO_FILE_EXTENSIONS]
       }
     ],
-    successMessage: options.successMessage || '视频保存成功',
-    errorMessage: options.errorMessage || '保存视频失败',
+    successMessage: options.successMessage || useI18nGlobal().t('logic2-hooks.attachmentSaver.videoSaved'),
+    errorMessage: options.errorMessage || useI18nGlobal().t('logic2-hooks.attachmentSaver.saveVideoFailed'),
     ...options
   })
 }
 
 export const saveFileAttachmentAs = async (options: SaveAttachmentOptions) => {
   await saveAttachmentAs({
-    successMessage: options.successMessage || '文件下载成功',
-    errorMessage: options.errorMessage || '保存文件失败',
+    successMessage: options.successMessage || useI18nGlobal().t('logic2-hooks.attachmentSaver.fileDownloaded'),
+    errorMessage: options.errorMessage || useI18nGlobal().t('logic2-hooks.attachmentSaver.saveFileFailed'),
     ...options
   })
 }

@@ -1,0 +1,44 @@
+{
+  "botStore": {
+    "readmeChinese": "README (Chinese)",
+    "markdownDocument": "Markdown document",
+    "externalLink": "External link",
+    "previewingModel": "Previewing model"
+  },
+  "chatStore": {
+    "groupRecallOneMessage": "{name}: recalled a message",
+    "youRecalledOneMessage": "You recalled a message",
+    "otherRecalledOneMessage": "The other party recalled a message",
+    "youRecalledOtherMessage": "You recalled a message from {name}",
+    "groupRecalledYourMessage": "{name} recalled your message",
+    "groupRecalledMessage": "{name} recalled a message",
+    "otherRecalledYourMessage": "The other party recalled your message",
+    "otherParty": "The other party",
+    "originalMessageRecalled": "The original message was recalled",
+    "getMessageListFailed": "Failed to get message list",
+    "getSessionListFailed": "Failed to get session list",
+    "saveMessageMarkFailed": "Failed to save message mark",
+    "updateRecallStatusFailed": "Failed to update recall status"
+  },
+  "fileDownloadStore": {
+    "requestFailed": "Download failed: {status} {statusText}",
+    "noReadableStream": "Unable to read response stream",
+    "downloadFailed": "Download failed",
+    "fileDownloadError": "File download failed: {message}",
+    "unknownError": "Unknown error",
+    "saveFailed": "Save failed"
+  },
+  "downloadQueueStore": {
+    "allFiles": "All files",
+    "saveFailed": "Save failed"
+  },
+  "emojiStore": {
+    "addSuccess": "Emoji added successfully"
+  },
+  "scannerStore": {
+    "initFailed": "Failed to initialize scanner",
+    "selectDirectoryFirst": "Please select a directory first",
+    "startingScan": "Starting scan...",
+    "getDirectoryInfoFailed": "Failed to get directory info"
+  }
+}

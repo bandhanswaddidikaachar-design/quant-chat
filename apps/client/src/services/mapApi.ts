@@ -1,4 +1,5 @@
 import { imRequest } from '@/utils/ImRequestUtils'
+import { useI18nGlobal } from '@/services/i18n'
 import { ImUrlEnum } from '@/enums'
 
 type TransformedCoordinate = {
@@ -30,13 +31,15 @@ type ReverseGeocodeResult = {
 // 使用后端代理，不再需要 JSONP
 
 export const transformCoordinates = async (lat: number, lng: number): Promise<TransformedCoordinate> => {
-  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) throw new Error('坐标范围无效')
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    throw new Error(useI18nGlobal().t('logic2-hooks.mapApi.invalidCoords'))
+  }
   return { lat, lng }
 }
 
 // 逆地理编码（获取地址信息）
 export const reverseGeocode = async (lat: number, lng: number): Promise<ReverseGeocodeResult | null> => {
-  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) throw new Error('坐标范围无效')
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) throw new Error(useI18nGlobal().t('logic2-hooks.mapApi.invalidCoords'))
   try {
     const data = await imRequest<ReverseGeocodeResult>({
       url: ImUrlEnum.MAP_REVERSE_GEOCODE,

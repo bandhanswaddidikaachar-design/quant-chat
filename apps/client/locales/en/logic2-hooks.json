@@ -1,0 +1,149 @@
+{
+  "attachmentSaver": {
+    "notFoundLink": "Download link not found",
+    "videoSaved": "Video saved",
+    "saveVideoFailed": "Failed to save video",
+    "fileDownloaded": "File downloaded",
+    "saveFileFailed": "Failed to save file"
+  },
+  "createDom": {
+    "invalidVideo": "Invalid video file",
+    "videoProcessFailed": "Video processing failed",
+    "unsupportedType": "This file type is not supported yet"
+  },
+  "imageUtils": {
+    "canvasContextUnavailable": "Cannot get Canvas context",
+    "imageConvertFailed": "Image conversion failed",
+    "readImageFailed": "Failed to read image data",
+    "imageLoadFailed": "Failed to load image",
+    "canvasToBlobFailed": "Canvas to Blob conversion failed"
+  },
+  "imRequest": {
+    "updateSuccess": "Updated successfully",
+    "unknownError": "Unknown error"
+  },
+  "pathUtil": {
+    "downloadModelFailed": "Failed to download model: {status} {statusText}",
+    "fileNotFound": "File not found",
+    "fileNotExist": "File does not exist, status: {status}",
+    "getFileDataFailed": "Failed to get file data, status: {status}"
+  },
+  "renderReply": {
+    "file": "[File]"
+  },
+  "tauriInvoke": {
+    "commandFailed": "Failed to call command {command}"
+  },
+  "tokenManager": {
+    "updateFailed": "Failed to update token"
+  },
+  "videoThumbnail": {
+    "thumbCompressFailed": "Failed to compress thumbnail",
+    "thumbLoadFailed": "Failed to load thumbnail",
+    "thumbNoCanvasContext": "Failed to generate video thumbnail: cannot get canvas context",
+    "thumbCanvasConvertFailed": "Failed to generate video thumbnail: canvas conversion failed",
+    "thumbVideoLoadFailed": "Failed to generate video thumbnail: cannot load video",
+    "thumbGenerateFailed": "Failed to generate video thumbnail: {error}"
+  },
+  "mapApi": {
+    "invalidCoords": "Invalid coordinate range"
+  },
+  "tauriCommand": {
+    "saveUserFailed": "Failed to save user info"
+  },
+  "translate": {
+    "emptyText": "Text to translate cannot be empty",
+    "failed": "Translation failed",
+    "streamFailed": "Streaming translation failed"
+  },
+  "webRtc": {
+    "getDeviceFailed": "Failed to get device!",
+    "noAvailableDevice": "No device available!",
+    "getLocalStreamFailed": "Failed to get local media stream. Check your devices!",
+    "rtcConnectFailed": "RTC connection failed!",
+    "noAnswerHangup": "No answer, call ended automatically",
+    "partialCleanupFailed": "Some resources failed to clean up!",
+    "roomNotExist": "Room does not exist. Please reconnect!",
+    "cannotOpenCamera": "Cannot turn on camera",
+    "deviceNotSupported": "Device not found or unsupported. Please select another one!",
+    "switchAudioFailed": "Failed to switch audio device!",
+    "flipCameraFailed": "Failed to flip camera!",
+    "switchVideoFailed": "Failed to switch video device!",
+    "screenShareUnsupported": "This device does not support screen sharing!",
+    "screenShareFailed": "Screen sharing failed. Check permission settings!",
+    "screenShareEnded": "Screen sharing ended",
+    "screenShareCancelled": "Screen sharing cancelled..."
+  },
+  "useCommon": {
+    "close": "Close",
+    "fileTooLarge50": "File size cannot exceed 50MB. Please choose another file.",
+    "showSessionFailed": "Failed to show conversation",
+    "maxFilesCount": "You can upload up to {count} files or images at once",
+    "fileExceeds500": "File {name} exceeds 500MB"
+  },
+  "useWindow": {
+    "sessionNotReady": "The conversation is not ready yet",
+    "groupCallUnsupported": "Group chats do not support audio or video calls yet",
+    "cannotGetPeerInfo": "Cannot get the other user's info",
+    "videoCall": "Video call",
+    "voiceCall": "Voice call"
+  },
+  "useUpload": {
+    "fileTooLarge": "File size cannot exceed {max}MB",
+    "getTokenFailed": "Failed to get upload credentials. Please try again.",
+    "uploadFailed": "File upload failed. Please try again.",
+    "getLinkFailed": "Failed to get upload link. Please try again.",
+    "chunkUploadFailed": "Failed to upload chunk {index}/{total}: {status}",
+    "completeChunkFailed": "Failed to complete chunked upload: {status}"
+  },
+  "useMsgInput": {
+    "topic": "Topic {n}",
+    "pasteUnsupported": "Cannot read clipboard content of this type. Use Ctrl/Command + V.",
+    "unsupportedType": "This message type is not supported yet",
+    "maxFilesCount": "You can upload up to {count} files or images at once",
+    "aiComingSoon": "AI integration is coming soon",
+    "fileTooLarge500": "File size cannot exceed 500MB"
+  },
+  "useVoiceRecordRust": {
+    "recordFailed": "Recording failed",
+    "stopFailed": "Failed to stop recording",
+    "cancelFailed": "Failed to cancel recording",
+    "notLoggedIn": "User is not logged in",
+    "saveFailed": "Failed to save audio"
+  },
+  "useChatMain": {
+    "imageFilter": "Images",
+    "noCopyContent": "Nothing to copy",
+    "convertingImage": "Converting {format} image to PNG and copying...",
+    "imageCopied": "Image copied to clipboard",
+    "imageConvertedCopied": "Image converted to PNG and copied to clipboard",
+    "selectedTextCopied": "Selected text copied",
+    "messageCopied": "Message copied",
+    "cannotResolveSession": "Cannot determine the conversation of this message",
+    "deleteFailed": "Failed to delete message",
+    "messageDeleted": "Message deleted"
+  },
+  "useDriver": {
+    "nextBtn": "Next",
+    "prevBtn": "Previous",
+    "doneBtn": "Done"
+  },
+  "useAvatarUpload": {
+    "imageLoadFailed": "Failed to load image",
+    "sizeExceeded": "Image cannot exceed {limit}KB. The cropped image is {size}KB.",
+    "formatUnsupported": "Only JPG, PNG and WebP images are supported",
+    "uploadFailed": "Failed to upload avatar"
+  },
+  "useImageViewer": {
+    "downloadFailed": "Download failed",
+    "workerUnavailable": "Web Worker is unavailable"
+  },
+  "callStatus": {
+    "timeout": "Timed out",
+    "rejected": "Rejected",
+    "accepted": "Answered",
+    "dropped": "Hung up",
+    "cancel": "Cancelled",
+    "unknown": "Unknown status"
+  }
+}

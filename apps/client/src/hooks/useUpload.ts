@@ -10,6 +10,7 @@ import { getImageDimensions } from '@/utils/ImageUtils'
 import { getQiniuToken, getUploadProvider } from '@/utils/ImRequestUtils'
 import { isAndroid, isMobile } from '@/utils/PlatformConstants'
 import { getWasmMd5 } from '@/utils/Md5Util'
+import { useI18nGlobal } from '@/services/i18n'
 import { removeTempFile } from '@/utils/TempFileManager'
 
 /** 文件信息类型 */
@@ -307,7 +308,13 @@ export const useUpload = () => {
             statusText: blockResponse.statusText,
             errorText
           })
-          throw new Error(`上传分片 ${i + 1}/${totalChunks} 失败: ${blockResponse.statusText}`)
+          throw new Error(
+            useI18nGlobal().t('logic2-hooks.useUpload.chunkUploadFailed', {
+              index: i + 1,
+              total: totalChunks,
+              status: blockResponse.statusText
+            })
+          )
         }
 
         const blockResult = await blockResponse.json()
@@ -333,7 +340,9 @@ export const useUpload = () => {
       })
 
       if (!completeResponse.ok) {
-        throw new Error(`完成分片上传失败: ${completeResponse.statusText}`)
+        throw new Error(
+          useI18nGlobal().t('logic2-hooks.useUpload.completeChunkFailed', { status: completeResponse.statusText })
+        )
       }
 
       const completeResult = await completeResponse.json()
@@ -454,7 +463,7 @@ export const useUpload = () => {
 
     // 限制文件大小
     if (info.size > MAX_FILE_SIZE) {
-      window.$message.error(`文件大小不能超过 ${Max}MB`)
+      window.$message.error(useI18nGlobal().t('logic2-hooks.useUpload.fileTooLarge', { max: Max }))
       return
     }
 
@@ -570,7 +579,7 @@ export const useUpload = () => {
           config: { objectKey: (cred as any).objectKey, provider: UploadProviderEnum.MINIO }
         }
       } catch (_error) {
-        throw new Error('获取上传凭证失败，请重试')
+        throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.getTokenFailed'))
       }
     }
     if (currentProvider.value === UploadProviderEnum.MINIO) {
@@ -611,7 +620,7 @@ export const useUpload = () => {
             const fileStat = absolutePath ? await stat(path) : await stat(path, { baseDir })
 
             if (fileStat.size > MAX_FILE_SIZE) {
-              throw new Error(`文件大小不能超过${Max}MB`)
+              throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.fileTooLarge', { max: Max }))
             }
 
             isUploading.value = true
@@ -649,7 +658,7 @@ export const useUpload = () => {
 
       try {
         if (!options.domain || !options.token) {
-          throw new Error('获取上传凭证失败，请重试')
+          throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.getTokenFailed'))
         }
 
         const baseDir = isMobile() ? BaseDirectory.AppData : BaseDirectory.AppCache
@@ -657,7 +666,7 @@ export const useUpload = () => {
         const fileStat = absolutePath ? await stat(path) : await stat(path, { baseDir })
 
         if (fileStat.size > MAX_FILE_SIZE) {
-          throw new Error(`文件大小不能超过${Max}MB`)
+          throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.fileTooLarge', { max: Max }))
         }
 
         isUploading.value = true
@@ -695,14 +704,14 @@ export const useUpload = () => {
         isUploading.value = false
         trigger('fail')
         console.error('七牛云上传失败:', error)
-        throw new Error('文件上传失败，请重试')
+        throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.uploadFailed'))
       }
     } else {
       // 使用默认上传方式
       console.log('执行文件上传:', path)
       try {
         if (!uploadUrl) {
-          throw new Error('获取上传链接失败，请重试')
+          throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.getLinkFailed'))
         }
 
         const baseDir = isMobile() ? BaseDirectory.AppData : BaseDirectory.AppCache
@@ -711,7 +720,7 @@ export const useUpload = () => {
 
         // 添加文件大小检查
         if (fileStat.size > MAX_FILE_SIZE) {
-          throw new Error(`文件大小不能超过${Max}MB`)
+          throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.fileTooLarge', { max: Max }))
         }
 
         isUploading.value = true
@@ -748,7 +757,7 @@ export const useUpload = () => {
         isUploading.value = false
         trigger('fail')
         console.error('文件上传失败:', error)
-        throw new Error('文件上传失败，请重试')
+        throw new Error(useI18nGlobal().t('logic2-hooks.useUpload.uploadFailed'))
       }
     }
   }

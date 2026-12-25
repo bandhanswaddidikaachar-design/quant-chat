@@ -41,6 +41,7 @@ import { isMac, isMobile } from '@/utils/PlatformConstants'
 import { invokeWithErrorHandler } from '@/utils/TauriInvokeHandler'
 import { useWindow } from './useWindow'
 import { useI18n } from 'vue-i18n'
+import { useI18nGlobal } from '@/services/i18n'
 
 type UseChatMainOptions = {
   enableGroupNicknameModal?: boolean
@@ -737,7 +738,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
           const savePath = await save({
             filters: [
               {
-                name: '图片',
+                name: useI18nGlobal().t('logic2-hooks.useChatMain.imageFilter'),
                 extensions: ['png', 'jpg', 'jpeg', 'gif', 'webp']
               }
             ],
@@ -1196,7 +1197,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
 
       // 检查内容是否为空
       if (!textToCopy) {
-        window.$message?.warning('没有可复制的内容')
+        window.$message?.warning(useI18nGlobal().t('logic2-hooks.useChatMain.noCopyContent'))
         return
       }
 
@@ -1207,14 +1208,19 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
 
           // 提示用户正在处理不同格式的图片
           if (imageFormat === 'GIF' || imageFormat === 'WEBP') {
-            window.$message?.info(`正在将 ${imageFormat} 格式图片转换为 PNG 并复制...`)
+            window.$message?.info(
+              useI18nGlobal().t('logic2-hooks.useChatMain.convertingImage', { format: imageFormat })
+            )
           }
 
           // 使用 Tauri 的 clipboard API 复制图片（自动转换为 PNG 格式）
           const imageBytes = await imageUrlToUint8Array(textToCopy)
           await writeImage(imageBytes)
 
-          const successMessage = imageFormat === 'PNG' ? '图片已复制到剪贴板' : '图片已转换为 PNG 格式并复制到剪贴板'
+          const successMessage =
+            imageFormat === 'PNG'
+              ? useI18nGlobal().t('logic2-hooks.useChatMain.imageCopied')
+              : useI18nGlobal().t('logic2-hooks.useChatMain.imageConvertedCopied')
           window.$message?.success(successMessage)
         } catch (imageError) {
           console.error('图片复制失败:', imageError)
@@ -1222,7 +1228,9 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
       } else {
         // 如果是纯文本
         await writeText(removeTag(textToCopy))
-        const message = isSelectedText ? '选中文本已复制' : '消息内容已复制'
+        const message = isSelectedText
+          ? useI18nGlobal().t('logic2-hooks.useChatMain.selectedTextCopied')
+          : useI18nGlobal().t('logic2-hooks.useChatMain.messageCopied')
         window.$message?.success(message)
       }
     } catch (error) {
@@ -1249,7 +1257,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
     if (!delIndex.value) return
     const targetRoomId = delRoomId.value || globalStore.currentSessionRoomId
     if (!targetRoomId) {
-      window.$message?.error('无法确定消息所属的会话')
+      window.$message?.error(useI18nGlobal().t('logic2-hooks.useChatMain.cannotResolveSession'))
       return
     }
     try {
@@ -1260,7 +1268,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
           roomId: targetRoomId
         },
         {
-          customErrorMessage: '删除消息失败',
+          customErrorMessage: useI18nGlobal().t('logic2-hooks.useChatMain.deleteFailed'),
           errorType: ErrorType.Client
         }
       )
@@ -1269,7 +1277,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
       delIndex.value = ''
       delRoomId.value = ''
       modalShow.value = false
-      window.$message?.success('消息已删除')
+      window.$message?.success(useI18nGlobal().t('logic2-hooks.useChatMain.messageDeleted'))
     } catch (error) {
       console.error('删除消息失败:', error)
     }

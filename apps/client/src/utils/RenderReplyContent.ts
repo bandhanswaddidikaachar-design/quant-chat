@@ -1,4 +1,5 @@
 import { MSG_REPLY_TEXT_MAP } from '@/common/message'
+import { useI18nGlobal } from '@/services/i18n'
 import { MsgEnum, RoomTypeEnum } from '@/enums'
 
 // 计算展示的回复消息的内容
@@ -23,7 +24,9 @@ export const renderReplyContent = (name?: string, type?: MsgEnum, content?: stri
       }
       fileContent = fileContent || MSG_REPLY_TEXT_MAP[MsgEnum.FILE]
 
-      return roomType === RoomTypeEnum.GROUP ? `${name}:${fileContent}` : `[文件] ${fileContent}`
+      return roomType === RoomTypeEnum.GROUP
+        ? `${name}:${fileContent}`
+        : `${useI18nGlobal().t('logic2-hooks.renderReply.file')} ${fileContent}`
     }
     case MsgEnum.VOICE: {
       return roomType === RoomTypeEnum.GROUP

@@ -3,6 +3,7 @@ import { appCacheDir, appDataDir, join, resourceDir } from '@tauri-apps/api/path
 import { BaseDirectory, exists, mkdir, readFile, writeFile } from '@tauri-apps/plugin-fs'
 import { type FileTypeResult, fileTypeFromBuffer } from 'file-type'
 import type { FilesMeta } from '@/services/types'
+import { useI18nGlobal } from '@/services/i18n'
 import { isMobile } from './PlatformConstants'
 
 // Tauri 资源目录下存放用户数据的根目录名
@@ -216,7 +217,12 @@ export const ensureModelFile = async (fileName: string, remoteUrl: string): Prom
   if (!modelExists) {
     const response = await fetch(remoteUrl)
     if (!response.ok) {
-      throw new Error(`下载模型失败: ${response.status} ${response.statusText}`)
+      throw new Error(
+        useI18nGlobal().t('logic2-hooks.pathUtil.downloadModelFailed', {
+          status: response.status,
+          statusText: response.statusText
+        })
+      )
     }
     const buffer = await response.arrayBuffer()
     await writeFile(modelRelativePath, new Uint8Array(buffer), {
@@ -259,8 +265,8 @@ export async function detectRemoteFileType(options: {
       const headResponse = await fetch(url, { method: 'HEAD' })
 
       if (!headResponse.ok) {
-        window.$message?.error('找不到文件')
-        throw new Error(`文件不存在, 状态: ${headResponse.status}`)
+        window.$message?.error(useI18nGlobal().t('logic2-hooks.pathUtil.fileNotFound'))
+        throw new Error(useI18nGlobal().t('logic2-hooks.pathUtil.fileNotExist', { status: headResponse.status }))
       }
 
       const contentLengthHeader = headResponse.headers.get('content-length')
@@ -290,7 +296,7 @@ export async function detectRemoteFileType(options: {
       const response = await fetch(url, shouldUseRange ? { headers: { Range: `bytes=0-${rangeEnd}` } } : void 0)
 
       if (!response.ok) {
-        throw new Error(`获取文件数据失败, 状态: ${response.status}`)
+        throw new Error(useI18nGlobal().t('logic2-hooks.pathUtil.getFileDataFailed', { status: response.status }))
       }
 
       const buffer = await response.arrayBuffer()

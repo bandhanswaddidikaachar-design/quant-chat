@@ -17,6 +17,7 @@ import { getSessionDetailWithFriends } from '@/utils/ImRequestUtils'
 import { getImageCache } from '@/utils/PathUtil.ts'
 import { isPathUploadFile, type UploadFile } from '@/utils/FileType'
 import { isMobile } from '@/utils/PlatformConstants'
+import { useI18nGlobal } from '@/services/i18n'
 import { invokeWithErrorHandler } from '../utils/TauriInvokeHandler'
 
 export interface SelectionRange {
@@ -416,7 +417,7 @@ export const useCommon = () => {
       user-select: none;
       pointer-events: auto; /* 确保关闭按钮可以点击 */
     `
-      closeBtn.textContent = '关闭'
+      closeBtn.textContent = useI18nGlobal().t('logic2-hooks.useCommon.close')
       closeBtn.addEventListener('click', () => {
         // 首先移除回复节点
         divNode.remove()
@@ -619,7 +620,7 @@ export const useCommon = () => {
       user-select: none;
       pointer-events: auto; /* 确保关闭按钮可以点击 */
     `
-    closeBtn.textContent = '关闭'
+    closeBtn.textContent = useI18nGlobal().t('logic2-hooks.useCommon.close')
     closeBtn.addEventListener('click', () => {
       // 首先移除回复节点
       replyNode.remove()
@@ -775,7 +776,7 @@ export const useCommon = () => {
   const FileOrVideoPaste = async (file: File) => {
     const reader = new FileReader()
     if (file.size > 1024 * 1024 * 50) {
-      window.$message.warning('文件大小不能超过50M，请重新选择')
+      window.$message.warning(useI18nGlobal().t('logic2-hooks.useCommon.fileTooLarge50'))
       return
     }
     await saveCacheFile(file, 'video')
@@ -836,7 +837,7 @@ export const useCommon = () => {
     try {
       await invokeWithErrorHandler('hide_contact_command', { data: { roomId: res.roomId, hide: false } })
     } catch (_error) {
-      window.$message.error('显示会话失败')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.useCommon.showSessionFailed'))
     }
 
     // 先检查会话是否已存在
@@ -872,7 +873,7 @@ export const useCommon = () => {
 
     // 检查文件数量
     if (files.length > LimitEnum.COM_COUNT) {
-      window.$message.warning(`一次性只能上传${LimitEnum.COM_COUNT}个文件或图片`)
+      window.$message.warning(useI18nGlobal().t('logic2-hooks.useCommon.maxFilesCount', { count: LimitEnum.COM_COUNT }))
       return
     }
 
@@ -884,7 +885,7 @@ export const useCommon = () => {
       // 检查文件大小
       const fileSizeInMB = file.size / 1024 / 1024
       if (fileSizeInMB > 500) {
-        window.$message.warning(`文件 ${file.name} 超过500MB`)
+        window.$message.warning(useI18nGlobal().t('logic2-hooks.useCommon.fileExceeds500', { name: file.name }))
         continue
       }
 

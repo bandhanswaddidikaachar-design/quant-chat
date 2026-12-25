@@ -2,6 +2,7 @@ import { type Config, type Driver, type DriveStep, driver } from 'driver.js'
 import { useGuideStore } from '@/stores/guide'
 import 'driver.js/dist/driver.css'
 import '@/styles/scss/global/driver.scss'
+import { useI18nGlobal } from '@/services/i18n'
 
 /**
  * Driver.js 步骤配置接口
@@ -71,9 +72,9 @@ export const useDriver = (steps: DriverStepConfig[], config: DriverConfig = {}):
   // 默认配置
   const defaultConfig: DriverConfig = {
     progressText: '{{current}}/{{total}}',
-    nextBtnText: '下一步',
-    prevBtnText: '上一步',
-    doneBtnText: '完成',
+    nextBtnText: useI18nGlobal().t('logic2-hooks.useDriver.nextBtn'),
+    prevBtnText: useI18nGlobal().t('logic2-hooks.useDriver.prevBtn'),
+    doneBtnText: useI18nGlobal().t('logic2-hooks.useDriver.doneBtn'),
     showButtons: ['next', 'previous'],
     showProgress: true,
     allowClose: false,

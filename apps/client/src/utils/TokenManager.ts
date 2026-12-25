@@ -1,5 +1,6 @@
 import { TauriCommand } from '@/enums'
 import { getUserDetail } from '@/utils/ImRequestUtils'
+import { useI18nGlobal } from '@/services/i18n'
 import { invokeWithErrorHandler } from '@/utils/TauriInvokeHandler'
 
 /**
@@ -34,7 +35,7 @@ export class TokenManager {
           }
         },
         {
-          customErrorMessage: '更新 token 失败',
+          customErrorMessage: useI18nGlobal().t('logic2-hooks.tokenManager.updateFailed'),
           showError: true
         }
       )

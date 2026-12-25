@@ -1,6 +1,7 @@
 import { save } from '@tauri-apps/plugin-dialog'
 import { defineStore } from 'pinia'
 import { useDownload } from '@/hooks/useDownload.ts'
+import { useI18nGlobal } from '@/services/i18n'
 
 type DownloadObjType = {
   url: string
@@ -50,7 +51,7 @@ export const useDownloadQuenuStore = defineStore('downloadQuenu', () => {
       const savePath = (await save({
         filters: [
           {
-            name: '所有文件',
+            name: useI18nGlobal().t('downloadQueueStore.allFiles'),
             extensions: ['*']
           }
         ]
@@ -76,7 +77,7 @@ export const useDownloadQuenuStore = defineStore('downloadQuenu', () => {
       await downloadFile(url, savePath)
     } catch (error) {
       console.error('保存失败:', error)
-      window.$message.error('保存失败')
+      window.$message.error(useI18nGlobal().t('downloadQueueStore.saveFailed'))
       removeQuenuAction(url)
     }
   }
