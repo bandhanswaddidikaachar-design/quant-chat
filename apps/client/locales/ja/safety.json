@@ -1,0 +1,19 @@
+{
+  "account": "Account",
+  "cancel": "Cancel",
+  "report": "Report",
+  "report_title": "Report",
+  "report_placeholder": "What is wrong?",
+  "report_done": "Report sent",
+  "block": "Block",
+  "unblock": "Unblock",
+  "block_title": "Block this person?",
+  "block_warning": "They will not be able to message you.",
+  "block_done": "Blocked",
+  "unblock_done": "Unblocked",
+  "delete_account": "Delete account",
+  "delete_title": "Delete your account?",
+  "delete_warning": "Deleting your account cannot be undone.",
+  "delete_placeholder": "Enter your password to delete",
+  "delete_done": "Account deleted"
+}

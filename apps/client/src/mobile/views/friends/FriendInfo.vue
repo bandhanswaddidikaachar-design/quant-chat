@@ -13,6 +13,12 @@
       <div class="flex flex-col h-full">
         <div class="shrink-0">
           <PersonalInfo :is-my-page="isMyPage" :is-show="isShow"></PersonalInfo>
+          <div v-if="!isMyPage" class="flex justify-end gap-24px px-24px pt-8px">
+            <n-button text size="small" @click="report('user', uid)">{{ t('safety.report') }}</n-button>
+            <n-button text size="small" type="error" @click="toggleBlock(uid)">
+              {{ blocked.has(uid) ? t('safety.unblock') : t('safety.block') }}
+            </n-button>
+          </div>
         </div>
 
         <!-- TODO: 原先滚动 PersonalInfo 收缩需要重新实现 -->
@@ -86,6 +92,7 @@ import CommunityTab from '#/components/community/CommunityTab.vue'
 import PersonalInfo from '#/components/my/PersonalInfo.vue'
 import { useUserStore } from '@/stores/user'
 import { useFeedStore } from '@/stores/feed'
+import { useSafety } from '@/hooks/useSafety'
 
 const feedStore = useFeedStore()
 const { feedList, feedOptions } = storeToRefs(feedStore)
@@ -99,6 +106,10 @@ const scrollContainer = ref<HTMLElement | null>(null)
 const userStore = useUserStore()
 
 const route = useRoute()
+const { blocked, report, refreshBlocked, toggleBlock } = useSafety()
+onMounted(() => {
+  if (route.params.uid !== userStore.userInfo?.uid) refreshBlocked()
+})
 
 const uid = route.params.uid as string
 

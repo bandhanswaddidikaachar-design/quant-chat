@@ -271,6 +271,22 @@ export async function blockUser(body: { uid: string; deadline: string }) {
   })
 }
 
+export async function unblockUser(body: { uid: string }) {
+  return await imRequest({ url: ImUrlEnum.UNBLOCK_USER, body })
+}
+
+export async function getBlockList() {
+  return await imRequest<Array<{ uid: string }>>({ url: ImUrlEnum.BLOCK_LIST })
+}
+
+export async function reportContent(body: { targetType: string; targetId: string; reason: string }) {
+  return await imRequest({ url: ImUrlEnum.REPORT, body })
+}
+
+export async function deleteAccount(body: { password: string }) {
+  return await imRequest({ url: ImUrlEnum.DELETE_ACCOUNT, body })
+}
+
 export async function recallMsg(body: { msgId: string; roomId: string }) {
   return await imRequest({
     url: ImUrlEnum.RECALL_MSG,
