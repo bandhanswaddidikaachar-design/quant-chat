@@ -18,7 +18,7 @@
             v-model:value="searchValue"
             type="text"
             :placeholder="searchPlaceholder[searchType]"
-            :maxlength="20"
+            :maxlength="254"
             round
             spellCheck="false"
             autoComplete="off"
