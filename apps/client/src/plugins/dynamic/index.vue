@@ -111,6 +111,8 @@
           show-count
           class="mb-15px" />
 
+        <MomentMediaPicker v-model="media" v-model:uploading="mediaUploading" class="mb-15px" />
+
         <!-- 权限选择 -->
         <div class="mb-15px">
           <p class="text-14px text-[--text-color] mb-10px">{{ t('dynamic.list.modal.visibility_label') }}</p>
@@ -148,7 +150,11 @@
         <!-- 操作按钮 -->
         <n-flex justify="end" :size="10">
           <n-button @click="handleCloseModal">{{ t('dynamic.list.buttons.cancel') }}</n-button>
-          <n-button type="primary" :loading="isPublishing" :disabled="!isPublishValid" @click="handlePublishFeed">
+          <n-button
+            type="primary"
+            :loading="isPublishing"
+            :disabled="!isPublishValid || mediaUploading"
+            @click="handlePublishFeed">
             {{ t('dynamic.list.buttons.publish') }}
           </n-button>
         </n-flex>
@@ -266,6 +272,7 @@
 </template>
 
 <script setup lang="ts">
+import MomentMediaPicker, { type MomentMedia } from '@/components/common/MomentMediaPicker.vue'
 import { useI18n } from 'vue-i18n'
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { useRouter } from 'vue-router'
@@ -321,8 +328,15 @@ const showAddFeedModal = ref(false)
 const newFeedContent = ref('')
 const isPublishing = ref(false)
 
-// 媒体类型: 固定为纯文本
-const mediaType = ref(0)
+// Attached photos or video
+const media = ref<MomentMedia[]>([])
+const mediaUploading = ref(false)
+/** 0 text, 1 photos, 2 video */
+const mediaPayload = () => {
+  if (!media.value.length) return { mediaType: 0 }
+  const urls = media.value.map((item) => item.url)
+  return media.value[0].video ? { mediaType: 2, videoUrl: urls[0] } : { mediaType: 1, urls }
+}
 
 // 权限设置
 const permission = ref<'open' | 'partVisible' | 'notAnyone'>('open')
@@ -362,9 +376,7 @@ interface CommentItem {
 }
 
 // 验证发布内容是否有效（只验证文本内容）
-const isPublishValid = computed(() => {
-  return newFeedContent.value.trim().length > 0
-})
+const isPublishValid = computed(() => newFeedContent.value.trim().length > 0 || media.value.length > 0)
 
 // 过滤后的联系人列表（排除 uid 为 1 的好友）
 const filteredContactsList = computed(() => {
@@ -474,7 +486,7 @@ const handleCloseModal = () => {
 // 重置添加动态表单
 const resetAddFeedForm = () => {
   newFeedContent.value = ''
-  mediaType.value = 0
+  media.value = []
   permission.value = 'open'
   selectedUserIds.value = []
   selectedUsers.value = []
@@ -484,7 +496,7 @@ const resetAddFeedForm = () => {
 // 发布动态
 const handlePublishFeed = async () => {
   // 验证内容
-  if (!newFeedContent.value.trim()) {
+  if (!isPublishValid.value) {
     window.$message.warning(t('dynamic.messages.publish_empty'))
     return
   }
@@ -505,7 +517,7 @@ const handlePublishFeed = async () => {
     const feedData: any = {
       uid: userStore.userInfo?.uid, // 发布人id
       content: newFeedContent.value,
-      mediaType: mediaType.value, // 固定为 0 (纯文本)
+      ...mediaPayload(),
       permission: permission.value
     }
 
