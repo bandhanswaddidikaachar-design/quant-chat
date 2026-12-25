@@ -55,7 +55,7 @@ The user types it as the "email code" on HuLa's signup screen. No mail is sent. 
 - Recall removes the text from the message and from replies quoting it. It does not delete an uploaded file. Forwarded copies stay, including the text preview inside a forwarded "chat history" message.
 - Announcements are not pushed live; they appear when the screen loads.
 - Calls get a STUN server only. There is no TURN and no call signalling.
-- Not implemented yet: Moments, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
+- Not implemented yet: Moment tags, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
 
 ## Safety routes
 
@@ -72,10 +72,13 @@ HuLa has a screen only for the shield switch. Report, block list and account del
 | `POST admin/message/remove` | `{msgId}` hides it for everyone and takes its file offline |
 | `POST admin/file/remove` | `{url}` |
 | `POST admin/group/remove` | `{roomId}` |
+| `POST admin/feed/remove` | `{feedId}` |
+| `POST admin/comment/remove` | `{commentId}` |
 | `POST admin/user` | `{uid, disabled}` |
 | `POST admin/user/delete` | `{uid}` |
 
 Originals of removed content are kept in `removed_content` and under `_removed/` in R2.
+Deleting your own Moment hides the post but keeps its files, so anyone who has a file URL can still open it.
 Removing a message does not reach forwarded copies, including the text preview in a "chat history" message. Remove those separately.
 Account deletion keeps delivered messages (shown as "Deleted user"), reports and uploaded files other than the avatar.
 How long to keep any of these is a legal decision that is still open.
