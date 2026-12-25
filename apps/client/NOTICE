@@ -1,0 +1,16 @@
+QuantChat client
+Copyright QuantChat contributors
+
+This directory is derived from HuLa (https://github.com/HuLaSpark/HuLa),
+commit a709cab0be564625667bd76bbc4132f2521f3dbc,
+Copyright [2025] [HuLaSpark], licensed under the Apache License 2.0 (see LICENSE).
+
+Modified by QuantChat contributors: rebranded; upstream secrets, fonts, media,
+logos, agreements, workflows and server endpoints removed; permissions and
+content security policy tightened; LGPL dependencies replaced.
+
+public/emoji and public/msgAction are from microsoft/fluentui-emoji (MIT),
+see public/emoji/LICENSE-fluentui-emoji.txt.
+
+Sounds in public/sound and the placeholder logos and avatars were generated for
+QuantChat and are dedicated to the public domain (CC0-1.0).

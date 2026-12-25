@@ -18,6 +18,12 @@
   "mcpEndpoint": "/mcp",
   "upstreams": [
     {
+      "repo": "HuLaSpark/HuLa",
+      "license": "Apache-2.0",
+      "pattern": "soft-fork",
+      "commit": "a709cab0be564625667bd76bbc4132f2521f3dbc"
+    },
+    {
       "repo": "centrifugal/centrifugo",
       "license": "Apache-2.0",
       "pattern": "sidecar"
