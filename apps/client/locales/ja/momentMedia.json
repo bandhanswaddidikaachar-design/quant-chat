@@ -1,0 +1,7 @@
+{
+  "add": "Add media",
+  "remove": "Remove",
+  "limit": "A post can have up to 9 photos or 1 video",
+  "too_large": "Each file must be 25 MB or smaller",
+  "failed": "Upload failed"
+}

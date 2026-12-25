@@ -24,23 +24,9 @@
               :autosize="feedAutosize" />
           </n-card>
 
-          <!-- 媒体类型提示（暂时禁用） -->
-          <!-- <div class="bg-white rounded-12px p-16px"> -->
-          <n-card
-            class="p-0! rounded-12px"
-            content-class="p-16px!"
-            header-class="text-14px! pb-0!"
-            :title="t('mobile_post.media_type.label')">
-            <div class="flex items-center gap-8px mb-6px">
-              <n-text depth="3" s>📷</n-text>
-              <n-text depth="3">{{ t('mobile_post.media_type.option_image') }}</n-text>
-            </div>
-            <div class="flex items-center gap-8px">
-              <n-text depth="3">🎬</n-text>
-              <n-text depth="3">{{ t('mobile_post.media_type.option_video') }}</n-text>
-            </div>
+          <n-card class="p-0! rounded-12px" content-class="p-16px!">
+            <MomentMediaPicker v-model="media" v-model:uploading="mediaUploading" />
           </n-card>
-          <!-- </div> -->
 
           <!-- 权限选择 -->
           <n-card
@@ -122,7 +108,7 @@
                 block
                 size="large"
                 :loading="isPublishing"
-                :disabled="!isPublishValid"
+                :disabled="!isPublishValid || mediaUploading"
                 @click="handlePublish"
                 :style="{ background: '#0f766e', borderColor: '#0f766e' }">
                 {{ t('mobile_post.btn.publish') }}
@@ -197,6 +183,7 @@ import { AvatarUtils } from '@/utils/AvatarUtils'
 import type { FriendItem } from '@/services/types'
 import 'vant/lib/index.css' // Vant UI 样式
 import { useI18n } from 'vue-i18n'
+import MomentMediaPicker, { type MomentMedia } from '@/components/common/MomentMediaPicker.vue'
 import { useThemeVars } from 'naive-ui'
 
 const themeVars = useThemeVars()
@@ -213,6 +200,14 @@ const groupStore = useGroupStore()
 // 响应式数据
 const feedContent = ref('')
 const isPublishing = ref(false)
+const media = ref<MomentMedia[]>([])
+const mediaUploading = ref(false)
+/** 0 text, 1 photos, 2 video */
+const mediaPayload = () => {
+  if (!media.value.length) return { mediaType: 0 }
+  const urls = media.value.map((item) => item.url)
+  return media.value[0].video ? { mediaType: 2, videoUrl: urls[0] } : { mediaType: 1, urls }
+}
 
 // 权限相关
 const permission = ref<'open' | 'partVisible' | 'notAnyone'>('open')
@@ -252,8 +247,7 @@ const getUserName = (user: FriendItem) => {
 
 // 验证发布内容是否有效
 const isPublishValid = computed(() => {
-  // 只需要验证内容不为空
-  return feedContent.value.trim().length > 0
+  return feedContent.value.trim().length > 0 || media.value.length > 0
 })
 
 // 处理权限变化
@@ -299,7 +293,7 @@ const goBack = () => {
 // 发布动态
 const handlePublish = async () => {
   // 验证内容
-  if (!feedContent.value.trim()) {
+  if (!isPublishValid.value) {
     showToast(t('mobile_post.error.required'))
     return
   }
@@ -319,7 +313,7 @@ const handlePublish = async () => {
   try {
     const feedData: any = {
       content: feedContent.value.trim(),
-      mediaType: 0, // 纯文本
+      ...mediaPayload(),
       permission: permission.value
     }
 

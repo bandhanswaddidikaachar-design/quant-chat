@@ -113,6 +113,10 @@ export const useFeedStore = defineStore(
       unreadCount: 0 // 未读通知数量
     })
 
+    /** The API stores a video as urls[0]; every view reads videoUrl */
+    const withVideoUrl = (feed: any) =>
+      feed?.mediaType === 2 ? { ...feed, videoUrl: feed.urls?.[0], urls: [] } : feed
+
     /**
      * 获取动态列表
      * @param isFresh 是否刷新列表，true则重新加载，false则加载更多
@@ -133,7 +137,7 @@ export const useFeedStore = defineStore(
 
         if (!response) return
 
-        const data = response
+        const data = { ...response, list: response.list.map(withVideoUrl) }
 
         // 刷新模式下替换整个列表，否则追加到列表末尾
         if (isFresh) {
@@ -426,7 +430,7 @@ export const useFeedStore = defineStore(
      */
     const getFeedDetail = async (feedId: string) => {
       try {
-        const result = await getFeedDetailApi({ feedId })
+        const result = withVideoUrl(await getFeedDetailApi({ feedId }))
         console.log('获取朋友圈详情成功:', result)
         return result
       } catch (error) {
