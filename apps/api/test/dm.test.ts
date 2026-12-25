@@ -25,6 +25,11 @@ describe("signup, login and tokens", () => {
     expect((await attempt()).code).toBe(400);
     for (let i = 0; i < 9; i++) await attempt();
     expect((await attempt()).code).toBe(429);
+    const owner = await call("POST", "oauth/anyTenant/login", {
+      ip: "10.9.0.3",
+      body: { account: user.email, password: "correct horse battery", clientId: "owner" },
+    });
+    expect(owner.code).toBe(200);
   });
 
   it("answers 406 for an expired token, 401 for a bad one, and refreshes", async () => {
@@ -118,6 +123,17 @@ describe("direct messages", () => {
     expect((await send(1, { content: "x".repeat(1025) })).code).toBe(400);
     expect((await send(1, { content: "" })).code).toBe(400);
     expect((await send(3, { url: "https://evil.example/a.png", width: 1, height: 1, size: 1 })).code).toBe(400);
+  });
+
+  it("hides a deleted chat until the next message", async () => {
+    const alice = await signup("alice");
+    const bob = await signup("bob");
+    const roomId = await befriend(alice, bob);
+    const hidden = async () => (await call("GET", "im/chat/contact/list", { token: bob.token })).data[0].hide;
+    expect((await call("DELETE", "im/chat/delete", { token: bob.token, body: { roomId } })).code).toBe(200);
+    expect(await hidden()).toBe(true);
+    await sendText(alice, roomId, "back");
+    expect(await hidden()).toBe(false);
   });
 
   it("stops messages after a friend is removed", async () => {

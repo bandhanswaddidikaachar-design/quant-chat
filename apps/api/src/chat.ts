@@ -172,6 +172,14 @@ async function setFlag(c: AuthedCtx, column: "top" | "hide" | "shield" | "mute",
   return true;
 }
 
+/** "Delete chat" hides it for this user until the next message. Also called after leaving a group. */
+export async function deleteSession(c: AuthedCtx) {
+  await c.env.DB.prepare("UPDATE members SET hide = 1 WHERE room_id = ? AND user_id = ?")
+    .bind(id(c.input.roomId, "roomId"), c.session.uid)
+    .run();
+  return true;
+}
+
 export const setTop = (c: AuthedCtx) => setFlag(c, "top", bool(c.input.top) ? 1 : 0);
 export const setHide = (c: AuthedCtx) => setFlag(c, "hide", bool(c.input.hide) ? 1 : 0);
 export const setShield = (c: AuthedCtx) => setFlag(c, "shield", bool(c.input.state) ? 1 : 0);
