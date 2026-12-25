@@ -757,6 +757,10 @@ export enum ImUrlEnum {
   GET_BADGE_LIST = 'getBadgeList',
   /** 拉黑用户 */
   BLOCK_USER = 'blockUser',
+  UNBLOCK_USER = 'unblockUser',
+  BLOCK_LIST = 'blockList',
+  REPORT = 'report',
+  DELETE_ACCOUNT = 'deleteAccount',
 
   // 消息相关
   /** 撤回消息 */

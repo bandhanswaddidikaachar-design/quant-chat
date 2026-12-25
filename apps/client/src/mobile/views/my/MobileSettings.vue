@@ -32,6 +32,9 @@
               {{ t('mobile_setting.button.logout') }}
             </n-button>
           </div>
+          <div class="flex justify-center mb-20px">
+            <n-button text type="error" @click="handleDeleteAccount">{{ t('safety.delete_account') }}</n-button>
+          </div>
         </div>
       </div>
     </template>
@@ -45,6 +48,8 @@ import { useGlobalStore } from '@/stores/global'
 import { useSettingStore } from '@/stores/setting.ts'
 import { useUserStore } from '@/stores/user'
 import { useLogin } from '@/hooks/useLogin'
+import { useSafety } from '@/hooks/useSafety'
+import { useLoginHistoriesStore } from '@/stores/loginHistory'
 import { showDialog } from 'vant'
 import * as ImRequestUtils from '@/utils/ImRequestUtils'
 import router from '@/router'
@@ -191,7 +196,19 @@ async function handleLogout() {
     })
 }
 
-// 你可以根据需要导出或操作 settings 数据
+const { deleteAccount } = useSafety()
+const loginHistoriesStore = useLoginHistoriesStore()
+
+async function handleDeleteAccount() {
+  if (!(await deleteAccount())) return
+  // The server session is already gone, so only local state is cleared
+  if (userStore.userInfo) loginHistoriesStore.removeLoginHistory(userStore.userInfo)
+  settingStore.toggleLogin(false, false)
+  await resetLoginState()
+  await logout()
+  userStore.userInfo = undefined
+  await router.push('/mobile/login')
+}
 </script>
 
 <style lang="scss" scoped></style>

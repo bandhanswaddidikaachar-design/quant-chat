@@ -1,3 +1,4 @@
+import { useSafety } from '@/hooks/useSafety'
 import { appDataDir, join, resourceDir } from '@tauri-apps/api/path'
 import { writeImage, writeText } from '@tauri-apps/plugin-clipboard-manager'
 import { save } from '@tauri-apps/plugin-dialog'
@@ -54,6 +55,7 @@ type GroupNicknameModalPayload = {
 }
 
 export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions = {}) => {
+  const { report: submitReport } = useSafety()
   const { t } = useI18n()
   const { openMsgSession, userUid } = useCommon()
   const { createWebviewWindow, sendWindowPayload, startRtcCall } = useWindow()
@@ -186,6 +188,12 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
   }
 
   const commonMenuList = ref<OPT.RightMenu[]>([
+    {
+      label: () => t('menu.report'),
+      icon: 'caution',
+      click: (item: MessageType) => submitReport('message', item.message.id),
+      visible: (item: MessageType) => item.fromUser.uid !== userUid.value
+    },
     {
       label: () => t('menu.select'),
       icon: 'list-checkbox',
@@ -1011,7 +1019,8 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
     {
       label: () => t('menu.report'),
       icon: 'caution',
-      click: () => {}
+      click: (item: any) => submitReport('user', item.uid || item.fromUser.uid),
+      visible: (item: any) => (item.uid || item.fromUser?.uid) !== userUid.value
     }
   ])
   /** emoji表情菜单 */
