@@ -46,7 +46,7 @@
                 <n-popover trigger="hover" v-if="item.hotFlag === IsAllUserEnum.Yes">
                   <template #trigger>
                     <svg
-                      :class="[globalStore.currentSessionRoomId === item.roomId ? 'color-#33ceab' : 'color-#13987f']"
+                      :class="[globalStore.currentSessionRoomId === item.roomId ? 'color-#33ceab' : 'color-#0f766e']"
                       class="size-20px select-none outline-none cursor-pointer">
                       <use href="#auth"></use>
                     </svg>
@@ -56,7 +56,7 @@
 
                 <n-popover trigger="hover" v-if="item.account === UserType.BOT">
                   <template #trigger>
-                    <svg class="size-20px select-none outline-none cursor-pointer color-#13987f">
+                    <svg class="size-20px select-none outline-none cursor-pointer color-#0f766e">
                       <use href="#authenticationUser"></use>
                     </svg>
                   </template>
@@ -405,6 +405,17 @@ onBeforeMount(async () => {
   // 从联系人页面切换回消息页面的时候自动定位到选中的会话
   useMitt.emit(MittEnum.LOCATE_SESSION, { roomId: globalStore.currentSessionRoomId })
 })
+
+// Open the most recent chat on first load so the right pane is not empty
+const stopOpeningRecent = watch(
+  () => sessionList.value[0],
+  (recent) => {
+    if (!recent) return
+    nextTick(() => stopOpeningRecent())
+    if (!globalStore.currentSessionRoomId) handleMsgClick(recent)
+  },
+  { immediate: true }
+)
 
 onMounted(async () => {
   // TODO: 待完善

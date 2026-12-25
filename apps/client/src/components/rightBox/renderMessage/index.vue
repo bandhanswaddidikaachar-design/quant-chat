@@ -119,7 +119,7 @@
                 <span
                   :class="[
                     'text-12px select-none color-#909090 inline-block align-top',
-                    !isMe ? 'cursor-pointer hover:color-#13987f transition-colors' : ''
+                    !isMe ? 'cursor-pointer hover:color-#0f766e transition-colors' : ''
                   ]"
                   @click.stop="handleMentionUser">
                   {{ senderDisplayName }}

@@ -46,7 +46,7 @@ const isDarkMode = computed(() => {
   return theme === ThemeEnum.DARK
 })
 
-const successStrokeColor = computed(() => (isDarkMode.value ? '#4bd9bd' : '#13987f'))
+const successStrokeColor = computed(() => (isDarkMode.value ? '#4bd9bd' : '#0f766e'))
 const neutralStrokeColor = computed(() => (isDarkMode.value ? '#bdbdbd' : '#909090'))
 const successFillColor = computed(() => (isDarkMode.value ? '#143a32' : '#AFDBD2'))
 const neutralFillColor = computed(() => (isDarkMode.value ? '#303030' : '#fefefe'))

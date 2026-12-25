@@ -38,7 +38,7 @@
 
             <template #header-extra>
               <div class="justify-self-end self-center text-12px text-right flex gap-1 items-center">
-                <span class="text-#13987F">{{ t('ui-mobile.noticeDetail.readCount', { count: announcement.readCount || 0 }) }}</span>
+                <span class="text-#0f766e">{{ t('ui-mobile.noticeDetail.readCount', { count: announcement.readCount || 0 }) }}</span>
               </div>
             </template>
 

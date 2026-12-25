@@ -7,7 +7,7 @@
     "cut": "잘라내기"
   },
   "send": "전송",
-  "placeholder": "따뜻한 말 한마디가 마음을 녹이고, 모진 말 한마디가 마음에 상처를 남깁니다.",
+  "placeholder": "{name}에게 메시지 보내기",
   "send_or_newline": "{send} 전송/{newline} 줄바꿈",
   "file": "파일",
   "image": "이미지",

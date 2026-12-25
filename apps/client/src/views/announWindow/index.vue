@@ -559,7 +559,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: flex-end;
   margin-top: 4px;
-  color: #13987f;
+  color: #0f766e;
   cursor: pointer;
   font-size: 12px;
 
@@ -569,7 +569,7 @@ onMounted(async () => {
 }
 
 .announcement-link {
-  color: #13987f;
+  color: #0f766e;
   cursor: pointer;
   word-break: break-all;
   line-height: 2.1rem;

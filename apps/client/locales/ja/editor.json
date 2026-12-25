@@ -7,7 +7,7 @@
     "cut": "切り取り"
   },
   "send": "送信",
-  "placeholder": "やさしい言葉は心を温め、きつい言葉は心を傷つけます。",
+  "placeholder": "{name} にメッセージを送信",
   "send_or_newline": "{send}で送信／{newline}で改行",
   "file": "ファイル",
   "image": "画像",

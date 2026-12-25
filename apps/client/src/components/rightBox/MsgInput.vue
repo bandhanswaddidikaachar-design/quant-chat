@@ -44,7 +44,7 @@
               @blur="handleBlur"
               @compositionend="updateSelectionRange"
               @keydown.exact.ctrl.enter="handleEnterKey"
-              :data-placeholder="t('editor.placeholder')"
+              :data-placeholder="t('editor.placeholder', { name: activeItem?.name ?? '' })"
               class="n-input"
               :class="
                 isMobile()
@@ -60,7 +60,7 @@
           class="flex-shrink-0 max-h-52px p-4px pr-12px border-t border-gray-200/50 flex justify-end mb-4px">
           <n-button-group size="small">
             <n-button
-              color="#13987f"
+              color="#0f766e"
               :disabled="props.isAIMode && props.isAIStreaming ? false : disabledSend"
               class="w-65px"
               @click="handleDesktopSend">
@@ -68,7 +68,7 @@
                 props.isAIMode && props.isAIStreaming ? t('ui-components.msgInput.stop_thinking') : t('editor.send')
               }}
             </n-button>
-            <n-button color="#13987f" class="p-[0_6px]">
+            <n-button color="#0f766e" class="p-[0_6px]">
               <template #icon>
                 <n-popselect
                   v-model:show="arrow"
@@ -198,7 +198,7 @@
             class="flex-shrink-0 max-h-62px h-full border-t border-gray-200/50 flex items-center justify-end">
             <n-button-group size="small" :class="isMobile() ? 'h-full' : 'pr-20px'">
               <n-button
-                color="#13987f"
+                color="#0f766e"
                 :disabled="props.isAIMode && props.isAIStreaming ? false : disabledSend"
                 class="w-3rem h-full"
                 @click="handleMobileSend">

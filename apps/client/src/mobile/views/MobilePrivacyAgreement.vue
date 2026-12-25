@@ -76,7 +76,7 @@ const { t } = useI18n()
         color: #333;
         width: fit-content;
         margin-bottom: 15px;
-        border-bottom: 2px solid #13987f90;
+        border-bottom: 2px solid #0f766e90;
         padding-bottom: 5px;
       }
 

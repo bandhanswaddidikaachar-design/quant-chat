@@ -133,11 +133,11 @@
               <n-checkbox v-model:checked="protocol" />
               <div class="text-12px color-#909090 cursor-default lh-14px">
                 <span>{{ t('login.term.checkout.text1') }}</span>
-                <span class="color-#13987f cursor-pointer" @click.stop="openServiceAgreement">
+                <span class="color-#0f766e cursor-pointer" @click.stop="openServiceAgreement">
                   {{ t('login.term.checkout.text2') }}
                 </span>
                 <span>{{ t('login.term.checkout.text3') }}</span>
-                <span class="color-#13987f cursor-pointer" @click.stop="openPrivacyAgreement">
+                <span class="color-#0f766e cursor-pointer" @click.stop="openPrivacyAgreement">
                   {{ t('login.term.checkout.text4') }}
                 </span>
               </div>
@@ -154,7 +154,7 @@
           @click="handleStepAction">
           {{ btnText }}
         </n-button>
-        <p v-if="sendCodeCooldown > 0" class="text-(12px #13987f) ml--8px mt-6px whitespace-nowrap">
+        <p v-if="sendCodeCooldown > 0" class="text-(12px #0f766e) ml--8px mt-6px whitespace-nowrap">
           {{ t('auth.register.tips.reopen_code') }}
         </p>
       </n-flex>
