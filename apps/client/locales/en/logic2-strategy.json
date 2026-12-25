@@ -3,7 +3,7 @@
     "uploadNotSupported": "This message type does not support file upload",
     "contentTooLong": "Message content exceeds the 500 character limit. Please send it in parts",
     "imageFormatNotSupported": "Only JPEG, PNG and WebP images are supported",
-    "imageTooLarge": "Image size cannot exceed 2MB",
+    "imageTooLarge": "Image size cannot exceed 25MB",
     "imageLoadFailed": "Failed to load image",
     "imagePreviewFailed": "Failed to preview image",
     "fileNotExist": "File does not exist",

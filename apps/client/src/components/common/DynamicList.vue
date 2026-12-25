@@ -284,6 +284,7 @@ const commentLoading = ref(false)
 const currentCommentFeed = ref<FeedItem | null>(null)
 
 const getUserAvatar = (item: FeedItem) => {
+  if (item.userAvatar) return AvatarUtils.getAvatarUrl(item.userAvatar)
   if (item.uid) {
     const userInfo = groupStore.getUserInfo(item.uid)
     if (userInfo?.avatar) {
@@ -294,6 +295,7 @@ const getUserAvatar = (item: FeedItem) => {
 }
 
 const getUserName = (item: FeedItem) => {
+  if (item.userName) return item.userName
   if (item.uid) {
     const userInfo = groupStore.getUserInfo(item.uid)
     if (userInfo?.name || userInfo?.myName) {

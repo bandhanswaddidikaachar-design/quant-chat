@@ -154,7 +154,7 @@ class TextMessageStrategyImpl extends AbstractMessageStrategy {
 /** 处理图片消息 */
 class ImageMessageStrategyImpl extends AbstractMessageStrategy {
   // 最大上传图片大小 2MB
-  private readonly MAX_UPLOAD_SIZE = 2 * 1024 * 1024
+  private readonly MAX_UPLOAD_SIZE = 25 * 1024 * 1024
   // 支持的图片类型
   private readonly ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
   private _uploadHook: ReturnType<typeof useUpload> | null = null
