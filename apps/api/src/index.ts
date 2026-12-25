@@ -72,6 +72,7 @@ const authed: Record<string, Authed> = {
   "GET im/chat/contact/list": chat.contactList,
   "GET im/chat/contact/detail": chat.contactDetail,
   "GET im/chat/contact/detail/friend": chat.contactDetailByFriend,
+  "DELETE im/chat/delete": chat.deleteSession,
   "POST im/chat/setTop": chat.setTop,
   "POST im/chat/setHide": chat.setHide,
   "POST im/chat/setShield": chat.setShield,

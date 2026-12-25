@@ -50,7 +50,7 @@ The user types it as the "email code" on HuLa's signup screen. No mail is sent. 
 ## Limits and known gaps
 
 - Sync returns at most the newest 2000 messages from the last 14 days, across all chats.
-- Groups are capped at 500 members. Uploads are capped at 25 MB each and 200 MB per user per day.
+- Groups are capped at 500 members. Each group message makes one Durable Object call per member, so large groups use up the free request quota quickly. Not load tested. Uploads are capped at 25 MB each and 200 MB per user per day.
 - Media URLs are unguessable capability URLs: anyone holding a URL can read that file.
 - Not implemented yet: reactions, announcements, Moments, QR login, calls, push notifications, online/offline events, report/block.
 - Access tokens last 24 hours; every request and socket connect also checks that the session is not revoked.
