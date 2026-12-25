@@ -23,7 +23,7 @@
   "app": {
     "windows": [
       {
-        "title": "登录",
+        "title": "Log in",
         "label": "mobile-home",
         "url": "/mobile/splashscreen",
         "resizable": false,
