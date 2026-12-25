@@ -67,12 +67,13 @@ pub async fn ws_init_connection(
     info!("Received WebSocket initialization request");
 
     let client_container = get_websocket_client_container();
-    let rc = state.rc.lock().await;
+    // Drop the rc lock before touching the client container: connect() locks rc while the container is held
+    let token = state.rc.lock().await.token.clone();
 
     let config = WebSocketConfig {
         server_url: state.config.lock().await.backend.ws_url.clone(),
         client_id: params.client_id,
-        token: rc.token.clone(),
+        token,
         ..Default::default()
     };
 
