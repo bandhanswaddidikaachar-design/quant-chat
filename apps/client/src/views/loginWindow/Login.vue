@@ -145,11 +145,6 @@
       </n-flex>
     </n-flex>
 
-    <!-- 第三方登录 -->
-    <div v-if="uiState !== 'auto'" class="w-full pb-22px pt-3px">
-      <ThirdPartyLogin :login-context="loginContext" />
-    </div>
-
     <!-- 底部操作栏 -->
     <div
       v-if="uiState === 'auto'"
@@ -236,7 +231,6 @@ import { clearListener } from '@/utils/ReadCountQueue'
 import { useLogin } from '@/hooks/useLogin'
 import { formatBottomText } from '@/utils/Formatting'
 import { ThemeEnum } from '@/enums'
-import ThirdPartyLogin, { type ThirdPartyLoginContext } from './ThirdPartyLogin.vue'
 
 const { t } = useI18n()
 
@@ -259,14 +253,8 @@ const arrowStatus = ref(false)
 const moreShow = ref(false)
 const { createWebviewWindow, createModalWindow, getWindowPayload } = useWindow()
 const { checkUpdate, CHECK_UPDATE_LOGIN_TIME } = useCheckUpdate()
-const { normalLogin, githubLogin, gitcodeLogin, loading, loginText, loginDisabled, info, uiState } =
+const { normalLogin, loading, loginText, loginDisabled, info, uiState } =
   useLogin()
-const loginContext: ThirdPartyLoginContext = {
-  githubLogin,
-  gitcodeLogin,
-  loading,
-  loginDisabled
-}
 const isDesktopClient = isDesktop()
 const AUTO_LOGIN_DELAY_MS = 3000
 const autoLoginPending = ref(false)

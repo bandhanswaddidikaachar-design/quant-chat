@@ -24,7 +24,7 @@
           size="small"
           style="border-radius: 8px; border: 1px solid #ccc"
           :placeholder="searchPlaceholder[searchType]"
-          :maxlength="20"
+          :maxlength="254"
           round
           spellCheck="false"
           autoComplete="off"

@@ -1,11 +1,9 @@
-﻿package `in`.quantrinity.quantchat
+package `in`.quantrinity.quantchat
 
-import android.Manifest
 import android.os.Bundle
 import android.view.View
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
@@ -42,15 +40,17 @@ class MainActivity : TauriActivity() {
         }
     }
 
-    private val requestPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-            permissions.entries.forEach { entry ->
-                val permissionName = entry.key
-                val isGranted = entry.value
-            }
+    private external fun initNdkContext()
+
+    companion object {
+        init {
+            System.loadLibrary("hula_app_lib")
         }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before super.onCreate, which starts the Rust thread
+        initNdkContext()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
@@ -68,28 +68,6 @@ class MainActivity : TauriActivity() {
 
             insets
         }
-
-        requestPermissions()
-    }
-
-    private fun requestPermissions() {
-        val permissions = mutableListOf(
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO
-        )
-
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.READ_MEDIA_IMAGES)
-            permissions.add(Manifest.permission.READ_MEDIA_VIDEO)
-            permissions.add(Manifest.permission.READ_MEDIA_AUDIO)
-        } else {
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-            if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.Q) {
-                permissions.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            }
-        }
-
-        requestPermissionLauncher.launch(permissions.toTypedArray())
     }
 
     override fun onWebViewCreate(webView: WebView) {
