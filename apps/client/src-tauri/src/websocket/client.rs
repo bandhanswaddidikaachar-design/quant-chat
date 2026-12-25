@@ -394,7 +394,9 @@ impl WebSocketClient {
         url.query_pairs_mut()
             .append_pair("clientId", &config.client_id);
 
-        if let Some(ref token) = config.token {
+        // Read the token on every connect: an HTTP refresh replaces it while this client lives
+        let current = self.app_handle.state::<AppData>().rc.lock().await.token.clone();
+        if let Some(ref token) = current.or(config.token.clone()) {
             url.query_pairs_mut().append_pair("Token", token);
         }
 
