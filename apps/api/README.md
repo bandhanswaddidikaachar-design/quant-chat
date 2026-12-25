@@ -55,7 +55,7 @@ The user types it as the "email code" on HuLa's signup screen. No mail is sent. 
 - Recall removes the text from the message and from replies quoting it. It does not delete an uploaded file. Forwarded copies stay, including the text preview inside a forwarded "chat history" message.
 - Announcements are not pushed live; they appear when the screen loads.
 - Calls get a STUN server only. There is no TURN and no call signalling.
-- Not implemented yet: Moments, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
+- Not implemented yet: Moment tags, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
 
 ## Safety routes
 
@@ -72,6 +72,8 @@ HuLa has a screen only for the shield switch. Report, block list and account del
 | `POST admin/message/remove` | `{msgId}` hides it for everyone and takes its file offline |
 | `POST admin/file/remove` | `{url}` |
 | `POST admin/group/remove` | `{roomId}` |
+| `POST admin/feed/remove` | `{feedId}` |
+| `POST admin/comment/remove` | `{commentId}` |
 | `POST admin/user` | `{uid, disabled}` |
 | `POST admin/user/delete` | `{uid}` |
 

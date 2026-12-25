@@ -182,6 +182,28 @@ check(seen.data.at(-1).message.type === 9, "forward as chat history");
 const expanded = await call("POST", "im/chat/msg/list", { token: carol.token, body: { msgIds: [marked] } });
 check(expanded.data[0]?.message.body.content === "hello bob", "recipient can open the forwarded history");
 
+await call("POST", "im/feed/pushFeed", { token: alice.token, body: { content: "smoke moment", mediaType: 0, permission: "open" } });
+const moments = await call("POST", "im/feed/list", { token: bob.token, body: { pageSize: 10 } });
+const feedId = moments.data.list[0]?.id;
+await call("POST", "im/feed/like/toggle", { token: bob.token, body: { feedId, actType: 1 } });
+await call("POST", "im/feed/comment/add", { token: bob.token, body: { feedId, content: "nice" } });
+const detail = await call("GET", `im/feed/detail?feedId=${feedId}`, { token: alice.token });
+check(detail.data.likeCount === 1 && detail.data.commentCount === 1, "moment with like and comment");
+
+await call("POST", "im/report", { token: bob.token, body: { targetType: "feed", targetId: feedId, reason: "smoke" } });
+await call("PUT", "im/user/black", { token: carol.token, body: { uid: alice.uid } });
+const blockedSend = await fetch(`${base}/im/chat/msg`, {
+  method: "POST",
+  headers: { "content-type": "application/json", token: alice.token },
+  body: JSON.stringify({
+    id: `B-${run}`,
+    roomId: (await call("GET", `im/chat/contact/detail/friend?id=${carol.uid}&roomType=2`, { token: alice.token })).data.roomId,
+    msgType: 1,
+    body: { content: "blocked" },
+  }),
+});
+check((await blockedSend.json()).code === 403, "block stops direct messages");
+
 const init = await call("GET", "system/anyTenant/config/init", { token: alice.token });
 check(init.data.iceServer.urls[0].startsWith("stun:"), "config/init offers STUN");
 

@@ -1,6 +1,7 @@
 /** Block, report, operator takedown and account deletion. */
 import { limit, type AuthedCtx, type Ctx } from "./context";
 import { guardStub, roomStub, userStub, type Env } from "./env";
+import { feedSnapshot } from "./feeds";
 import { broadcast, memberChange, memberIds, memberList } from "./groups";
 import { ApiError, bad, id, str } from "./http";
 import { MESSAGE_SELECT, type MessageRow } from "./messages";
@@ -74,6 +75,7 @@ async function snapshot(c: AuthedCtx, type: string, targetId: number): Promise<u
       .bind(targetId, me)
       .first();
   }
+  if (type === "feed" || type === "comment") return feedSnapshot(c, type, targetId);
   return bad("Invalid targetType");
 }
 
@@ -148,6 +150,31 @@ export async function adminRemoveFile(c: Ctx) {
   return true;
 }
 
+export async function adminRemoveFeed(c: Ctx) {
+  const feedId = id(c.input.feedId, "feedId");
+  const row = await c.env.DB.prepare("SELECT * FROM feeds WHERE id = ?").bind(feedId).first<{ media: string }>();
+  if (!row) throw new ApiError(404, "Post not found");
+  await c.env.DB.batch([
+    c.env.DB.prepare("INSERT INTO removed_content (target_type, target_id, content, removed_at) VALUES ('feed', ?, ?, ?)").bind(
+      feedId,
+      JSON.stringify(row),
+      Date.now(),
+    ),
+    c.env.DB.prepare("UPDATE feeds SET deleted_at = ? WHERE id = ?").bind(Date.now(), feedId),
+  ]);
+  for (const url of JSON.parse(row.media) as string[]) await withdrawFile(c.env, c.origin, url);
+  return true;
+}
+
+export async function adminRemoveComment(c: Ctx) {
+  const commentId = id(c.input.commentId, "commentId");
+  const done = await c.env.DB.prepare("UPDATE feed_comments SET deleted_at = ? WHERE id = ? RETURNING id")
+    .bind(Date.now(), commentId)
+    .first();
+  if (!done) throw new ApiError(404, "Comment not found");
+  return true;
+}
+
 export async function adminRemoveGroup(c: Ctx) {
   const roomId = id(c.input.roomId, "roomId");
   const uids = await memberIds(c.env, roomId);
@@ -207,6 +234,10 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     run("DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1", uid),
     run("DELETE FROM emojis WHERE user_id = ?", uid),
     run("DELETE FROM marks WHERE user_id = ?", uid),
+    run("UPDATE feeds SET content = '', media = '[]', deleted_at = ?1 WHERE user_id = ?2", Date.now(), uid),
+    run("DELETE FROM feed_audience WHERE user_id = ?1 OR feed_id IN (SELECT id FROM feeds WHERE user_id = ?1)", uid),
+    run("DELETE FROM feed_likes WHERE user_id = ?", uid),
+    run("DELETE FROM feed_comments WHERE user_id = ?", uid),
     run("UPDATE members SET my_name = '', remark = '' WHERE user_id = ?", uid),
   ]);
   const avatars = await env.MEDIA.list({ prefix: `avatar/${uid}/` });

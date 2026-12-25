@@ -4,6 +4,7 @@ import * as chat from "./chat";
 import type { AuthedCtx, Ctx } from "./context";
 import { userStub, type Env } from "./env";
 import * as extras from "./extras";
+import * as feeds from "./feeds";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { handleDownload, handleUpload, uploadToken } from "./media";
@@ -40,6 +41,8 @@ const admin: Record<string, Public> = {
   "POST admin/message/remove": safety.adminRemoveMessage,
   "POST admin/file/remove": safety.adminRemoveFile,
   "POST admin/group/remove": safety.adminRemoveGroup,
+  "POST admin/feed/remove": safety.adminRemoveFeed,
+  "POST admin/comment/remove": safety.adminRemoveComment,
 };
 
 const empty: Authed = () => [];
@@ -121,7 +124,20 @@ const authed: Record<string, Authed> = {
   "POST im/room/mergeMessage": extras.forward,
 
   // Not built yet. Answer so the screens show empty results instead of errors.
-  "POST im/feed/list": () => ({ cursor: "", isLast: true, list: [], total: 0 }),
+  "POST im/feed/list": feeds.feedList,
+  "GET im/feed/detail": feeds.feedDetail,
+  "POST im/feed/pushFeed": feeds.publish,
+  "POST im/feed/edit": feeds.editFeed,
+  "POST im/feed/del": feeds.deleteFeed,
+  "GET im/feed/getFeedPermission": feeds.feedPermission,
+  "POST im/feed/like/toggle": feeds.toggleLike,
+  "GET im/feed/like/list": feeds.likeList,
+  "GET im/feed/like/count": feeds.likeCount,
+  "GET im/feed/like/hasLiked": feeds.hasLiked,
+  "POST im/feed/comment/add": feeds.addComment,
+  "POST im/feed/comment/delete": feeds.deleteComment,
+  "GET im/feed/comment/all": feeds.commentAll,
+  "GET im/feed/comment/count": feeds.commentCount,
   "GET im/room/search": empty,
   "POST im/room/apply/group": () => {
     throw new ApiError(400, "Ask a group member to invite you");
