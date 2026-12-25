@@ -601,7 +601,7 @@ const handleRegisterComplete = async () => {
 
     // 关闭弹窗并切换到登录页面
     activeTab.value = 'login'
-    userInfo.value.account = registerInfo.value.nickName || registerInfo.value.email
+    userInfo.value.account = registerInfo.value.email
     window.$message.success(t('login.mobile.register_success'))
 
     // 重置注册表单
