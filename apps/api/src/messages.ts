@@ -1,0 +1,103 @@
+/** Message body validation and the wire shape HuLa's Rust layer parses. */
+import { bad, id, idList, str, type Input } from "./http";
+
+export const TYPE = { text: 1, recalled: 2, image: 3, file: 4, voice: 5, video: 6, emoji: 7 } as const;
+
+export interface MessageRow {
+  id: number;
+  room_id: number;
+  sender_id: number;
+  type: number;
+  body: string;
+  recalled_by: number | null;
+  created_at: number;
+  sender_name: string;
+}
+
+export const MESSAGE_SELECT = `SELECT m.id, m.room_id, m.sender_id, m.type, m.body, m.recalled_by, m.created_at, u.name AS sender_name
+  FROM messages m JOIN users u ON u.id = m.sender_id`;
+
+export function wire(row: MessageRow, viewerUid: number) {
+  let type = row.type;
+  // `any` keeps the type usable as a Durable Object RPC return value.
+  let body: any = JSON.parse(row.body);
+  if (row.recalled_by !== null) {
+    type = TYPE.recalled;
+    body = { content: row.recalled_by === viewerUid ? "You recalled a message" : "This message was recalled" };
+  }
+  return {
+    fromUser: { uid: String(row.sender_id), nickname: row.sender_name },
+    message: {
+      id: String(row.id),
+      roomId: String(row.room_id),
+      type,
+      body,
+      messageMarks: {},
+      sendTime: row.created_at,
+    },
+  };
+}
+
+export function preview(type: number, body: string, recalled: boolean): string {
+  if (recalled) return "[Recalled]";
+  if (type === TYPE.text) return String((JSON.parse(body) as Input).content ?? "").slice(0, 80);
+  return ["", "", "", "[Image]", "[File]", "[Voice]", "[Video]", "[Sticker]"][type] ?? "[Message]";
+}
+
+const num = (value: unknown, field: string, max: number): number => {
+  const n = Number(value ?? 0);
+  if (!Number.isFinite(n) || n < 0 || n > max) bad(`Invalid ${field}`);
+  return Math.round(n);
+};
+
+/**
+ * Returns a clean body containing only the fields allowed for the type.
+ * Media URLs must point at this server's own file store.
+ */
+export function validateBody(type: number, raw: unknown, origin: string): Input {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) bad("Invalid body");
+  const input = raw as Input;
+  const fileUrl = (value: unknown): string => {
+    const url = str(value, "url", 512, 1);
+    if (!url.startsWith(`${origin}/files/`)) bad("Invalid url");
+    return url;
+  };
+  const size = () => num(input.size, "size", 100 * 1024 * 1024);
+  let body: Input;
+  switch (type) {
+    case TYPE.text:
+      body = { content: str(input.content, "content", 1024, 1) };
+      break;
+    case TYPE.image:
+      body = { url: fileUrl(input.url), width: num(input.width, "width", 100000), height: num(input.height, "height", 100000), size: size() };
+      break;
+    case TYPE.file:
+      body = { url: fileUrl(input.url), fileName: str(input.fileName, "fileName", 255, 1), size: size() };
+      break;
+    case TYPE.voice:
+      body = { url: fileUrl(input.url), second: num(input.second, "second", 3600), size: size() };
+      break;
+    case TYPE.video:
+      body = {
+        url: fileUrl(input.url),
+        size: size(),
+        thumbUrl: fileUrl(input.thumbUrl),
+        thumbWidth: num(input.thumbWidth, "thumbWidth", 100000),
+        thumbHeight: num(input.thumbHeight, "thumbHeight", 100000),
+        thumbSize: num(input.thumbSize, "thumbSize", 100 * 1024 * 1024),
+      };
+      break;
+    case TYPE.emoji:
+      body = { url: fileUrl(input.url) };
+      break;
+    default:
+      return bad("Unsupported message type");
+  }
+  if (input.atUidList !== undefined && input.atUidList !== null) {
+    body.atUidList = idList(input.atUidList, "atUidList", 10).map(String);
+  }
+  if (input.replyMsgId !== undefined && input.replyMsgId !== null && input.replyMsgId !== "") {
+    body.replyMsgId = String(id(input.replyMsgId, "replyMsgId"));
+  }
+  return body;
+}
