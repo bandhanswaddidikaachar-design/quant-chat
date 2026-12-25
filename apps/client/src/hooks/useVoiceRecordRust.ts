@@ -36,6 +36,12 @@ export const useVoiceRecordRust = (options: VoiceRecordRustOptions = {}) => {
         await stopRecordingAudio()
       }
 
+      // The native recorder cannot ask for the microphone itself; the webview prompt grants it
+      if (isMobile()) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        stream.getTracks().forEach((track) => track.stop())
+      }
+
       // 调用Rust后端开始录音
       await startRecording()
 
