@@ -218,6 +218,7 @@
 </template>
 
 <script setup lang="ts">
+import { useSafety } from '@/hooks/useSafety'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
@@ -302,18 +303,20 @@ const getUserName = (item: FeedItem) => {
   return t('dynamic.common.unknown_user')
 }
 
+const { report } = useSafety()
+
 const getMoreOptions = (feed: FeedItem) => {
-  const options = [
-    {
-      label: t('dynamic.detail.dropdown.report'),
-      key: 'report'
-    }
-  ]
+  const options: { label: string; key: string }[] = []
 
   if (feed.uid === userStore.userInfo?.uid) {
     options.unshift({
       label: t('dynamic.detail.dropdown.delete'),
       key: 'delete'
+    })
+  } else {
+    options.push({
+      label: t('dynamic.detail.dropdown.report'),
+      key: 'report'
     })
   }
 
@@ -332,7 +335,7 @@ const handleMoreAction = async (feed: FeedItem, action: string) => {
       }
       break
     case 'report':
-      window.$message.info(t('dynamic.messages.report_todo'))
+      await report('feed', feed.id)
       break
   }
 }

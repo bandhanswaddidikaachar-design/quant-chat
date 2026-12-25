@@ -195,6 +195,13 @@
         </n-button>
         <n-button v-else secondary @click="addFriend">{{ t('home.profile_card.buttons.add_friend') }}</n-button>
       </n-flex>
+
+      <n-flex v-if="!isCurrentUserUid" justify="center" :size="24">
+        <n-button text size="tiny" @click="report('user', uid)">{{ t('safety.report') }}</n-button>
+        <n-button text size="tiny" type="error" @click="toggleBlock(uid)">
+          {{ blocked.has(uid) ? t('safety.unblock') : t('safety.block') }}
+        </n-button>
+      </n-flex>
     </n-flex>
   </n-flex>
 </template>
@@ -204,6 +211,7 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { MittEnum, OnlineEnum, ThemeEnum } from '@/enums/index.ts'
 import { useCommon } from '@/hooks/useCommon.ts'
+import { useSafety } from '@/hooks/useSafety'
 import { useMitt } from '@/hooks/useMitt'
 import { useWindow } from '@/hooks/useWindow'
 import { leftHook } from '@/layout/left/hook'
@@ -225,6 +233,7 @@ const { uid } = defineProps<{
 }>()
 const { createWebviewWindow } = useWindow()
 const { userUid, openMsgSession } = useCommon()
+const { blocked, report, refreshBlocked, toggleBlock } = useSafety()
 const settingStore = useSettingStore()
 const { themes } = storeToRefs(settingStore)
 const globalStore = useGlobalStore()
@@ -348,6 +357,7 @@ const handleOpenMsgSession = async (uid: string) => {
 }
 
 onMounted(() => {
+  if (!isCurrentUserUid.value) refreshBlocked()
   // 注入 enableAllScroll 方法
   const popoverControls = inject('popoverControls', { enableScroll: () => {} })
   enableScroll = () => {

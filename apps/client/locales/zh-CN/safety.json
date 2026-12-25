@@ -1,0 +1,19 @@
+{
+  "account": "账号",
+  "cancel": "取消",
+  "report": "举报",
+  "report_title": "举报",
+  "report_placeholder": "请描述问题",
+  "report_done": "举报已提交",
+  "block": "拉黑",
+  "unblock": "取消拉黑",
+  "block_title": "拉黑此人？",
+  "block_warning": "对方将无法给你发消息。",
+  "block_done": "已拉黑",
+  "unblock_done": "已取消拉黑",
+  "delete_account": "注销账号",
+  "delete_title": "注销你的账号？",
+  "delete_warning": "注销账号后无法恢复。",
+  "delete_placeholder": "输入密码以确认注销",
+  "delete_done": "账号已注销"
+}

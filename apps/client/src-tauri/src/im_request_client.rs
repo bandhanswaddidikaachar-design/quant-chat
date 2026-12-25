@@ -376,6 +376,10 @@ pub enum ImUrl {
     AddEmoji,
     RecallMsg,
     BlockUser,
+    UnblockUser,
+    BlockList,
+    Report,
+    DeleteAccount,
     MarkMsg,
     SetUserBadge,
     ModifyUserInfo,
@@ -643,6 +647,10 @@ impl ImUrl {
             ImUrl::GetBadgesBatch => (http::Method::POST, "im/user/badges/batch"),
             ImUrl::GetBadgeList => (http::Method::GET, "im/user/badges"),
             ImUrl::BlockUser => (http::Method::PUT, "im/user/black"),
+            ImUrl::UnblockUser => (http::Method::DELETE, "im/user/black"),
+            ImUrl::BlockList => (http::Method::GET, "im/user/black/list"),
+            ImUrl::Report => (http::Method::POST, "im/report"),
+            ImUrl::DeleteAccount => (http::Method::POST, "im/user/deleteAccount"),
 
             // 扫码登录相关
             ImUrl::GenerateQRCode => (http::Method::GET, "oauth/anyTenant/qr/generate"),
@@ -946,6 +954,10 @@ impl ImUrl {
             "getBadgesBatch" => Ok(ImUrl::GetBadgesBatch),
             "getBadgeList" => Ok(ImUrl::GetBadgeList),
             "blockUser" => Ok(ImUrl::BlockUser),
+            "unblockUser" => Ok(ImUrl::UnblockUser),
+            "blockList" => Ok(ImUrl::BlockList),
+            "report" => Ok(ImUrl::Report),
+            "deleteAccount" => Ok(ImUrl::DeleteAccount),
 
             // 消息相关
             "recallMsg" => Ok(ImUrl::RecallMsg),

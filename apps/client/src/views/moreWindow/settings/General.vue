@@ -134,6 +134,17 @@
         </n-flex>
       </n-flex>
     </n-flex>
+
+    <!-- Account -->
+    <n-flex vertical class="text-(14px [--text-color])" :size="16">
+      <span class="pl-10px">{{ t('safety.account') }}</span>
+      <n-flex class="item" align="center" justify="space-between">
+        <span>{{ t('safety.delete_warning') }}</span>
+        <n-button size="small" type="error" secondary @click="handleDeleteAccount">
+          {{ t('safety.delete_account') }}
+        </n-button>
+      </n-flex>
+    </n-flex>
   </n-flex>
 </template>
 <script setup lang="tsx">
@@ -143,6 +154,10 @@ import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { NSwitch } from 'naive-ui'
 import { CloseBxEnum, ShowModeEnum } from '@/enums'
 import { useSettingStore } from '@/stores/setting.ts'
+import { useUserStore } from '@/stores/user'
+import { useLoginHistoriesStore } from '@/stores/loginHistory'
+import { useLogin } from '@/hooks/useLogin'
+import { useSafety } from '@/hooks/useSafety'
 import { isWindows } from '@/utils/PlatformConstants'
 import { useFontOptions, useTranslateOptions, langOptions } from './config.ts'
 import { useTopicsList } from './model.tsx'
@@ -166,6 +181,21 @@ const showText = computed({
     await emitTo(appWindow.label, 'startResize')
   }
 })
+
+const userStore = useUserStore()
+const loginHistoriesStore = useLoginHistoriesStore()
+const { deleteAccount } = useSafety()
+const { logout, resetLoginState } = useLogin()
+
+const handleDeleteAccount = async () => {
+  if (!(await deleteAccount())) return
+  // The server session is already gone, so only local state is cleared
+  if (userStore.userInfo) loginHistoriesStore.removeLoginHistory(userStore.userInfo)
+  settingStore.setAutoLogin(false)
+  await resetLoginState()
+  await logout()
+  userStore.userInfo = undefined
+}
 
 /** 切换主题 */
 const handleTheme = (code: string) => {
