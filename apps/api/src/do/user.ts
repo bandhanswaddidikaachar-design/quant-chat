@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
-import type { Env } from "../env";
+import { CALL_REQUEST, CALL_RESPONSE, CALL_SIGNAL } from "../calls";
+import { roomStub, type Env } from "../env";
 import { createLimiter } from "./limiter";
 
 const INBOX_MAX = 1000;
@@ -63,11 +64,23 @@ export class UserDO extends DurableObject<Env> {
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
-    if (typeof message !== "string" || message.length > 16 * 1024) return;
-    let frame: { type?: unknown; data?: { msgId?: unknown } };
+    if (typeof message !== "string" || message.length > 64 * 1024) return;
+    let frame: { type?: unknown; data?: Record<string, unknown> };
     try {
       frame = JSON.parse(message);
     } catch {
+      return;
+    }
+    const type = Number(frame?.type);
+    if (type === CALL_REQUEST || type === CALL_RESPONSE || type === CALL_SIGNAL) {
+      const data = frame.data;
+      const roomId = Number(data?.roomId);
+      if (!data || !Number.isSafeInteger(roomId) || roomId <= 0) return;
+      const allowed =
+        type === CALL_REQUEST ? this.hit("call", 10, 60_000) : this.hit("call-frames", 200, 10_000);
+      if (!allowed) return;
+      const { uid } = ws.deserializeAttachment() as Attachment;
+      await roomStub(this.env, roomId).call(roomId, uid, type, data);
       return;
     }
     // ACK. Delivery on one socket is in inbox order, so acknowledging one entry covers the earlier ones.
