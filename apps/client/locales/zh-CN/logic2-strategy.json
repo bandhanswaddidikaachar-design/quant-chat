@@ -3,7 +3,7 @@
     "uploadNotSupported": "该消息类型不支持文件上传",
     "contentTooLong": "消息内容超过限制500，请分段发送",
     "imageFormatNotSupported": "仅支持 JPEG、PNG、WebP 格式的图片",
-    "imageTooLarge": "图片大小不能超过2MB",
+    "imageTooLarge": "图片大小不能超过25MB",
     "imageLoadFailed": "图片加载失败",
     "imagePreviewFailed": "图片预览失败",
     "fileNotExist": "文件不存在",

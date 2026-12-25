@@ -25,7 +25,7 @@
                 class="rounded-50% size-14px" />
             </span>
             <span class="text-bold-style" style="font-size: 12px; color: #373838">
-              {{ friendUserState.title ? friendUserState.title : currentState.title }}
+              {{ friendUserState.title ? friendUserState.title : currentState?.title }}
             </span>
           </div>
         </div>

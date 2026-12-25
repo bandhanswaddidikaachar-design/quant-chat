@@ -98,6 +98,7 @@ const likeCount = ref(0)
 
 // 计算头像URL - 使用 uid 从 groupStore 获取用户信息
 const avatarUrl = computed(() => {
+  if (props.feedItem.userAvatar) return AvatarUtils.getAvatarUrl(props.feedItem.userAvatar)
   if (props.feedItem.uid) {
     const userInfo = groupStore.getUserInfo(props.feedItem.uid)
     if (userInfo?.avatar) {
@@ -109,6 +110,7 @@ const avatarUrl = computed(() => {
 
 // 计算用户名称
 const userName = computed(() => {
+  if (props.feedItem.userName) return props.feedItem.userName
   if (props.feedItem.uid) {
     const userInfo = groupStore.getUserInfo(props.feedItem.uid)
     if (userInfo?.name || userInfo?.myName) {

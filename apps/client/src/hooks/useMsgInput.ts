@@ -773,12 +773,20 @@ export const useMsgInput = (messageInputDom: Ref) => {
     file: File,
     tempMsgId: string,
     messageStrategy: any,
-    targetRoomId: string
+    targetRoomId: string,
+    msgType: MsgEnum = MsgEnum.FILE
   ): Promise<void> => {
     const msg = await messageStrategy.getMsg('', reply, [file])
     const messageBody = messageStrategy.buildMessageBody(msg, reply)
 
-    const tempMsg = messageStrategy.buildMessageType(tempMsgId, { ...messageBody, url: '' }, globalStore, userUid)
+    // An image shows its local preview while uploading
+    const previewUrl = msgType === MsgEnum.IMAGE ? msg.url : ''
+    const tempMsg = messageStrategy.buildMessageType(
+      tempMsgId,
+      { ...messageBody, url: previewUrl },
+      globalStore,
+      userUid
+    )
     tempMsg.message.roomId = targetRoomId
     tempMsg.message.status = MessageStatusEnum.SENDING
     chatStore.pushMsg(tempMsg)
@@ -816,7 +824,7 @@ export const useMsgInput = (messageInputDom: Ref) => {
         payload: {
           id: tempMsgId,
           roomId: targetRoomId,
-          msgType: MsgEnum.FILE,
+          msgType,
           body: messageBody
         }
       })
@@ -1072,8 +1080,11 @@ export const useMsgInput = (messageInputDom: Ref) => {
             const messageStrategy = messageStrategyMap[MsgEnum.FILE]
             await processGenericPathFile(job.file, tempMsgId, messageStrategy, targetRoomId)
           } else {
-            const messageStrategy = messageStrategyMap[MsgEnum.FILE]
-            await processGenericFile(job.file, tempMsgId, messageStrategy, targetRoomId)
+            // Photos the image strategy accepts are sent as images; the API caps uploads at 25 MB
+            const asImage =
+              ['image/jpeg', 'image/png', 'image/webp'].includes(job.file.type) && job.file.size <= 25 * 1024 * 1024
+            const msgType = asImage ? MsgEnum.IMAGE : MsgEnum.FILE
+            await processGenericFile(job.file, tempMsgId, messageStrategyMap[msgType], targetRoomId, msgType)
           }
 
           // 成功 - 更新队列状态

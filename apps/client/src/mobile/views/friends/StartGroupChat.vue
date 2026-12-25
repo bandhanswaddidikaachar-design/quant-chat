@@ -85,7 +85,9 @@
     <!-- 底部操作栏 -->
     <div class="px-16px py-10px bg-white border-t border-gray-200 flex justify-between items-center">
       <span class="text-14px">{{ t('ui-mobile.startGroupChat.selected', { count: selectedList.length }) }}</span>
-      <n-button type="primary" :disabled="selectedList.length === 0" @click="createGroup">{{ t('ui-mobile.startGroupChat.create') }}</n-button>
+      <n-button color="#0f766e" :disabled="selectedList.length === 0" @click="createGroup">
+        {{ t('ui-mobile.startGroupChat.create') }}
+      </n-button>
     </div>
   </div>
 </template>
@@ -94,7 +96,8 @@
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import { storeToRefs } from 'pinia'
-import { OnlineEnum } from '@/enums'
+import { OnlineEnum, RoomTypeEnum } from '@/enums'
+import router from '@/router'
 import { useContactStore } from '@/stores/contacts'
 import { useGroupStore } from '@/stores/group'
 import { useUserStatusStore } from '@/stores/userStatus'
@@ -172,21 +175,22 @@ const createGroup = async () => {
 
     await chatStore.getSessionList(true)
 
-    const resultRoomId = result?.roomId != null ? String(result.roomId) : undefined
-    const resultId = result?.id != null ? String(result.id) : undefined
-
-    const matchedSession = chatStore.sessionList.find((session) => {
-      const sessionRoomId = String(session.roomId)
-      const sessionDetailId = session.detailId != null ? String(session.detailId) : undefined
-      return (
-        (resultRoomId !== undefined && sessionRoomId === resultRoomId) ||
-        (resultId !== undefined && (sessionDetailId === resultId || sessionRoomId === resultId))
+    // A direct chat's detailId is a user id, which can equal the new room id, so match groups only
+    const newRoomId = String(result?.roomId ?? result?.id)
+    const findNewGroup = () =>
+      chatStore.sessionList.find(
+        (session) => session.type === RoomTypeEnum.GROUP && String(session.roomId) === newRoomId
       )
-    })
+    // getSessionList can answer from the local cache, which does not have the new room yet
+    if (!findNewGroup()) {
+      await chatStore.addSession(newRoomId).catch((error) => console.warn('[group] load new session failed:', error))
+    }
+    const matchedSession = findNewGroup()
 
     if (matchedSession?.roomId) {
       globalStore.updateCurrentSessionRoomId(matchedSession.roomId)
-      await Promise.all([
+      // the group exists by now, so a failed detail load must not report a failed creation
+      await Promise.allSettled([
         groupStore.addGroupDetail(matchedSession.roomId),
         groupStore.getGroupUserList(matchedSession.roomId, true)
       ])
@@ -194,6 +198,7 @@ const createGroup = async () => {
 
     resetCreateGroupState()
     window.$message.success(t('ui-mobile.startGroupChat.created'))
+    if (matchedSession?.roomId) await router.replace('/mobile/chatRoom/chatMain')
   } catch (error) {
     window.$message.error(t('ui-mobile.startGroupChat.createFailed'))
   }

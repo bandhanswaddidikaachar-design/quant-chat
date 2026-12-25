@@ -85,7 +85,7 @@ const pickRtcCall = ref(false)
 const options = ref([
   { id: 'file', label: t('ui-mobile.chatMorePanel.file'), icon: 'file', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
   { id: 'image', label: t('ui-mobile.chatMorePanel.image'), icon: 'photo', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
-  { id: 'video', label: t('ui-mobile.chatMorePanel.video'), icon: 'voice', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
+  { id: 'video', label: t('ui-mobile.chatMorePanel.video'), icon: 'video-one', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
   { id: 'history', label: t('ui-mobile.chatMorePanel.history'), icon: 'history', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
   {
     id: 'videoCall',

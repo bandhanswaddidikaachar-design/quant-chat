@@ -140,7 +140,7 @@
 <script setup lang="ts">
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { useWindowSize } from '@vueuse/core'
-import { MittEnum } from '@/enums'
+import { MittEnum, RoomTypeEnum } from '@/enums'
 import { useMitt } from '@/hooks/useMitt.ts'
 import { useWindow } from '@/hooks/useWindow'
 import router from '@/router'
@@ -343,17 +343,17 @@ const handleCreateGroup = async () => {
     // 创建成功后刷新会话列表以显示新群聊
     await chatStore.getSessionList(true)
 
-    const resultRoomId = result?.roomId != null ? String(result.roomId) : undefined
-    const resultId = result?.id != null ? String(result.id) : undefined
-
-    const matchedSession = chatStore.sessionList.find((session) => {
-      const sessionRoomId = String(session.roomId)
-      const sessionDetailId = session.detailId != null ? String(session.detailId) : undefined
-      return (
-        (resultRoomId !== undefined && sessionRoomId === resultRoomId) ||
-        (resultId !== undefined && (sessionDetailId === resultId || sessionRoomId === resultId))
+    // A direct chat's detailId is a user id, which can equal the new room id, so match groups only
+    const newRoomId = String(result?.roomId ?? result?.id)
+    const findNewGroup = () =>
+      chatStore.sessionList.find(
+        (session) => session.type === RoomTypeEnum.GROUP && String(session.roomId) === newRoomId
       )
-    })
+    // getSessionList can answer from the local cache, which does not have the new room yet
+    if (!findNewGroup()) {
+      await chatStore.addSession(newRoomId).catch((error) => console.warn('[group] load new session failed:', error))
+    }
+    const matchedSession = findNewGroup()
 
     if (matchedSession?.roomId) {
       globalStore.updateCurrentSessionRoomId(matchedSession.roomId)
