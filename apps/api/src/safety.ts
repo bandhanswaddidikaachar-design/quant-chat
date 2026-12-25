@@ -98,8 +98,8 @@ export async function report(c: AuthedCtx) {
 
 export async function adminReports(c: Ctx) {
   const status = Number(c.input.status ?? 0);
-  const { results } = await c.env.DB.prepare("SELECT * FROM reports WHERE status = ? AND id > ? ORDER BY id LIMIT 100")
-    .bind(status, Math.max(0, Math.trunc(Number(c.input.after) || 0)))
+  const { results } = await c.env.DB.prepare("SELECT * FROM reports WHERE status = ? ORDER BY id LIMIT 100")
+    .bind(status)
     .all<Record<string, unknown>>();
   return results.map((r) => ({ ...r, snapshot: JSON.parse(r.snapshot as string) }));
 }
