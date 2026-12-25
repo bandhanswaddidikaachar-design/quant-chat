@@ -78,6 +78,7 @@ HuLa has a screen only for the shield switch. Report, block list and account del
 | `POST admin/user/delete` | `{uid}` |
 
 Originals of removed content are kept in `removed_content` and under `_removed/` in R2.
+Deleting your own Moment hides the post but keeps its files, so anyone who has a file URL can still open it.
 Removing a message does not reach forwarded copies, including the text preview in a "chat history" message. Remove those separately.
 Account deletion keeps delivered messages (shown as "Deleted user"), reports and uploaded files other than the avatar.
 How long to keep any of these is a legal decision that is still open.
