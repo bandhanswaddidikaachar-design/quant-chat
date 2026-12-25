@@ -1,6 +1,7 @@
 /** QuantChat API Worker, speaking the HuLa client's wire contract. */
 import * as agent from "./agent";
 import * as auth from "./auth";
+import * as channels from "./channels";
 import * as chat from "./chat";
 import type { AuthedCtx, Ctx } from "./context";
 import { preflight, withCors } from "./cors";
@@ -11,7 +12,9 @@ import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { describeError, logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
+import * as qr from "./qr";
 import * as safety from "./safety";
+import * as stories from "./stories";
 import * as users from "./users";
 
 export { GuardDO } from "./do/guard";
@@ -46,6 +49,10 @@ const admin: Record<string, Public> = {
   "POST admin/group/remove": safety.adminRemoveGroup,
   "POST admin/feed/remove": safety.adminRemoveFeed,
   "POST admin/comment/remove": safety.adminRemoveComment,
+  "POST admin/story/remove": stories.adminRemoveStory,
+  "POST admin/channel/verify": channels.adminVerifyChannel,
+  "POST admin/channel/remove": channels.adminRemoveChannel,
+  "POST admin/channel/post/remove": channels.adminRemovePost,
 };
 
 /** For an assistant holding a token the user granted. See docs/agent-api.md. */
@@ -86,6 +93,32 @@ const authed: Record<string, Authed> = {
   "GET im/user/black/list": safety.blockList,
   "POST im/report": safety.report,
   "POST im/user/deleteAccount": safety.deleteAccount,
+
+  "GET im/qr/user": qr.userCode,
+  "DELETE im/qr/user": qr.revokeUserCodes,
+  "GET im/qr/group": qr.groupCode,
+  "DELETE im/qr/group": qr.revokeGroupCodes,
+  "POST im/qr/resolve": qr.resolve,
+  "POST im/qr/join": qr.join,
+
+  "POST im/story": stories.publishStory,
+  "DELETE im/story": stories.deleteStory,
+  "GET im/story/feed": stories.storyFeed,
+  "PUT im/story/view": stories.viewStory,
+  "GET im/story/viewers": stories.storyViewers,
+
+  "POST im/channel": channels.createChannel,
+  "DELETE im/channel": channels.deleteChannel,
+  "POST im/channel/update": channels.updateChannel,
+  "GET im/channel/detail": channels.channelDetail,
+  "GET im/channel/following": channels.following,
+  "GET im/channel/search": channels.searchChannels,
+  "PUT im/channel/follow": channels.follow,
+  "DELETE im/channel/follow": channels.unfollow,
+  "PUT im/channel/read": channels.markChannelRead,
+  "GET im/channel/posts": channels.channelPosts,
+  "POST im/channel/post": channels.publishPost,
+  "DELETE im/channel/post": channels.deletePost,
 
   "GET im/user/userInfo": users.userInfo,
   "PUT im/user/info": users.updateInfo,

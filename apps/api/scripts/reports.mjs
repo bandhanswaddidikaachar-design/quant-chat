@@ -25,6 +25,9 @@ const REMOVE = {
   feed: (id) => ["feed/remove", { feedId: id }],
   comment: (id) => ["comment/remove", { commentId: id }],
   group: (id) => ["group/remove", { roomId: id }],
+  story: (id) => ["story/remove", { storyId: id }],
+  channel: (id) => ["channel/remove", { channelId: id }],
+  channelPost: (id) => ["channel/post/remove", { postId: id }],
   user: (id) => ["user", { uid: id, disabled: true }],
 };
 

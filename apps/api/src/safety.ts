@@ -1,7 +1,9 @@
 /** Block, report, operator takedown and account deletion. */
 import { limit, type AuthedCtx, type Ctx } from "./context";
 import { guardStub, roomStub, userStub, type Env } from "./env";
+import { channelSnapshot } from "./channels";
 import { feedSnapshot } from "./feeds";
+import { cleanUpStories, storySnapshot } from "./stories";
 import { broadcast, memberChange, memberIds, memberList } from "./groups";
 import { ApiError, bad, id, str } from "./http";
 import { MESSAGE_SELECT, type MessageRow } from "./messages";
@@ -76,6 +78,8 @@ async function snapshot(c: AuthedCtx, type: string, targetId: number): Promise<u
       .first();
   }
   if (type === "feed" || type === "comment") return feedSnapshot(c, type, targetId);
+  if (type === "channel" || type === "channelPost") return channelSnapshot(c, type, targetId);
+  if (type === "story") return storySnapshot(c, targetId);
   return bad("Invalid targetType");
 }
 
@@ -114,9 +118,12 @@ export async function adminResolveReport(c: Ctx) {
 }
 
 /** Keeps a copy for the record, but takes the public URL down. */
-async function withdrawFile(env: Env, origin: string, url: unknown): Promise<void> {
+export async function withdrawFile(env: Env, origin: string, url: unknown): Promise<void> {
   if (typeof url !== "string" || !url.startsWith(`${origin}/files/`)) return;
-  const key = url.slice(`${origin}/files/`.length);
+  await withdrawKey(env, url.slice(`${origin}/files/`.length));
+}
+
+export async function withdrawKey(env: Env, key: string): Promise<void> {
   if (key.startsWith("_removed/")) return;
   const object = await env.MEDIA.get(key);
   if (!object) return;
@@ -241,11 +248,15 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     run("DELETE FROM applies WHERE from_id = ?1 OR to_id = ?1", uid),
     run("DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1", uid),
     run("DELETE FROM emojis WHERE user_id = ?", uid),
+    run("DELETE FROM qr_codes WHERE created_by = ?", uid),
     run("DELETE FROM marks WHERE user_id = ?", uid),
     run("UPDATE feeds SET content = '', media = '[]', deleted_at = ?1 WHERE user_id = ?2", Date.now(), uid),
     run("DELETE FROM feed_audience WHERE user_id = ?1 OR feed_id IN (SELECT id FROM feeds WHERE user_id = ?1)", uid),
     run("DELETE FROM feed_likes WHERE user_id = ?", uid),
     run("DELETE FROM feed_comments WHERE user_id = ?", uid),
+    run("UPDATE channel_posts SET content = '', media = '[]', deleted_at = ?1 WHERE channel_id IN (SELECT id FROM channels WHERE owner_id = ?2)", Date.now(), uid),
+    run("DELETE FROM channel_follows WHERE user_id = ?1 OR channel_id IN (SELECT id FROM channels WHERE owner_id = ?1)", uid),
+    run("UPDATE channels SET name = 'Deleted channel', about = '', avatar = '001', verified = 0, deleted_at = ?1 WHERE owner_id = ?2", Date.now(), uid),
     run("UPDATE members SET my_name = '', remark = '' WHERE user_id = ?", uid),
   ]);
   const avatars = await env.MEDIA.list({ prefix: `avatar/${uid}/` });
@@ -258,6 +269,8 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     .all<{ avatar: string }>();
   const unused = avatars.objects.map((o) => o.key).filter((key) => !inUse.some((r) => r.avatar.endsWith(`/files/${key}`)));
   if (unused.length) await env.MEDIA.delete(unused);
+  await cleanUpStories(env, uid, true);
+  await env.DB.prepare("DELETE FROM story_views WHERE user_id = ?").bind(uid).run();
   await userStub(env, uid).wipe();
   await broadcast(env, friends.map((f) => f.friend_id), "deleteFriend", { uid: String(uid) });
 }

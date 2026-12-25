@@ -9,7 +9,7 @@ import { ApiError, bad, id, idList, str } from "./http";
 const PERMISSIONS = ["privacy", "open", "partVisible", "notAnyone"];
 const MAX_COMMENTS = 500;
 
-const blocked = (a: string, b: string) =>
+export const blocked = (a: string, b: string) =>
   `EXISTS (SELECT 1 FROM blocks WHERE (user_id = ${a} AND blocked_id = ${b}) OR (user_id = ${b} AND blocked_id = ${a}))`;
 
 /** SQL condition: viewer ?1 may see post `f`. */
@@ -139,13 +139,10 @@ export async function feedDetail(c: AuthedCtx) {
   return (await present(c, [await visible(c, c.input.feedId)]))[0];
 }
 
-/** Validates the parts of a post that publish and edit share. */
-function post(c: AuthedCtx) {
+/** Text and attachments of a post, shared with channels. `media` is a JSON array of this server's file URLs. */
+export function postMedia(c: AuthedCtx) {
   const content = str(c.input.content, "content", 2000);
   const mediaType = Number(c.input.mediaType ?? 0);
-  const permission = str(c.input.permission ?? "open", "permission", 16);
-  if (!PERMISSIONS.includes(permission)) bad("Invalid permission");
-  if (Array.isArray(c.input.targetIds) && c.input.targetIds.length) bad("Tags are not supported yet");
 
   // HuLa's TypeScript sends `urls`, the upstream Java field is `images`, and videos use `videoUrl`.
   const source = mediaType === 2 && c.input.videoUrl ? [c.input.videoUrl] : (c.input.urls ?? c.input.images ?? []);
@@ -155,11 +152,18 @@ function post(c: AuthedCtx) {
   const count = { 0: [0, 0], 1: [1, 9], 2: [1, 1] }[mediaType];
   if (!count || media.length < count[0] || media.length > count[1]) bad("Invalid media");
   if (mediaType === 0 && !content.trim()) bad("Write something first");
+  return { content, mediaType, media: JSON.stringify(media) };
+}
 
+/** Validates the parts of a Moment that publish and edit share. */
+function post(c: AuthedCtx) {
+  const permission = str(c.input.permission ?? "open", "permission", 16);
+  if (!PERMISSIONS.includes(permission)) bad("Invalid permission");
+  if (Array.isArray(c.input.targetIds) && c.input.targetIds.length) bad("Tags are not supported yet");
   const listed = permission === "partVisible" || permission === "notAnyone";
   const audience = listed ? idList(c.input.uidList ?? [], "uidList", 500) : [];
   if (permission === "partVisible" && !audience.length) bad("Choose who can see this");
-  return { content, mediaType, media: JSON.stringify(media), permission, audience };
+  return { ...postMedia(c), permission, audience };
 }
 
 const addAudience = (env: Env, feedId: number, uids: number[]) =>
