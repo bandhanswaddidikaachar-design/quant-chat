@@ -6,7 +6,7 @@
         :hidden-right="true"
         :enable-default-background="false"
         :enable-shadow="false"
-        :room-name="t('ui-mobile.inviteGroupMember.title')"
+        :room-name="t('ui-mobile.inviteGroupMember.title')" />
     </template>
 
     <template #container>

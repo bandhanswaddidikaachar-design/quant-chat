@@ -6,7 +6,7 @@
         class="bg-white"
         style="border-bottom: 1px solid; border-color: #dfdfdf"
         :hidden-right="true"
-        :room-name="t('ui-mobile.aiAssistant.title')"
+        :room-name="t('ui-mobile.aiAssistant.title')" />
     </template>
 
     <template #container>
