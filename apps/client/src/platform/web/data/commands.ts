@@ -1,5 +1,6 @@
 /** The Tauri commands the phone layout calls, implemented for the browser. */
 import routes from 'virtual:qc-routes'
+import { tempFile } from '../tauri/fs'
 import { API_URL, ApiError, refreshTokens, request } from './api'
 import {
   clearRoom,
@@ -15,6 +16,7 @@ import {
 } from './messages'
 import { clearSession, deviceId, readSession, writeSession } from './session'
 import * as socket from './socket'
+import { upload } from './upload'
 
 // Command arguments mirror the Rust signatures; each caller already types its own.
 type Command = (args: any) => unknown
@@ -170,6 +172,12 @@ export const commands: Record<string, Command> = {
   page_room: ({ pageParam }) => request('GET', 'im/room/group/list', { params: pageParam }),
   update_my_room_info: ({ myRoomInfo }) => request('POST', 'im/room/updateMyRoomInfo', { body: myRoomInfo }),
   get_files_meta: () => [],
+  upload_file_put: async ({ url, path, headers, onProgress }) => {
+    const file = tempFile(path)
+    if (!file) throw new Error(`No local file in the web app: ${path}`)
+    await upload(url, path, file, headers?.['Content-Type'])
+    onProgress?.onmessage({ progressTotal: file.size, total: file.size })
+  },
 
   ws_init_connection: () => socket.connect(),
   ws_disconnect: () => socket.disconnect(),

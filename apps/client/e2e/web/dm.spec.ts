@@ -134,6 +134,17 @@ test('two users sign up, chat both ways and keep history', async ({ browser, req
   }).toPass()
   await shot(b, '3b-bob-after-reload')
 
+  // A photo is uploaded, arrives live and is served as an image.
+  const photo = await a.screenshot()
+  await a.locator('svg:has(use[href="#add-one"])').filter({ visible: true }).click()
+  await a.locator('input[type="file"][accept="image/*"]').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: photo })
+  const received = b.locator('img[src*="/files/"]').filter({ visible: true }).first()
+  await expect(received).toBeVisible()
+  await expect.poll(() => received.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  const served = await request.get((await received.getAttribute('src'))!)
+  expect(served.headers()['content-type']).toBe('image/png')
+  await shot(b, '3c-bob-photo')
+
   // A new browser gets the history from the server.
   const again = await openPage(browser, 'alice-2')
   await signIn(again, alice)
