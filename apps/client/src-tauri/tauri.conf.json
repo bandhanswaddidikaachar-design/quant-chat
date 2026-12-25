@@ -46,6 +46,7 @@
     "withGlobalTauri": true,
     "windows": [],
     "security": {
+      "dangerousDisableAssetCspModification": ["style-src"],
       "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost asset: http://asset.localhost blob: data: https: wss:; media-src 'self' data: blob: asset: http://asset.localhost https:; frame-src 'self' blob: about: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'",
       "capabilities": [
         "default-capability",
