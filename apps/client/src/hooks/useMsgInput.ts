@@ -115,36 +115,7 @@ export const useMsgInput = (messageInputDom: Ref) => {
   // AI弹出框
   const aiDialogVisible = ref(false)
   const aiKeyword = ref('')
-  const aiModelList = ref<AIModel[]>([
-    {
-      uid: '1',
-      type: 'Ollama',
-      name: 'DeepSeek-Chat',
-      value: 'deepseek-chat',
-      avatar: '/logo.png'
-    },
-    {
-      uid: '1b',
-      type: 'Ollama',
-      name: 'DeepSeek-Reasoner',
-      value: 'deepseek-reasoner',
-      avatar: '/logo.png'
-    },
-    {
-      uid: '2',
-      type: 'Ollama',
-      name: '通义千问-Plus',
-      value: 'qwen-plus',
-      avatar: '/logo.png'
-    },
-    {
-      uid: '3',
-      type: 'OpenAI',
-      name: 'ChatGPT-4',
-      value: 'ChatGPT-4',
-      avatar: '/logo.png'
-    }
-  ])
+  const aiModelList = ref<AIModel[]>([])
   // 使用计算属性获取分组后的数据
   const groupedAIModels = computed(() => {
     if (aiKeyword.value && !isChinese.value) {

@@ -369,7 +369,7 @@ const accountPH = ref(t('login.input.account.placeholder'))
 const passwordPH = ref(t('login.input.pass.placeholder'))
 
 // 底部操作栏多语言超过6个字符时显示省略号
-const MAX_BOTTOM_TEXT_LEN = 6
+const MAX_BOTTOM_TEXT_LEN = 16
 const qrCodeText = computed(() => t('login.button.qr_code'))
 const moreText = computed(() => t('login.option.more'))
 const removeAccountText = computed(() => t('login.button.remove_account'))

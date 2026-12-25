@@ -1,6 +1,6 @@
 import 'uno.css'
 import '@unocss/reset/eric-meyer.css' // unocss提供的浏览器默认样式重置
-import { setupI18n } from '@/services/i18n'
+import { i18nReady, setupI18n } from '@/services/i18n'
 import { AppException } from '@/common/exception.ts'
 import vResize from '@/directives/v-resize'
 import vSlide from '@/directives/v-slide.ts'
@@ -65,7 +65,9 @@ app
   .use(setupI18n)
   .directive('resize', vResize)
   .directive('slide', vSlide)
-  .mount('#app')
+i18nReady
+  .catch((error) => console.error('[i18n] failed to load the locale', error))
+  .finally(() => app.mount('#app'))
 app.config.errorHandler = (err) => {
   if (err instanceof AppException) {
     window.$message.error(err.message)

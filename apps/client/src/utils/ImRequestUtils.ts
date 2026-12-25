@@ -194,12 +194,16 @@ export async function getMsgReadCount(msgIds: number[]) {
 }
 
 export async function markMsgRead(roomId: string) {
-  return await imRequest({
-    url: ImUrlEnum.MARK_MSG_READ,
-    body: {
-      roomId
-    }
-  })
+  // No toast: this also runs in the background, before a restored session has its tokens
+  return await imRequest(
+    {
+      url: ImUrlEnum.MARK_MSG_READ,
+      body: {
+        roomId
+      }
+    },
+    { showError: false }
+  )
 }
 
 export async function getFriendPage(options?: { pageSize?: number; cursor?: string }) {

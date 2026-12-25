@@ -2,6 +2,7 @@
 import * as auth from "./auth";
 import * as chat from "./chat";
 import type { AuthedCtx, Ctx } from "./context";
+import { preflight, withCors } from "./cors";
 import { userStub, type Env } from "./env";
 import * as extras from "./extras";
 import * as feeds from "./feeds";
@@ -179,32 +180,37 @@ async function websocket(request: Request, env: Env, url: URL): Promise<Response
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/{2,}/g, "/").replace(/^\/|\/$/g, "");
-    try {
-      if (path === "") return ok({ name: "quantchat-api" });
-      if (path === "api/ws/ws") return await websocket(request, env, url);
-      if (path.startsWith("upload/") && request.method === "PUT") return await handleUpload(env, request, path.slice(7));
-      if (path.startsWith("files/") && request.method === "GET") return await handleDownload(env, request, path.slice(6));
-
-      const route = `${request.method} ${path}`;
-      const ip = request.headers.get("cf-connecting-ip") ?? "local";
-      const base = async (): Promise<Ctx> => ({ env, ip, origin: url.origin, input: await readInput(request, url) });
-
-      if (Object.hasOwn(open, route)) return ok(await open[route](await base()));
-      if (Object.hasOwn(admin, route)) {
-        await auth.requireAdmin(env, ip, request.headers.get("x-admin-token") ?? "");
-        return ok(await admin[route](await base()));
-      }
-      if (Object.hasOwn(authed, route)) {
-        const session = await auth.authenticate(env, request.headers.get("token") ?? "");
-        return ok(await authed[route]({ ...(await base()), session }));
-      }
-      return fail(404, "Not implemented");
-    } catch (error) {
-      if (error instanceof ApiError) return fail(error.code, error.message);
-      console.error(request.method, path.split("/").slice(0, 2).join("/"), error);
-      return fail(500, "Server error");
-    }
+    if (request.method === "OPTIONS") return preflight(request);
+    return withCors(request, await handle(request, env));
   },
 } satisfies ExportedHandler<Env>;
+
+async function handle(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/{2,}/g, "/").replace(/^\/|\/$/g, "");
+  try {
+    if (path === "") return ok({ name: "quantchat-api" });
+    if (path === "api/ws/ws") return await websocket(request, env, url);
+    if (path.startsWith("upload/") && request.method === "PUT") return await handleUpload(env, request, path.slice(7));
+    if (path.startsWith("files/") && request.method === "GET") return await handleDownload(env, request, path.slice(6));
+
+    const route = `${request.method} ${path}`;
+    const ip = request.headers.get("cf-connecting-ip") ?? "local";
+    const base = async (): Promise<Ctx> => ({ env, ip, origin: url.origin, input: await readInput(request, url) });
+
+    if (Object.hasOwn(open, route)) return ok(await open[route](await base()));
+    if (Object.hasOwn(admin, route)) {
+      await auth.requireAdmin(env, ip, request.headers.get("x-admin-token") ?? "");
+      return ok(await admin[route](await base()));
+    }
+    if (Object.hasOwn(authed, route)) {
+      const session = await auth.authenticate(env, request.headers.get("token") ?? "");
+      return ok(await authed[route]({ ...(await base()), session }));
+    }
+    return fail(404, "Not implemented");
+  } catch (error) {
+    if (error instanceof ApiError) return fail(error.code, error.message);
+    console.error(request.method, path.split("/").slice(0, 2).join("/"), error);
+    return fail(500, "Server error");
+  }
+}

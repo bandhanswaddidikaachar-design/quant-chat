@@ -1,4 +1,3 @@
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { MittEnum, ModalEnum, PluginEnum } from '@/enums'
 import { useLogin } from '@/hooks/useLogin.ts'
@@ -58,8 +57,6 @@ const useItemsBottom = () =>
 const useMoreList = () => {
   const { t } = useI18n()
   const { createWebviewWindow } = useWindow()
-  const settingStore = useSettingStore()
-  const { login } = storeToRefs(settingStore)
   const { logout, resetLoginState } = useLogin()
 
   return computed<OPT.L.MoreList[]>(() => [
@@ -100,8 +97,9 @@ const useMoreList = () => {
       icon: 'power',
       click: async () => {
         try {
-          await ImRequestUtils.logout({ autoLogin: login.value.autoLogin })
+          await ImRequestUtils.logout({ autoLogin: false })
           await resetLoginState()
+          useSettingStore().setAutoLogin(false)
           await logout()
         } catch (error) {
           console.error('退出登录失败:', error)
@@ -127,24 +125,6 @@ const basePluginsList: Array<Omit<STO.Plugins<PluginEnum>, 'title' | 'shortTitle
       height: 800,
       minWidth: 600,
       minHeight: 550
-    },
-    window: {
-      resizable: true
-    },
-    miniShow: false
-  },
-  {
-    icon: 'robot',
-    iconAction: 'GPT',
-    url: 'robot',
-    state: PluginEnum.BUILTIN,
-    isAdd: true,
-    dot: false,
-    progress: 0,
-    size: {
-      minWidth: 1240,
-      width: 1380,
-      height: 800
     },
     window: {
       resizable: true
@@ -224,11 +204,6 @@ const usePluginsList = () =>
         ...basePluginsList[0],
         title: t('home.plugins.dynamic'),
         shortTitle: t('home.plugins.dynamic_short_title')
-      },
-      {
-        ...basePluginsList[1],
-        title: t('home.plugins.chatbot'),
-        shortTitle: t('home.plugins.chatbot_short_title')
       }
     ])
   })()
