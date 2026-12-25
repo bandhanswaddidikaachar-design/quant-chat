@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { CALL_REQUEST, CALL_RESPONSE, CALL_SIGNAL } from "../calls";
 import { roomStub, type Env } from "../env";
+import { cleanUpStories } from "../stories";
 import { createLimiter } from "./limiter";
 
 const INBOX_MAX = 1000;
@@ -156,6 +157,19 @@ export class UserDO extends DurableObject<Env> {
     for (const ws of this.ctx.getWebSockets()) {
       if (sid === undefined || (ws.deserializeAttachment() as Attachment).sid === sid) ws.close(4001, "signed out");
     }
+  }
+
+  async scheduleStoryCleanup(uid: number, at: number): Promise<void> {
+    await this.ctx.storage.put("storyOwner", uid);
+    const current = await this.ctx.storage.getAlarm();
+    if (current === null || at < current) await this.ctx.storage.setAlarm(at);
+  }
+
+  async alarm(): Promise<void> {
+    const uid = await this.ctx.storage.get<number>("storyOwner");
+    if (!uid) return;
+    const next = await cleanUpStories(this.env, uid);
+    if (next !== null) await this.ctx.storage.setAlarm(next);
   }
 
   /** Account deletion. */

@@ -3,6 +3,7 @@ import { limit, type AuthedCtx, type Ctx } from "./context";
 import { guardStub, roomStub, userStub, type Env } from "./env";
 import { channelSnapshot } from "./channels";
 import { feedSnapshot } from "./feeds";
+import { cleanUpStories, storySnapshot } from "./stories";
 import { broadcast, memberChange, memberIds, memberList } from "./groups";
 import { ApiError, bad, id, str } from "./http";
 import { MESSAGE_SELECT, type MessageRow } from "./messages";
@@ -78,6 +79,7 @@ async function snapshot(c: AuthedCtx, type: string, targetId: number): Promise<u
   }
   if (type === "feed" || type === "comment") return feedSnapshot(c, type, targetId);
   if (type === "channel" || type === "channelPost") return channelSnapshot(c, type, targetId);
+  if (type === "story") return storySnapshot(c, targetId);
   return bad("Invalid targetType");
 }
 
@@ -118,7 +120,10 @@ export async function adminResolveReport(c: Ctx) {
 /** Keeps a copy for the record, but takes the public URL down. */
 export async function withdrawFile(env: Env, origin: string, url: unknown): Promise<void> {
   if (typeof url !== "string" || !url.startsWith(`${origin}/files/`)) return;
-  const key = url.slice(`${origin}/files/`.length);
+  await withdrawKey(env, url.slice(`${origin}/files/`.length));
+}
+
+export async function withdrawKey(env: Env, key: string): Promise<void> {
   if (key.startsWith("_removed/")) return;
   const object = await env.MEDIA.get(key);
   if (!object) return;
@@ -263,6 +268,8 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     .all<{ avatar: string }>();
   const unused = avatars.objects.map((o) => o.key).filter((key) => !inUse.some((r) => r.avatar.endsWith(`/files/${key}`)));
   if (unused.length) await env.MEDIA.delete(unused);
+  await cleanUpStories(env, uid, true);
+  await env.DB.prepare("DELETE FROM story_views WHERE user_id = ?").bind(uid).run();
   await userStub(env, uid).wipe();
   await broadcast(env, friends.map((f) => f.friend_id), "deleteFriend", { uid: String(uid) });
 }
