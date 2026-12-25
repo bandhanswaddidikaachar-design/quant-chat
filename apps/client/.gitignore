@@ -44,3 +44,8 @@ src/typings/components.mobile.d.ts
 
 .env*
 !.env.example
+
+# web build and browser test output
+dist-web
+test-results
+.wrangler
