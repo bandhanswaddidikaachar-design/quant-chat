@@ -234,6 +234,8 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
       uid,
     ),
     run("DELETE FROM sessions WHERE user_id = ?", uid),
+    run("DELETE FROM agent_grants WHERE user_id = ?", uid),
+    run("DELETE FROM agent_actions WHERE user_id = ?", uid),
     run("DELETE FROM invites WHERE email = ?", user.email),
     run("DELETE FROM friends WHERE user_id = ?1 OR friend_id = ?1", uid),
     run("DELETE FROM applies WHERE from_id = ?1 OR to_id = ?1", uid),
