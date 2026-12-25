@@ -80,17 +80,17 @@
                 v-model:value="passwordForm.password"
                 type="password"
                 show-password-on="click"
-                :placeholder="t('mobile_forget_code.input.new_pass', { len: '6-16' })"
+                :placeholder="t('mobile_forget_code.input.new_pass', { len: '8-16' })"
                 maxlength="16"
                 spellCheck="false"
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="off"
-                minlength="6" />
+                minlength="8" />
               <n-flex vertical :size="4" class="space-y-4px">
                 <Validation
                   :value="passwordForm.password"
-                  :message="t('mobile_forget_code.validation.minlength', { len: '6-16' })"
+                  :message="t('mobile_forget_code.validation.minlength', { len: '8-16' })"
                   :validator="validateMinLength" />
                 <Validation
                   :value="passwordForm.password"
@@ -119,7 +119,7 @@
                 autoCorrect="off"
                 autoCapitalize="off"
                 maxlength="16"
-                minlength="6" />
+                minlength="8" />
               <n-flex vertical :size="4">
                 <Validation
                   :value="passwordForm.confirmPassword"
@@ -232,7 +232,7 @@ const submitLoading = ref(false)
 const passwordRules = {
   password: [
     { required: true, message: t('mobile_forget_code.rules.new_pass_require'), trigger: 'blur' },
-    { min: 6, max: 16, message: t('mobile_forget_code.rules.new_pass_length', { len: '6-16' }), trigger: 'blur' }
+    { min: 8, max: 16, message: t('mobile_forget_code.rules.new_pass_length', { len: '8-16' }), trigger: 'blur' }
   ],
   confirmPassword: [
     { required: true, message: t('mobile_forget_code.rules.confirm_pass_require'), trigger: 'blur' },
@@ -255,7 +255,7 @@ const nextDisabled = computed(() => {
 const noSideSpace = (value: string) => !value.startsWith(' ') && !value.endsWith(' ')
 
 /** 密码验证函数 */
-const validateMinLength = (value: string) => value.length >= 6
+const validateMinLength = (value: string) => value.length >= 8
 
 // 获取图片验证码
 const getCaptchaImage = async () => {

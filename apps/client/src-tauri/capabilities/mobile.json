@@ -12,6 +12,7 @@
   "permissions": [
     "core:default",
     "opener:default",
+    { "identifier": "opener:allow-open-url", "allow": [{ "url": "app-settings:" }] },
     "core:webview:allow-internal-toggle-devtools",
     "http:allow-fetch",
     "http:allow-fetch-cancel",
@@ -46,13 +47,6 @@
     "safe-area-insets:default",
     "log:default",
     "log:allow-log",
-    "barcode-scanner:default",
-    "barcode-scanner:allow-scan",
-    "barcode-scanner:allow-cancel",
-    "barcode-scanner:allow-check-permissions",
-    "barcode-scanner:allow-request-permissions",
-    "barcode-scanner:allow-open-app-settings",
-    "barcode-scanner:allow-vibrate",
     "mic-recorder:allow-start-recording",
     "mic-recorder:allow-stop-recording",
     "core:app:allow-set-app-theme",
@@ -79,24 +73,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },
@@ -123,24 +99,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },
@@ -167,24 +125,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },
@@ -211,24 +151,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },
@@ -255,24 +177,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },
@@ -299,24 +203,6 @@
         },
         {
           "path": "$TEMP/**"
-        },
-        {
-          "path": "$DOWNLOAD/**"
-        },
-        {
-          "path": "$DOCUMENT/**"
-        },
-        {
-          "path": "$PICTURE/**"
-        },
-        {
-          "path": "$VIDEO/**"
-        },
-        {
-          "path": "$MUSIC/**"
-        },
-        {
-          "path": "$PUBLIC/**"
         }
       ]
     },

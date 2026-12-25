@@ -191,6 +191,25 @@ const detail = await call("GET", `im/feed/detail?feedId=${feedId}`, { token: ali
 check(detail.data.likeCount === 1 && detail.data.commentCount === 1, "moment with like and comment");
 
 await call("POST", "im/report", { token: bob.token, body: { targetType: "feed", targetId: feedId, reason: "smoke" } });
+const callerSocket = await connect(alice);
+const calleeSocket = await connect(bob);
+const frame = (socket, type, data) => socket.ws.send(JSON.stringify({ type, data }));
+frame(callerSocket, 5, { roomId, targetUid: bob.uid, isVideo: true });
+const ringing = await calleeSocket.next("VideoCallRequest");
+check(ringing.callerUid === alice.uid && ringing.isVideo === true, "call rings the other user");
+frame(calleeSocket, 6, { roomId, callerUid: alice.uid, accepted: 1 });
+await callerSocket.next("CallAccepted");
+await calleeSocket.next("CallAccepted");
+step("call accepted on both sides");
+frame(callerSocket, 14, { roomId, targetUid: bob.uid, signal: '{"sdp":"offer"}', signalType: "offer" });
+check((await calleeSocket.next("WEBRTC_SIGNAL")).signalType === "offer", "offer relayed");
+frame(calleeSocket, 14, { roomId, targetUid: alice.uid, signal: '{"sdp":"answer"}', signalType: "answer" });
+check((await callerSocket.next("WEBRTC_SIGNAL")).signalType === "answer", "answer relayed");
+frame(callerSocket, 6, { roomId, callerUid: bob.uid, accepted: 2 });
+await calleeSocket.next("DROPPED");
+step("hang up reaches the other user");
+await callerSocket.close();
+await calleeSocket.close();
 await call("PUT", "im/user/black", { token: carol.token, body: { uid: alice.uid } });
 const blockedSend = await fetch(`${base}/im/chat/msg`, {
   method: "POST",

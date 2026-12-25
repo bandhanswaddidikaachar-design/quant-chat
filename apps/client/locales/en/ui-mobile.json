@@ -1,278 +1,271 @@
 {
-  "addFriends": {
-    "account": "Account: {account}",
-    "add": "Add",
-    "copied": "Copied {account}",
-    "copyAccount": "Copy account",
-    "editProfile": "Edit profile",
-    "noResults": "No results found",
-    "placeholderGroup": "Enter a group number to search",
-    "placeholderRecommend": "Enter a keyword for recommendations",
-    "placeholderUser": "Enter a nickname to search friends",
-    "searchFailed": "Search failed",
-    "searchHint": "Enter a keyword to search",
-    "sendMessage": "Message",
-    "tabGroup": "Find groups",
-    "tabRecommend": "Recommended",
-    "tabUser": "Find friends",
-    "title": "Add friends or groups"
-  },
-  "addGroupQRCode": {
-    "account": "Account:",
-    "scanHint": "Scan to add me as a friend~",
-    "title": "Group QR code"
-  },
-  "aiAssistant": {
-    "title": "AI Assistant"
-  },
-  "chatMorePanel": {
-    "cancel": "Cancel",
-    "file": "File",
-    "history": "History",
-    "image": "Image",
-    "onlyImages": "You can only select images.",
-    "pendingNonImage": "Pending upload (non-image)",
-    "pendingUpload": "Pending upload",
-    "video": "Video",
-    "videoCall": "Video call",
-    "voiceCall": "Voice call"
-  },
-  "chatSetting": {
-    "tip": "Notice"
-  },
-  "communityContent": {
-    "daysAgo": "{n} days ago",
-    "hoursAgo": "{n} hours ago",
-    "imageAlt": "Post image",
-    "justNow": "Just now",
-    "minutesAgo": "{n} minutes ago",
-    "unknownUser": "Unknown user"
-  },
-  "communityIndex": {
-    "refreshFailed": "Refresh failed, please try again"
-  },
-  "confirmAddFriend": {
-    "account": "Account: {account}",
-    "defaultRequest": "I am {name}",
-    "placeholder": "Say a few words to introduce yourself",
-    "sent": "Friend request sent",
-    "submit": "Add friend",
-    "title": "Add friend"
-  },
-  "confirmAddGroup": {
-    "account": "Group number: {account}",
-    "defaultRequest": "I am {name}",
-    "placeholder": "Enter a verification message",
-    "sent": "Group join request sent",
-    "submit": "Request to join",
-    "title": "Join group"
-  },
-  "confirmQRLogin": {
-    "brandSuffix": "\u00a0of HULA",
-    "confirmCountdown": "Log in ({s}s)",
-    "expired": "QR code expired",
-    "ip": "Login IP",
-    "location": "Login location",
-    "login": "Log in",
-    "time": "Login time"
-  },
-  "dynamicDetail": {
-    "title": "Post details"
-  },
-  "editProfile": {
-    "nameRequired": "Nickname can't be empty",
-    "region": "Region",
-    "saved": "Saved"
-  },
-  "friendInfo": {
-    "loadedAll": "All loaded",
-    "loading": "Loading...",
-    "loadMore": "Load more",
-    "noLikes": "No liked posts",
-    "noPosts": "No posts",
-    "tabLikes": "Liked",
-    "tabPosts": "Posts",
-    "title": "User profile"
-  },
-  "friendsIndex": {
-    "addGroup": "Add group",
-    "assistant": "Assistant",
-    "deleteGroup": "Delete group",
-    "offline": "Offline",
-    "online": "Online",
-    "refreshNoticeFailed": "Failed to refresh notifications, try again later",
-    "renameGroup": "Rename group"
-  },
-  "groupChatMember": {
-    "empty": "No data",
-    "search": "Search",
-    "title": "Group members"
-  },
-  "imagePreview": {
-    "forward": "Forward",
-    "forwardMissingId": "Can't forward: message ID is missing",
-    "forwardNotFound": "No message found to forward",
-    "more": "More",
-    "moreUnavailable": "More options are not available yet",
-    "save": "Save",
-    "saved": "Image saved",
-    "saveFailed": "Save failed",
-    "saveMissingUrl": "Can't save: image URL is missing"
-  },
-  "inviteGroupMember": {
-    "failed": "Invite failed, please try again",
-    "invite": "Invite",
-    "invited": "Invited {count} friends",
-    "offline": "Offline",
-    "online": "Online",
-    "search": "Search",
-    "searchPlaceholder": "Search contacts~",
-    "selected": "{count} selected",
-    "selectFirst": "Select friends to invite",
-    "title": "Invite friends"
-  },
-  "mediaViewer": {
-    "image": "Image",
-    "imageAndVideo": "Images and videos",
-    "select": "Select",
-    "selectType": "Select type",
-    "video": "Video"
-  },
-  "messageIndex": {
-    "welcome": "Welcome to QuantChat"
-  },
-  "mobileApplyList": {
-    "handler": "Handled by:",
-    "message": "Message:"
-  },
-  "mobileChatMain": {
-    "importModel": "Import model",
-    "localModel": "Local model",
-    "pickModelFailed": "Failed to select the model file, please try again",
-    "selectModel": "Select model",
-    "version": "Version {v}"
-  },
-  "mobileQRCode": {
-    "cancelled": "Scan cancelled",
-    "failedOrCancelled": "Scan failed or cancelled",
-    "missingPermission": "Permission missing",
-    "noCameraPermission": "No camera permission. Enable it in system settings.",
-    "scanError": "An error occurred during scanning"
-  },
-  "mobileSettings": {
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "inputPlaceholder": "Enter",
-    "logoutCleanupFailed": "Local sign-out cleanup failed, please restart the app",
-    "logoutMessage": "Are you sure you want to log out?",
-    "logoutSuccess": "Signed out",
-    "logoutTitle": "Log out",
-    "selectPlaceholder": "Select"
-  },
-  "myLayout": {
-    "addSelf": "You can't add yourself as a friend~",
-    "invalidQr": "Unrecognized QR code",
-    "qrIdMissing": "Login QR code has no qrId",
-    "roomIdMissing": "Group QR code has no roomId",
-    "uidMissing": "Login QR code has no uid"
-  },
-  "myMessageItem": {
-    "content": "Message: {text}",
-    "reply": "Reply"
-  },
-  "noticeDetail": {
-    "edit": "Edit announcement",
-    "loadFailed": "Failed to load announcement details, please try again",
-    "notFound": "Announcement not found or deleted",
-    "readCount": "{count} read",
-    "title": "Announcement",
-    "unknownUser": "Unknown user"
-  },
-  "noticeEdit": {
-    "cancel": "Cancel",
-    "contentPlaceholder": "Enter announcement content...",
-    "contentRequired": "Please enter announcement content",
-    "pin": "Pin to top",
-    "pinHint": "The announcement will appear at the top of the group announcement list",
-    "published": "Announcement published",
-    "save": "Save",
-    "saveFailed": "Failed to save announcement, please try again",
-    "titleEdit": "Edit group announcement",
-    "titleNew": "New group announcement",
-    "updated": "Announcement updated",
-    "upload": "Tap to upload"
-  },
-  "noticeList": {
-    "pinned": "Pinned",
-    "publisher": "Publisher:",
-    "readCount": "{count} read",
-    "title": "Group announcements"
-  },
-  "personalInfo": {
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "deleteFriendMessage": "Delete this friend?",
-    "deleteFriendTitle": "Delete friend"
-  },
-  "privacyAgreement": {
-    "title": "Privacy Policy Guide"
-  },
-  "pullToRefresh": {
-    "pullDown": "Pull down to refresh",
-    "refreshing": "Refreshing...",
-    "release": "Release to refresh"
-  },
-  "rtcCallFloatCell": {
-    "inviteVideo": "Invites you to a video call...",
-    "inviteVoice": "Invites you to a voice call...",
-    "unknownUser": "Unknown user"
-  },
-  "searchChat": {
-    "cancel": "Cancel",
-    "date": "Date",
-    "file": "Files",
-    "groupMembers": "Members",
-    "hint": "Quickly search chat content",
-    "imageAndVideo": "Images and videos",
-    "link": "Links",
-    "music": "Music and audio",
-    "placeholder": "Enter chat content"
-  },
-  "serviceAgreement": {
-    "title": "Service Agreement"
-  },
-  "settings": {
-    "shareTo": "Share to"
-  },
-  "shareModal": {
-    "title": "Share"
-  },
-  "startGroupChat": {
-    "create": "Start group chat",
-    "created": "Group chat created",
-    "createFailed": "Failed to create group chat",
-    "offline": "Offline",
-    "online": "Online",
-    "search": "Search",
-    "searchPlaceholder": "Search contacts~",
-    "selected": "{count} selected",
-    "title": "Start group chat",
-    "twoPersonLimit": "A group chat needs more than two people"
-  },
-  "syncData": {
-    "autoLogin": "Log in automatically on this device",
-    "cancel": "Cancel login",
-    "confirm": "Confirm login",
-    "heading": "Log in",
-    "syncRecent": "Sync recent messages",
-    "title": "Confirm login"
-  },
-  "videoPreview": {
-    "back": "Back",
-    "more": "More",
-    "moreUnavailable": "More options are not available yet",
-    "save": "Save",
-    "saveFailed": "Save failed",
-    "saved": "Video saved"
-  }
+    "addFriends":  {
+                       "account":  "Account: {account}",
+                       "add":  "Add",
+                       "copied":  "Copied {account}",
+                       "copyAccount":  "Copy account",
+                       "editProfile":  "Edit profile",
+                       "noResults":  "No results found",
+                       "placeholderGroup":  "Enter a group number to search",
+                       "placeholderRecommend":  "Enter a keyword for recommendations",
+                       "placeholderUser":  "Enter a nickname to search friends",
+                       "searchFailed":  "Search failed",
+                       "searchHint":  "Enter a keyword to search",
+                       "sendMessage":  "Message",
+                       "tabGroup":  "Find groups",
+                       "tabRecommend":  "Recommended",
+                       "tabUser":  "Find friends",
+                       "title":  "Add friends or groups"
+                   },
+    "addGroupQRCode":  {
+                           "account":  "Account:",
+                           "scanHint":  "Scan to add me as a friend~",
+                           "title":  "Group QR code"
+                       },
+    "aiAssistant":  {
+                        "title":  "AI Assistant"
+                    },
+    "chatMorePanel":  {
+                          "cancel":  "Cancel",
+                          "file":  "File",
+                          "history":  "History",
+                          "image":  "Image",
+                          "onlyImages":  "You can only select images.",
+                          "pendingNonImage":  "Pending upload (non-image)",
+                          "pendingUpload":  "Pending upload",
+                          "video":  "Video",
+                          "videoCall":  "Video call",
+                          "voiceCall":  "Voice call"
+                      },
+    "chatSetting":  {
+                        "tip":  "Notice"
+                    },
+    "communityContent":  {
+                             "daysAgo":  "{n} days ago",
+                             "hoursAgo":  "{n} hours ago",
+                             "imageAlt":  "Post image",
+                             "justNow":  "Just now",
+                             "minutesAgo":  "{n} minutes ago",
+                             "unknownUser":  "Unknown user"
+                         },
+    "communityIndex":  {
+                           "refreshFailed":  "Refresh failed, please try again"
+                       },
+    "confirmAddFriend":  {
+                             "account":  "Account: {account}",
+                             "defaultRequest":  "I am {name}",
+                             "placeholder":  "Say a few words to introduce yourself",
+                             "sent":  "Friend request sent",
+                             "submit":  "Add friend",
+                             "title":  "Add friend"
+                         },
+    "confirmAddGroup":  {
+                            "account":  "Group number: {account}",
+                            "defaultRequest":  "I am {name}",
+                            "placeholder":  "Enter a verification message",
+                            "sent":  "Group join request sent",
+                            "submit":  "Request to join",
+                            "title":  "Join group"
+                        },
+    "confirmQRLogin":  {
+                           "brandSuffix":  " of HULA",
+                           "confirmCountdown":  "Log in ({s}s)",
+                           "expired":  "QR code expired",
+                           "ip":  "Login IP",
+                           "location":  "Login location",
+                           "login":  "Log in",
+                           "time":  "Login time"
+                       },
+    "dynamicDetail":  {
+                          "title":  "Post details"
+                      },
+    "editProfile":  {
+                        "nameRequired":  "Nickname can\u0027t be empty",
+                        "region":  "Region",
+                        "saved":  "Saved"
+                    },
+    "friendInfo":  {
+                       "loadedAll":  "All loaded",
+                       "loading":  "Loading...",
+                       "loadMore":  "Load more",
+                       "noLikes":  "No liked posts",
+                       "noPosts":  "No posts",
+                       "tabLikes":  "Liked",
+                       "tabPosts":  "Posts",
+                       "title":  "User profile"
+                   },
+    "friendsIndex":  {
+                         "addGroup":  "Add group",
+                         "assistant":  "Assistant",
+                         "deleteGroup":  "Delete group",
+                         "offline":  "Offline",
+                         "online":  "Online",
+                         "refreshNoticeFailed":  "Failed to refresh notifications, try again later",
+                         "renameGroup":  "Rename group"
+                     },
+    "groupChatMember":  {
+                            "empty":  "No data",
+                            "search":  "Search",
+                            "title":  "Group members"
+                        },
+    "imagePreview":  {
+                         "forward":  "Forward",
+                         "forwardMissingId":  "Can\u0027t forward: message ID is missing",
+                         "forwardNotFound":  "No message found to forward",
+                         "more":  "More",
+                         "moreUnavailable":  "More options are not available yet",
+                         "save":  "Save",
+                         "saved":  "Image saved",
+                         "saveFailed":  "Save failed",
+                         "saveMissingUrl":  "Can\u0027t save: image URL is missing"
+                     },
+    "inviteGroupMember":  {
+                              "failed":  "Invite failed, please try again",
+                              "invite":  "Invite",
+                              "invited":  "Invited {count} friends",
+                              "offline":  "Offline",
+                              "online":  "Online",
+                              "search":  "Search",
+                              "searchPlaceholder":  "Search contacts~",
+                              "selected":  "{count} selected",
+                              "selectFirst":  "Select friends to invite",
+                              "title":  "Invite friends"
+                          },
+    "mediaViewer":  {
+                        "image":  "Image",
+                        "imageAndVideo":  "Images and videos",
+                        "select":  "Select",
+                        "selectType":  "Select type",
+                        "video":  "Video"
+                    },
+    "messageIndex":  {
+                         "welcome":  "Welcome to QuantChat"
+                     },
+    "mobileApplyList":  {
+                            "handler":  "Handled by:",
+                            "message":  "Message:"
+                        },
+    "mobileChatMain":  {
+                           "importModel":  "Import model",
+                           "localModel":  "Local model",
+                           "pickModelFailed":  "Failed to select the model file, please try again",
+                           "selectModel":  "Select model",
+                           "version":  "Version {v}"
+                       },
+    "mobileSettings":  {
+                           "cancel":  "Cancel",
+                           "confirm":  "Confirm",
+                           "inputPlaceholder":  "Enter",
+                           "logoutCleanupFailed":  "Local sign-out cleanup failed, please restart the app",
+                           "logoutMessage":  "Are you sure you want to log out?",
+                           "logoutSuccess":  "Signed out",
+                           "logoutTitle":  "Log out",
+                           "selectPlaceholder":  "Select"
+                       },
+    "myLayout":  {
+                     "addSelf":  "You can\u0027t add yourself as a friend~",
+                     "invalidQr":  "Unrecognized QR code",
+                     "qrIdMissing":  "Login QR code has no qrId",
+                     "roomIdMissing":  "Group QR code has no roomId",
+                     "uidMissing":  "Login QR code has no uid"
+                 },
+    "myMessageItem":  {
+                          "content":  "Message: {text}",
+                          "reply":  "Reply"
+                      },
+    "noticeDetail":  {
+                         "edit":  "Edit announcement",
+                         "loadFailed":  "Failed to load announcement details, please try again",
+                         "notFound":  "Announcement not found or deleted",
+                         "readCount":  "{count} read",
+                         "title":  "Announcement",
+                         "unknownUser":  "Unknown user"
+                     },
+    "noticeEdit":  {
+                       "cancel":  "Cancel",
+                       "contentPlaceholder":  "Enter announcement content...",
+                       "contentRequired":  "Please enter announcement content",
+                       "pin":  "Pin to top",
+                       "pinHint":  "The announcement will appear at the top of the group announcement list",
+                       "published":  "Announcement published",
+                       "save":  "Save",
+                       "saveFailed":  "Failed to save announcement, please try again",
+                       "titleEdit":  "Edit group announcement",
+                       "titleNew":  "New group announcement",
+                       "updated":  "Announcement updated",
+                       "upload":  "Tap to upload"
+                   },
+    "noticeList":  {
+                       "pinned":  "Pinned",
+                       "publisher":  "Publisher:",
+                       "readCount":  "{count} read",
+                       "title":  "Group announcements"
+                   },
+    "personalInfo":  {
+                         "cancel":  "Cancel",
+                         "confirm":  "Confirm",
+                         "deleteFriendMessage":  "Delete this friend?",
+                         "deleteFriendTitle":  "Delete friend"
+                     },
+    "privacyAgreement":  {
+                             "title":  "Privacy Policy Guide"
+                         },
+    "pullToRefresh":  {
+                          "pullDown":  "Pull down to refresh",
+                          "refreshing":  "Refreshing...",
+                          "release":  "Release to refresh"
+                      },
+    "rtcCallFloatCell":  {
+                             "inviteVideo":  "Invites you to a video call...",
+                             "inviteVoice":  "Invites you to a voice call...",
+                             "unknownUser":  "Unknown user"
+                         },
+    "searchChat":  {
+                       "cancel":  "Cancel",
+                       "date":  "Date",
+                       "file":  "Files",
+                       "groupMembers":  "Members",
+                       "hint":  "Quickly search chat content",
+                       "imageAndVideo":  "Images and videos",
+                       "link":  "Links",
+                       "music":  "Music and audio",
+                       "placeholder":  "Enter chat content"
+                   },
+    "serviceAgreement":  {
+                             "title":  "Service Agreement"
+                         },
+    "settings":  {
+                     "shareTo":  "Share to"
+                 },
+    "shareModal":  {
+                       "title":  "Share"
+                   },
+    "startGroupChat":  {
+                           "create":  "Start group chat",
+                           "created":  "Group chat created",
+                           "createFailed":  "Failed to create group chat",
+                           "offline":  "Offline",
+                           "online":  "Online",
+                           "search":  "Search",
+                           "searchPlaceholder":  "Search contacts~",
+                           "selected":  "{count} selected",
+                           "title":  "Start group chat",
+                           "twoPersonLimit":  "A group chat needs more than two people"
+                       },
+    "syncData":  {
+                     "autoLogin":  "Log in automatically on this device",
+                     "cancel":  "Cancel login",
+                     "confirm":  "Confirm login",
+                     "heading":  "Log in",
+                     "syncRecent":  "Sync recent messages",
+                     "title":  "Confirm login"
+                 },
+    "videoPreview":  {
+                         "back":  "Back",
+                         "more":  "More",
+                         "moreUnavailable":  "More options are not available yet",
+                         "save":  "Save",
+                         "saveFailed":  "Save failed",
+                         "saved":  "Video saved"
+                     }
 }

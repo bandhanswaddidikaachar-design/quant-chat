@@ -17,7 +17,7 @@
     ],
     "targets": "all",
     "iOS": {
-      "minimumSystemVersion": "13.0"
+      "minimumSystemVersion": "14.3"
     }
   },
   "app": {

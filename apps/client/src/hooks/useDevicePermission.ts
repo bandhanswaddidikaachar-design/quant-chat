@@ -1,6 +1,5 @@
-import { openAppSettings } from '@tauri-apps/plugin-barcode-scanner'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { isAndroid, isIOS, isMac, isWindows } from '@/utils/PlatformConstants'
+import { isIOS, isMac, isWindows } from '@/utils/PlatformConstants'
 
 export type DeviceKind = 'microphone' | 'camera'
 
@@ -61,9 +60,8 @@ export const useDevicePermission = () => {
     if (isWindows()) {
       return isCamera ? 'ms-settings:privacy-webcam' : 'ms-settings:privacy-microphone'
     }
-    // iOS/Android 暂无通用 DeepLink，返回应用设置页占位
+    // iOS 可直接打开应用设置页；Android 没有可用的 DeepLink
     if (isIOS()) return 'app-settings:'
-    if (isAndroid()) return 'package:com.android.settings'
     return ''
   }
 
@@ -72,15 +70,6 @@ export const useDevicePermission = () => {
    * 优先用 opener 的 openUrl（走系统默认处理器），失败时降级兜底。
    */
   const openSystemSettings = async (kind: DeviceKind): Promise<void> => {
-    if (isIOS() || isAndroid()) {
-      try {
-        await openAppSettings()
-        return
-      } catch (err) {
-        console.error('打开应用设置失败:', err)
-      }
-    }
-
     const url = getSettingsUrl(kind)
     if (!url) {
       console.warn('当前平台暂不支持自动打开系统设置')

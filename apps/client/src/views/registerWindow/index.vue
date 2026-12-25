@@ -44,7 +44,7 @@
               <n-input
                 :class="{ 'pl-16px': !showPasswordPrefix && !info.password }"
                 maxlength="16"
-                minlength="6"
+                minlength="8"
                 size="large"
                 spellCheck="false"
                 autoComplete="off"
@@ -68,7 +68,7 @@
               <n-input
                 :class="{ 'pl-16px': !showConfirmPasswordPrefix && !confirmPassword }"
                 maxlength="16"
-                minlength="6"
+                minlength="8"
                 size="large"
                 spellCheck="false"
                 autoComplete="off"
@@ -390,7 +390,7 @@ const openPrivacyAgreement = async () => {
 const noSideSpace = (value: string) => !value.startsWith(' ') && !value.endsWith(' ')
 
 /** 密码验证函数 */
-const validateMinLength = (value: string) => value.length >= 6
+const validateMinLength = (value: string) => value.length >= 8
 
 /** 检查密码是否满足所有条件 */
 const isPasswordValid = computed(() => {
