@@ -199,10 +199,9 @@ async fn handle_login_success(
 }
 
 /// On a cold start the views can send requests before auto login has restored the token.
-/// Routes under anyTenant/ take no token, so they are not kept waiting.
 /// Wait briefly for it. The rc lock is released between checks so that login can take it.
 async fn wait_for_token(state: &State<'_, AppData>, url: &ImUrl) {
-    if url.get_url().1.contains("anyTenant/") {
+    if url.get_url().1.starts_with("oauth/anyTenant/") {
         return;
     }
     for _ in 0..50 {
