@@ -1,0 +1,29 @@
+{
+  "name": "quantchat-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Invocation logs would record the WebSocket URL, which carries the access token.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quantchat",
+      "database_id": "9a2eb167-07cd-48eb-b95f-c76372c1f90e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "quantchat-media" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "USERS", "class_name": "UserDO" },
+      { "name": "ROOMS", "class_name": "RoomDO" },
+      { "name": "GUARD", "class_name": "GuardDO" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserDO", "RoomDO", "GuardDO"] }]
+  // Secrets (set with `wrangler secret put`): TOKEN_SECRET, ADMIN_TOKEN
+}
+

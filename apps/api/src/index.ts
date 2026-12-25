@@ -1,0 +1,163 @@
+/** QuantChat API Worker, speaking the HuLa client's wire contract. */
+import * as auth from "./auth";
+import * as chat from "./chat";
+import type { AuthedCtx, Ctx } from "./context";
+import { userStub, type Env } from "./env";
+import * as groups from "./groups";
+import { ApiError, fail, ok, type Input } from "./http";
+import { handleDownload, handleUpload, uploadToken } from "./media";
+import * as users from "./users";
+
+export { GuardDO } from "./do/guard";
+export { RoomDO } from "./do/room";
+export { UserDO } from "./do/user";
+
+const MAX_JSON_BYTES = 64 * 1024;
+// 1x1 transparent PNG. Signup is invite-only, so there is no real captcha.
+const BLANK_CAPTCHA = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+type Public = (c: Ctx) => unknown;
+type Authed = (c: AuthedCtx) => unknown;
+
+const open: Record<string, Public> = {
+  "POST oauth/anyTenant/login": auth.login,
+  "POST oauth/anyTenant/refresh": auth.refresh,
+  "POST oauth/anyTenant/registerByEmail": auth.register,
+  "PUT oauth/anyTenant/password": auth.resetPassword,
+  // No mail is sent: the invite code handed out by the operator is the "email code".
+  "POST oauth/anyTenant/sendEmailCode": () => null,
+  "GET oauth/anyTenant/captcha": () => ({ uuid: "invite-only", img: BLANK_CAPTCHA }),
+};
+
+const admin: Record<string, Public> = {
+  "POST admin/invite": auth.adminInvite,
+  "POST admin/user": auth.adminSetStatus,
+};
+
+const empty: Authed = () => [];
+
+const authed: Record<string, Authed> = {
+  "POST oauth/check": () => true,
+  "POST oauth/anyUser/logout": auth.logout,
+
+  "GET system/anyTenant/config/init": (c) => ({
+    name: "QuantChat",
+    logo: "",
+    roomGroupId: "0",
+    qiNiu: { ossDomain: `${c.origin}/files/`, fragmentSize: "4", turnSharSize: "10" },
+    iceServer: { urls: [], username: "", credential: "" },
+  }),
+  "GET system/anyTenant/storage/provider": () => ({ provider: "minio" }),
+  "GET system/anyTenant/ossToken": uploadToken,
+  "GET system/model/list": empty,
+
+  "GET im/user/userInfo": users.userInfo,
+  "PUT im/user/info": users.updateInfo,
+  "POST im/user/avatar": users.updateAvatar,
+  "POST im/user/getUserByIds": users.usersByIds,
+  "GET im/user/state/list": empty,
+  "GET im/user/emoji/list": empty,
+  "GET im/user/badges": empty,
+  "POST im/user/badges/batch": empty,
+
+  "GET im/user/friend/search": users.searchUsers,
+  "GET im/user/friend/page": users.friendPage,
+  "DELETE im/user/friend": users.deleteFriend,
+  "POST im/user/friend/updateRemark": users.updateRemark,
+  "POST im/room/apply/apply": users.applyFriend,
+  "POST im/room/apply/handler/apply": users.handleApply,
+  "GET im/room/notice/unread": users.noticeUnread,
+  "GET im/room/notice/page": users.noticePage,
+
+  "GET im/chat/contact/list": chat.contactList,
+  "GET im/chat/contact/detail": chat.contactDetail,
+  "GET im/chat/contact/detail/friend": chat.contactDetailByFriend,
+  "POST im/chat/setTop": chat.setTop,
+  "POST im/chat/setHide": chat.setHide,
+  "POST im/chat/setShield": chat.setShield,
+  "POST im/chat/notification": chat.setNotification,
+  "POST im/chat/msg": chat.send,
+  "POST im/chat/msg/list": chat.messageList,
+  "PUT im/chat/msg/read": chat.markRead,
+  "GET im/chat/msg/read": chat.readCounts,
+  "PUT im/chat/msg/recall": chat.recall,
+
+  "POST im/room/group": groups.createGroup,
+  "POST im/room/group/member": groups.inviteMembers,
+  "DELETE im/room/group/member": groups.removeMembers,
+  "DELETE im/room/group/member/exit": groups.exitGroup,
+  "GET im/room/group/list": groups.groupList,
+  "GET im/room/group/detail": groups.groupDetail,
+  "GET im/room/group/info": groups.groupDetail,
+  "GET im/room/group/listMember": groups.groupMembers,
+  "POST im/room/updateRoomInfo": groups.updateRoomInfo,
+  "POST im/room/updateMyRoomInfo": groups.updateMyRoomInfo,
+  "PUT im/room/group/admin": groups.addAdmin,
+  "DELETE im/room/group/admin": groups.revokeAdmin,
+  "GET im/room/announcement/list": () => ({ records: [], total: "0", size: "10" }),
+};
+
+/** Query parameters plus, for non-GET methods, the JSON body. HuLa also sends bodies on GET; they are ignored. */
+async function readInput(request: Request, url: URL): Promise<Input> {
+  const input: Input = Object.fromEntries(url.searchParams);
+  if (request.method === "GET") return input;
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_JSON_BYTES) throw new ApiError(413, "Request too large");
+  const text = await request.text();
+  if (text.length > MAX_JSON_BYTES) throw new ApiError(413, "Request too large");
+  if (!text) return input;
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new ApiError(400, "Invalid JSON");
+  }
+  return typeof body === "object" && body !== null && !Array.isArray(body) ? { ...input, ...body } : input;
+}
+
+async function websocket(request: Request, env: Env, url: URL): Promise<Response> {
+  if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("Expected WebSocket", { status: 426 });
+  let session;
+  try {
+    session = await auth.authenticate(env, url.searchParams.get("Token") ?? "");
+  } catch (error) {
+    if (error instanceof ApiError) return new Response(error.message, { status: 401 });
+    throw error;
+  }
+  const headers = new Headers(request.headers);
+  headers.set("x-uid", String(session.uid));
+  headers.set("x-sid", String(session.sid));
+  headers.set("x-client-id", session.clientId);
+  return userStub(env, session.uid).fetch(new Request("https://user/ws", { headers }));
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/{2,}/g, "/").replace(/^\/|\/$/g, "");
+    try {
+      if (path === "") return ok({ name: "quantchat-api" });
+      if (path === "api/ws/ws") return await websocket(request, env, url);
+      if (path.startsWith("upload/") && request.method === "PUT") return await handleUpload(env, request, path.slice(7));
+      if (path.startsWith("files/") && request.method === "GET") return await handleDownload(env, request, path.slice(6));
+
+      const route = `${request.method} ${path}`;
+      const ip = request.headers.get("cf-connecting-ip") ?? "local";
+      const base = async (): Promise<Ctx> => ({ env, ip, origin: url.origin, input: await readInput(request, url) });
+
+      if (Object.hasOwn(open, route)) return ok(await open[route](await base()));
+      if (Object.hasOwn(admin, route)) {
+        await auth.requireAdmin(env, ip, request.headers.get("x-admin-token") ?? "");
+        return ok(await admin[route](await base()));
+      }
+      if (Object.hasOwn(authed, route)) {
+        const session = await auth.authenticate(env, request.headers.get("token") ?? "");
+        return ok(await authed[route]({ ...(await base()), session }));
+      }
+      return fail(404, "Not implemented");
+    } catch (error) {
+      if (error instanceof ApiError) return fail(error.code, error.message);
+      console.error(request.method, path.split("/").slice(0, 2).join("/"), error);
+      return fail(500, "Server error");
+    }
+  },
+} satisfies ExportedHandler<Env>;
