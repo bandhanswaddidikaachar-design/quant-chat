@@ -15,8 +15,6 @@ see public/emoji/LICENSE-fluentui-emoji.txt.
 Sounds in public/sound and the placeholder logos and avatars were generated for
 QuantChat and are dedicated to the public domain (CC0-1.0).
 
-Third-party components that need attention before distribution:
-- com.google.mlkit:barcode-scanning (Android and iOS QR scanning, via
-  tauri-plugin-barcode-scanner) is proprietary, under the Google ML Kit terms.
-  It needs an owner exception or removal before any mobile build is distributed.
+Third-party components:
+- jsQR (QR code scanning) is Apache-2.0.
 - symphonia (audio decoding, via rodio) is MPL-2.0.

@@ -2,7 +2,7 @@ name: hula
 options:
   bundleIdPrefix: in.quantrinity
   deploymentTarget:
-    iOS: 13.0
+    iOS: 14.3
 fileGroups: [../../src]
 configs:
   debug: debug

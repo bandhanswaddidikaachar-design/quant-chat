@@ -125,7 +125,6 @@ uuid = { version = "1.23.1", features = ["v4"] }
 
 # 移动端的依赖 (iOS 和 Android)
 [target."cfg(any(target_os = \"android\", target_os = \"ios\"))".dependencies]
-tauri-plugin-barcode-scanner = "2.4.2"
 tauri-plugin-hula = { path = "../tauri-plugin-hula" }
 tauri-plugin-safe-area-insets = "0.1.0"
 

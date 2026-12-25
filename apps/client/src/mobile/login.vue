@@ -156,7 +156,7 @@
             <n-input
               class="pl-16px"
               size="large"
-              minlength="6"
+              minlength="8"
               show-password-on="click"
               v-model:value="registerInfo.password"
               type="password"
@@ -173,7 +173,7 @@
             <n-input
               class="pl-16px"
               size="large"
-              minlength="6"
+              minlength="8"
               show-password-on="click"
               v-model:value="registerInfo.confirmPassword"
               type="password"
@@ -191,7 +191,7 @@
             <n-flex vertical v-if="registerInfo.password" :size="10" class="mt-8px">
               <Validation
                 :value="registerInfo.password"
-                :message="t('login.mobile.register.pass_validate_info.minlength', { len: 6 })"
+                :message="t('login.mobile.register.pass_validate_info.minlength', { len: 8 })"
                 :validator="validateMinLength" />
               <Validation
                 :value="registerInfo.password"
@@ -439,7 +439,7 @@ const isEmailValid = computed(() => {
 })
 
 /** 密码验证函数 */
-const validateMinLength = (value: string) => value.length >= 6
+const validateMinLength = (value: string) => value.length >= 8
 
 /** 检查密码是否满足所有条件 */
 const isPasswordValid = computed(() => {
@@ -601,7 +601,7 @@ const handleRegisterComplete = async () => {
 
     // 关闭弹窗并切换到登录页面
     activeTab.value = 'login'
-    userInfo.value.account = registerInfo.value.nickName || registerInfo.value.email
+    userInfo.value.account = registerInfo.value.email
     window.$message.success(t('login.mobile.register_success'))
 
     // 重置注册表单
