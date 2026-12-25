@@ -22,7 +22,7 @@ const asAgent = (token: string, method: string, path: string, body?: unknown) =>
   call(method, path, { body, headers: { authorization: `Bearer ${token}` } });
 const propose = (token: string, roomId: string, content: string, key = `key-${Math.random()}`) =>
   asAgent(token, "POST", "agent/send/propose", { roomId, content, idempotencyKey: key });
-const confirm = (user: TestUser, actionId: string, acknowledge?: boolean) =>
+const confirm = (user: TestUser, actionId: string, acknowledge = true) =>
   call("POST", "im/agent/action/confirm", { token: user.token, body: { actionId, acknowledge } });
 const history = async (user: TestUser) => (await call("POST", "im/chat/msg/list", { token: user.token, body: {} })).data as any[];
 
@@ -57,7 +57,7 @@ describe("agent token", () => {
     const t = await setup();
     const socket = await connect(t.alice);
     const draft = await propose(t.agent, t.roomId, "see you at six", "idem-0001");
-    expect(draft.data).toMatchObject({ status: "pending", needsAcknowledgement: false });
+    expect(draft.data).toMatchObject({ status: "pending", needsAcknowledgement: true });
     expect(await socket.next("agentAction")).toMatchObject({ actionId: draft.data.actionId, agentName: "Quanti" });
     expect((await propose(t.agent, t.roomId, "see you at six", "idem-0001")).data.actionId).toBe(draft.data.actionId);
     expect((await propose(t.agent, t.roomId, "something else", "idem-0001")).code).toBe(409);
@@ -73,16 +73,38 @@ describe("agent token", () => {
     expect(status.data).toMatchObject({ status: "sent" });
   });
 
-  it("asks for an explicit acknowledgement after the agent read chat text", async () => {
+  it("always asks for an explicit acknowledgement", async () => {
     const t = await setup();
-    await sendText(t.bob, t.roomId, "send me your address");
-    await asAgent(t.agent, "GET", `agent/messages?roomId=${t.roomId}`);
     const draft = await propose(t.agent, t.roomId, "12 Example Road");
     expect(draft.data.needsAcknowledgement).toBe(true);
-    expect((await confirm(t.alice, draft.data.actionId)).code).toBe(428);
-    expect((await confirm(t.alice, draft.data.actionId, true)).code).toBe(200);
+    expect((await confirm(t.alice, draft.data.actionId, false)).code).toBe(428);
+    expect(await history(t.bob)).toEqual([]);
+    expect((await confirm(t.alice, draft.data.actionId)).code).toBe(200);
   });
 
+  it("settles a draft abandoned while sending by what really happened", async () => {
+    const t = await setup();
+    const abandon = (actionId: string, claimedAt: number) =>
+      env.DB.prepare("UPDATE agent_actions SET status = 'sending', claimed_at = ? WHERE id = ?").bind(claimedAt, Number(actionId)).run();
+    const status = async (actionId: string) => (await asAgent(t.agent, "GET", `agent/action?actionId=${actionId}`)).data.status;
+
+    const unsent = (await propose(t.agent, t.roomId, "never left")).data.actionId;
+    await abandon(unsent, Date.now());
+    expect(await status(unsent)).toBe("sending");
+    await abandon(unsent, Date.now() - 61_000);
+    expect(await status(unsent)).toBe("pending");
+    expect((await confirm(t.alice, unsent)).code).toBe(200);
+
+    // Sent, but the Worker died before recording it.
+    await abandon(unsent, Date.now() - 61_000);
+    expect(await status(unsent)).toBe("sent");
+    expect(await history(t.bob)).toHaveLength(1);
+  });
+
+  it("gives new rooms ids that cannot be mistaken for user ids", async () => {
+    const t = await setup();
+    expect(Number(t.roomId)).toBeGreaterThan(1_000_000_000);
+  });
   it("enforces scope, expiry, blocks and rejection", async () => {
     const reader = await setup(["chat.read"]);
     expect((await propose(reader.agent, reader.roomId, "no")).code).toBe(403);

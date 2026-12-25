@@ -53,5 +53,8 @@ draft already handled; 429 rate limit.
 `GET im/agent/actions`, `POST im/agent/action/confirm {"actionId", "acknowledge"?}`,
 `POST im/agent/action/reject {"actionId"}`. A new draft is also pushed on the socket as `agentAction`.
 
-If the token read any chat in the 15 minutes before drafting, `needsAcknowledgement` is true and confirm requires
-`acknowledge: true` (code 428 otherwise). The app should then show the recipient and full text with a warning.
+Confirm always requires `acknowledge: true` (code 428 otherwise). The app must show the recipient and the full text
+first: other people's messages may have steered what the assistant wrote.
+
+A draft left in `sending` for over a minute is settled the next time it is looked at: `sent` if the message exists,
+otherwise `pending` again.
