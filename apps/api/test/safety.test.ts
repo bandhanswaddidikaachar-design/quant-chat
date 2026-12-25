@@ -13,8 +13,8 @@ async function pair() {
 
 const sync = async (token: string) => (await call("POST", "im/chat/msg/list", { token, body: {} })).data as any[];
 
-async function upload(user: TestUser) {
-  const { data } = await call("GET", "system/anyTenant/ossToken?scene=chat&fileName=a.png", { token: user.token });
+async function upload(user: TestUser, scene = "chat") {
+  const { data } = await call("GET", `system/anyTenant/ossToken?scene=${scene}&fileName=a.png`, { token: user.token });
   const put = () =>
     SELF.fetch(data.uploadUrl, { method: "PUT", headers: { "content-type": "image/png", "content-length": "4" }, body: "abcd" });
   expect((await put()).status).toBe(200);
@@ -27,6 +27,12 @@ describe("block", () => {
     await call("PUT", "im/user/black", { token: bob.token, body: { uid: alice.uid } });
     expect((await sendText(alice, roomId, "hello?")).code).toBe(403);
     expect((await sendText(bob, roomId, "bye")).code).toBe(403);
+    await env.DB.prepare("INSERT INTO messages (room_id, sender_id, client_msg_id, type, body, created_at) VALUES (?, ?, 'seed', 1, '{\"content\":\"x\"}', ?)")
+      .bind(Number(roomId), Number(bob.uid), Date.now())
+      .run();
+    const seeded = await env.DB.prepare("SELECT MAX(id) AS id FROM messages").first<{ id: number }>();
+    const react = await call("PUT", "im/chat/msg/mark", { token: alice.token, body: { msgId: String(seeded!.id), markType: 1, actType: 1 } });
+    expect(react.code).toBe(403);
     expect((await call("GET", "im/user/black/list", { token: bob.token })).data[0].uid).toBe(alice.uid);
     expect((await call("GET", `im/user/friend/search?key=${bob.email}`, { token: alice.token })).data).toEqual([]);
     expect((await call("POST", "im/room/group", { token: alice.token, body: { uidList: [bob.uid] } })).code).toBe(403);
@@ -99,6 +105,23 @@ describe("account deletion", () => {
     await admin("admin/user", { uid: alice.uid, disabled: false });
     const status = await env.DB.prepare("SELECT status FROM users WHERE id = ?").bind(Number(alice.uid)).first();
     expect(status).toEqual({ status: 2 });
+  });
+});
+
+describe("account deletion and pictures", () => {
+  it("keeps a group picture the deleted user uploaded, and removes unused avatars", async () => {
+    const { alice, bob } = await pair();
+    const roomId = (await call("POST", "im/room/group", { token: alice.token, body: { uidList: [bob.uid] } })).data.id;
+    const groupPicture = await upload(alice, "avatar");
+    const ownPicture = await upload(alice, "avatar");
+    await call("POST", "im/room/updateRoomInfo", { token: alice.token, body: { id: roomId, avatar: groupPicture.url } });
+    await call("POST", "im/user/avatar", { token: alice.token, body: { avatar: ownPicture.url } });
+    const removed = await call("POST", "im/user/deleteAccount", { token: alice.token, body: { password: "correct horse battery" } });
+    expect(removed.code).toBe(200);
+    const kept = await SELF.fetch(groupPicture.url);
+    expect(kept.status).toBe(200);
+    await kept.arrayBuffer();
+    expect((await SELF.fetch(ownPicture.url)).status).toBe(404);
   });
 });
 

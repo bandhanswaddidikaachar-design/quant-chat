@@ -241,7 +241,15 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     run("UPDATE members SET my_name = '', remark = '' WHERE user_id = ?", uid),
   ]);
   const avatars = await env.MEDIA.list({ prefix: `avatar/${uid}/` });
-  if (avatars.objects.length) await env.MEDIA.delete(avatars.objects.map((o) => o.key));
+  // Group pictures upload to the same prefix, so keep anything a group or another user still shows.
+  const prefix = `%/files/avatar/${uid}/%`;
+  const { results: inUse } = await env.DB.prepare(
+    "SELECT avatar FROM rooms WHERE avatar LIKE ?1 UNION SELECT avatar FROM users WHERE avatar LIKE ?1 AND id <> ?2",
+  )
+    .bind(prefix, uid)
+    .all<{ avatar: string }>();
+  const unused = avatars.objects.map((o) => o.key).filter((key) => !inUse.some((r) => r.avatar.endsWith(`/files/${key}`)));
+  if (unused.length) await env.MEDIA.delete(unused);
   await userStub(env, uid).wipe();
   await broadcast(env, friends.map((f) => f.friend_id), "deleteFriend", { uid: String(uid) });
 }
