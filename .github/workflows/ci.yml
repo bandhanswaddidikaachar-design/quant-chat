@@ -10,8 +10,10 @@ on:
 permissions:
   contents: read
 
+# Only a newer push to the same PR cancels a run. Each push to main keeps its own
+# run: jobs are path-filtered, so a later run would not rebuild what it replaced.
 concurrency:
-  group: quant-chat-ci-${{ github.ref }}
+  group: quant-chat-ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 # No job may depend on a repository secret: PRs from forks must build.
