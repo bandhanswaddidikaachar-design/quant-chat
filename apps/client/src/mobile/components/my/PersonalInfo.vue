@@ -282,11 +282,11 @@ const loading = ref(false)
 
 const handleDelete = () => {
   showDialog({
-    title: '删除好友',
-    message: '确定删除该好友吗？',
+    title: t('ui-mobile.personalInfo.deleteFriendTitle'),
+    message: t('ui-mobile.personalInfo.deleteFriendMessage'),
     showCancelButton: true,
-    confirmButtonText: '确定',
-    cancelButtonText: '取消'
+    confirmButtonText: t('ui-mobile.personalInfo.confirm'),
+    cancelButtonText: t('ui-mobile.personalInfo.cancel')
   })
     .then(async () => {
       if (userDetailInfo.value?.uid) {

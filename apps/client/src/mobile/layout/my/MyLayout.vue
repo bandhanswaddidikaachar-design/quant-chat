@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRoute } from 'vue-router'
 import { MittEnum } from '@/enums'
 import { useMitt } from '@/hooks/useMitt'
@@ -29,7 +31,7 @@ interface ScanData {
 
 const handleScanLogin = async (data: ScanData) => {
   if (!Object.hasOwn(data, 'qrId')) {
-    window.$message.warning('登录二维码不存在qrId')
+    window.$message.warning(t('ui-mobile.myLayout.qrIdMissing'))
     throw new Error('登录二维码不存在qrId:', data as any)
   }
 
@@ -55,7 +57,7 @@ const userStore = useUserStore()
 const handleScanAddFriend = async (data: ScanData) => {
   console.log('尝试扫码添加好友')
   if (!Object.hasOwn(data, 'uid')) {
-    window.$message.warning('登录二维码不存在uid')
+    window.$message.warning(t('ui-mobile.myLayout.uidMissing'))
     throw new Error('登录二维码不存在uid:', data as any)
   }
 
@@ -67,7 +69,7 @@ const handleScanAddFriend = async (data: ScanData) => {
   const selfUid = userStore.userInfo?.uid as string
 
   if (selfUid === uid) {
-    window.$message.warning('不能添加自己为好友哦~', { duration: 4000 })
+    window.$message.warning(t('ui-mobile.myLayout.addSelf'), { duration: 4000 })
     throw new Error('用户尝试扫自己二维码添加好友但被拒绝:', data as any)
   }
 
@@ -84,7 +86,7 @@ const handleScanAddFriend = async (data: ScanData) => {
 const handleScanEnterGroup = async (data: ScanData) => {
   console.log('尝试扫码加群', data, Object.hasOwn(data, 'roomId'))
   if (!Object.hasOwn(data, 'roomId')) {
-    window.$message.warning('加群二维码不存在roomId')
+    window.$message.warning(t('ui-mobile.myLayout.roomIdMissing'))
     throw new Error('加群二维码不存在roomId:', data as any)
   }
 
@@ -107,7 +109,7 @@ const handleScanEnterGroup = async (data: ScanData) => {
  */
 useMitt.on(MittEnum.QR_SCAN_EVENT, async (data: ScanData) => {
   if (!Object.hasOwn(data, 'type')) {
-    window.$message.warning('识别不到正确的二维码')
+    window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
     throw new Error('二维码缺少type字段:', data as any)
   }
 
@@ -134,7 +136,7 @@ useMitt.on(MittEnum.QR_SCAN_EVENT, async (data: ScanData) => {
       }
       break
     default:
-      window.$message.warning('识别不到正确的二维码')
+      window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
       throw new Error('二维码缺少type字段:', data as any)
   }
 })

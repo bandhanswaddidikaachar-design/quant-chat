@@ -216,7 +216,7 @@
                           <use href="#copy"></use>
                         </svg>
                       </template>
-                      <span>复制翻译</span>
+                      <span>{{ t('renderMsg.copy_translation') }}</span>
                     </n-tooltip>
                   </n-flex>
                   <svg class="size-10px cursor-pointer" @click="message.message.body.translatedText = null">
@@ -409,6 +409,9 @@ const getAvatarSrc = computed(() => (uid: string) => {
   return AvatarUtils.getAvatarUrl(resolvedAvatar as string)
 })
 
+// Matches the fallback name returned by src-tauri file_manager_command.rs
+const UNKNOWN_SENDER_NAME = 'Unknown user'
+
 const senderDisplayName = computed(() => {
   const displayName = groupStore.getUserDisplayName(props.fromUser.uid)
   if (displayName) {
@@ -420,7 +423,7 @@ const senderDisplayName = computed(() => {
     return storeUser.myName || storeUser.name || ''
   }
 
-  return props.message.fromUser.username || '未知用户'
+  return props.message.fromUser.username || t('renderMsg.unknown_user')
 })
 
 const ensureSenderInfo = async (uid: string) => {
@@ -445,7 +448,11 @@ const ensureSenderInfo = async (uid: string) => {
 }
 
 watchEffect(() => {
-  if (!senderDisplayName.value || senderDisplayName.value === '未知用户') {
+  if (
+    !senderDisplayName.value ||
+    senderDisplayName.value === UNKNOWN_SENDER_NAME ||
+    senderDisplayName.value === t('renderMsg.unknown_user')
+  ) {
     ensureSenderInfo(props.fromUser.uid)
   }
 })
@@ -556,7 +563,7 @@ const handleRetry = (item: MessageType): void => {
 const handleCopyTranslation = (text: string) => {
   if (text) {
     navigator.clipboard.writeText(text)
-    window.$message.success('复制成功')
+    window.$message.success(t('renderMsg.copy_success'))
   }
 }
 
@@ -600,7 +607,7 @@ const handleEmojiSelect = async (
       console.error('标记表情失败:', error)
     }
   } else {
-    window.$message.warning('该表情已标记')
+    window.$message.warning(t('renderMsg.already_marked'))
   }
 }
 

@@ -452,19 +452,19 @@ const handleStepAction = async () => {
         errorMessage = t('auth.register.errors.network_error')
       }
       // 服务器异常
-      else if (errorStr.includes('500') || errorStr.includes('server') || errorStr.includes('服务器')) {
+      else if (errorStr.includes('500') || errorStr.includes('server')) {
         errorMessage = t('auth.register.errors.server_error')
       }
       // 邮箱已存在
-      else if (errorStr.includes('exist') || errorStr.includes('已存在') || errorStr.includes('registered')) {
+      else if (errorStr.includes('exist') || errorStr.includes('registered')) {
         errorMessage = t('auth.register.errors.email_exists')
       }
       // 邮箱格式错误
-      else if (errorStr.includes('email') || errorStr.includes('邮箱')) {
+      else if (errorStr.includes('email')) {
         errorMessage = t('auth.register.errors.email_invalid')
       }
       // 其他错误显示原始消息
-      else if (error.message && !error.message.includes('调用')) {
+      else if (error.message) {
         errorMessage = error.message
       }
     }
@@ -541,19 +541,19 @@ const register = async () => {
         errorMessage = t('auth.register.errors.network_error')
       }
       // 服务器异常
-      else if (errorStr.includes('500') || errorStr.includes('server') || errorStr.includes('服务器')) {
+      else if (errorStr.includes('500') || errorStr.includes('server')) {
         errorMessage = t('auth.register.errors.server_error')
       }
       // 验证码错误
-      else if (errorStr.includes('code') || errorStr.includes('验证码') || errorStr.includes('captcha')) {
+      else if (errorStr.includes('code') || errorStr.includes('captcha')) {
         errorMessage = t('auth.register.errors.code_invalid')
       }
       // 邮箱已存在
-      else if (errorStr.includes('exist') || errorStr.includes('已存在') || errorStr.includes('registered')) {
+      else if (errorStr.includes('exist') || errorStr.includes('registered')) {
         errorMessage = t('auth.register.errors.email_exists')
       }
       // 其他错误显示原始消息
-      else if (error.message && !error.message.includes('调用')) {
+      else if (error.message) {
         errorMessage = error.message
       }
     }

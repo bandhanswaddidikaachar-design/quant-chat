@@ -57,7 +57,7 @@
                   </svg>
                 </template>
                 <div v-if="recentEmojis.length > 0" class="p-4px">
-                  <div class="text-xs text-gray-500 mb-4px">最近使用</div>
+                  <div class="text-xs text-gray-500 mb-4px">{{ t('ui-components.chatFooter.recently_used') }}</div>
                   <div class="flex flex-wrap gap-8px max-w-212px">
                     <div
                       v-for="(emoji, index) in recentEmojis"
@@ -417,14 +417,14 @@ const sendEmojiWithDebounce = useDebounceFn((payload: EmojiUrlPayload) => {
     // 不等待发送完成，立即返回（避免卡顿）
     MsgInputRef.value?.sendEmojiDirect(payload.serverUrl).catch((error: unknown) => {
       console.error('[ChatFooter] 发送表情包失败:', error)
-      window.$message?.error?.('发送表情包失败')
+      window.$message?.error?.(t('ui-components.chatFooter.send_sticker_failed'))
     })
 
     // 添加到最近使用表情列表
     updateRecentEmojis(payload.serverUrl)
   } catch (error) {
     console.error('[ChatFooter] 发送表情包失败:', error)
-    window.$message?.error?.('发送表情包失败')
+    window.$message?.error?.(t('ui-components.chatFooter.send_sticker_failed'))
   }
 }, 200)
 
@@ -585,9 +585,21 @@ const openChatHistory = async () => {
   const currentRoomId = globalStore.currentSessionRoomId
 
   // 创建聊天记录窗口
-  await createWebviewWindow('聊天记录', 'chat-history', 800, 600, undefined, true, 600, 400, false, false, {
-    roomId: currentRoomId
-  })
+  await createWebviewWindow(
+    t('ui-components.chatFooter.chat_history_window_title'),
+    'chat-history',
+    800,
+    600,
+    undefined,
+    true,
+    600,
+    400,
+    false,
+    false,
+    {
+      roomId: currentRoomId
+    }
+  )
 }
 
 /**
@@ -658,7 +670,7 @@ const handleMoreSendFiles = async (files: File[]) => {
     await MsgInputRef.value?.sendFilesDirect(files)
   } catch (error) {
     console.error('移动端发送文件失败:', error)
-    window.$message?.error?.('发送文件失败')
+    window.$message?.error?.(t('ui-components.chatFooter.send_file_failed'))
   }
 }
 

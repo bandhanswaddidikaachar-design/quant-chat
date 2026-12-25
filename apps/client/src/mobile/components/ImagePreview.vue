@@ -29,7 +29,7 @@
               quaternary
               size="medium"
               @click.stop="handleForward"
-              aria-label="转发"
+              :aria-label="t('ui-mobile.imagePreview.forward')"
               class="bg-white/20">
               <template #icon>
                 <svg class="size-22px text-white">
@@ -43,7 +43,7 @@
               quaternary
               size="medium"
               @click.stop="handleSave"
-              aria-label="保存"
+              :aria-label="t('ui-mobile.imagePreview.save')"
               class="bg-white/20">
               <template #icon>
                 <svg class="size-22px text-white">
@@ -57,7 +57,7 @@
               quaternary
               size="medium"
               @click.stop="handleMore"
-              aria-label="更多"
+              :aria-label="t('ui-mobile.imagePreview.more')"
               class="bg-white/20">
               <template #icon>
                 <svg class="size-22px text-white">
@@ -73,6 +73,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { MergeMessageType, MittEnum } from '@/enums'
 import { useChatStore } from '@/stores/chat'
 import { useFileDownloadStore } from '@/stores/fileDownload'
@@ -141,14 +143,14 @@ const handleForward = () => {
   const msgId = props.message?.id
   if (!msgId) {
     if (window.$message) {
-      window.$message.warning('无法转发：消息ID缺失')
+      window.$message.warning(t('ui-mobile.imagePreview.forwardMissingId'))
     }
     return
   }
   const target = chatStore.chatMessageList.find((m: any) => m.message.id === msgId)
   if (!target) {
     if (window.$message) {
-      window.$message.warning('未找到可转发的消息')
+      window.$message.warning(t('ui-mobile.imagePreview.forwardNotFound'))
     }
     return
   }
@@ -164,7 +166,7 @@ const handleSave = async () => {
   const imageUrl = props.imageUrl
   if (!imageUrl) {
     if (window.$message) {
-      window.$message.warning('无法保存：图片地址缺失')
+      window.$message.warning(t('ui-mobile.imagePreview.saveMissingUrl'))
     }
     return
   }
@@ -173,7 +175,7 @@ const handleSave = async () => {
     const result = await fileDownloadStore.downloadFile(imageUrl, fileName)
     if (result && window.$message) {
       console.log('图片保存路径:', result)
-      window.$message.success('图片已保存')
+      window.$message.success(t('ui-mobile.imagePreview.saved'))
 
       // 保存文件信息到 file store
       const roomId = getCurrentRoomId()
@@ -198,7 +200,7 @@ const handleSave = async () => {
   } catch (e) {
     console.error('保存图片失败:', e)
     if (window.$message) {
-      window.$message.error('保存失败')
+      window.$message.error(t('ui-mobile.imagePreview.saveFailed'))
     }
   }
 
@@ -207,7 +209,7 @@ const handleSave = async () => {
 
 const handleMore = () => {
   if (window.$message) {
-    window.$message.warning('更多功能暂未实现')
+    window.$message.warning(t('ui-mobile.imagePreview.moreUnavailable'))
   }
 
   emit('more')

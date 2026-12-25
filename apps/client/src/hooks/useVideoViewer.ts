@@ -176,7 +176,7 @@ export const useVideoViewer = () => {
       return
     }
 
-    await createWebviewWindow('视频查看器', 'videoViewer', 800, 600, '', true, 800, 600)
+    await createWebviewWindow('Video viewer', 'videoViewer', 800, 600, '', true, 800, 600)
   }
 
   return {

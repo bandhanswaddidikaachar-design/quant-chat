@@ -134,7 +134,7 @@ impl ImRequestClient {
                         return Ok(result);
                     }
                     if retry_count >= MAX_RETRY_COUNT {
-                        return Err(anyhow::anyhow!("token过期，刷新token失败"));
+                        return Err(anyhow::anyhow!("Token expired, token refresh failed"));
                     }
                     self.start_refresh_token().await?;
                     retry_count += 1;
@@ -150,7 +150,7 @@ impl ImRequestClient {
                         method,
                         result.msg.clone().unwrap_or_default()
                     );
-                    return Err(anyhow::anyhow!("请重新登录"));
+                    return Err(anyhow::anyhow!("Please log in again"));
                 }
                 Some(200) => {
                     return Ok(result);
@@ -214,14 +214,14 @@ impl ImRequestClient {
             match status.as_u16() {
                 406 => {
                     error!("Token expired in stream request");
-                    return Err(anyhow::anyhow!("token过期，请刷新后重试"));
+                    return Err(anyhow::anyhow!("Token expired, please refresh and try again"));
                 }
                 401 => {
                     error!("Unauthorized in stream request");
-                    return Err(anyhow::anyhow!("请重新登录"));
+                    return Err(anyhow::anyhow!("Please log in again"));
                 }
                 _ => {
-                    return Err(anyhow::anyhow!("请求失败，状态码: {}", status));
+                    return Err(anyhow::anyhow!("Request failed, status code: {}", status));
                 }
             }
         }
@@ -234,7 +234,7 @@ impl ImRequestClient {
 
         let refresh_token = match self.refresh_token.clone() {
             Some(token) if !token.is_empty() => token,
-            _ => return Err(anyhow::anyhow!("请重新登录")),
+            _ => return Err(anyhow::anyhow!("Please log in again")),
         };
         let old_refresh_token = refresh_token.clone();
 
@@ -255,14 +255,14 @@ impl ImRequestClient {
 
         if !result.success {
             // 服务器明确拒绝 refresh token，需要重新登录
-            return Err(anyhow::anyhow!("请重新登录"));
+            return Err(anyhow::anyhow!("Please log in again"));
         }
 
         let data = match result.data {
             Some(data) => data,
             None => {
                 error!("刷新token失败: 响应缺少 data 字段");
-                return Err(anyhow::anyhow!("请重新登录"));
+                return Err(anyhow::anyhow!("Please log in again"));
             }
         };
 
@@ -270,7 +270,7 @@ impl ImRequestClient {
             Some(value) => value,
             None => {
                 error!("刷新token失败: 响应缺少 token 字段");
-                return Err(anyhow::anyhow!("请重新登录"));
+                return Err(anyhow::anyhow!("Please log in again"));
             }
         };
         self.token = Some(token.to_owned());
@@ -1136,7 +1136,7 @@ impl ImUrl {
             "WritePage" => Ok(ImUrl::WritePage),
 
             // 未匹配的字符串
-            _ => Err(anyhow::anyhow!("未知的URL类型: {}", s)),
+            _ => Err(anyhow::anyhow!("Unknown URL type: {}", s)),
         }
     }
 }

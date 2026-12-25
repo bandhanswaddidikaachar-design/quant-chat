@@ -11,7 +11,7 @@
         class="assistant-view__progress"
         type="line" />
       <span class="assistant-view__placeholder-text">
-        {{ loadingProgress === 0 ? '开始加载模型...' : `模型加载中 ${loadingProgress}%` }}
+        {{ loadingProgress === 0 ? t('huLaAssistant.loading_start') : t('huLaAssistant.loading_progress', { progress: loadingProgress }) }}
       </span>
     </div>
   </div>
@@ -42,6 +42,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { ensureModelFile } from '@/utils/PathUtil'
 import { isDesktop } from '@/utils/PlatformConstants'
+import { useI18n } from 'vue-i18n'
 import { useAssistantModelPresets } from '@/hooks/useAssistantModelPresets'
 
 const props = defineProps<{
@@ -57,6 +58,7 @@ const emit = defineEmits<{
 const container = ref<HTMLDivElement | null>(null)
 const isReady = ref(false)
 const loadingProgress = ref(0)
+const { t } = useI18n()
 
 const TARGET_SIZE = 1.4
 const LIFT_RATIO = 0.1
@@ -339,7 +341,7 @@ const loadModel = async () => {
     currentCustomSource &&
     extensions.some((ext) => ['KHR_texture_basisu', 'EXT_meshopt_compression'].includes(ext))
   ) {
-    window.$message?.warning('暂不支持压缩后的 glb 模型，请选择原始模型文件')
+    window.$message?.warning(t('huLaAssistant.warn_compressed'))
     throw new Error('UNSUPPORTED_COMPRESSED_MODEL')
   }
 
@@ -355,7 +357,7 @@ const loadModel = async () => {
   const center = box.getCenter(new Vector3())
   const hasInvalidBounds = isInvalidBounds(size, center)
   if (hasInvalidBounds) {
-    window.$message?.warning('模型没有几何数据或存在损坏，请检查后重新导入')
+    window.$message?.warning(t('huLaAssistant.warn_no_geometry'))
     throw new Error('EMPTY_MODEL_GEOMETRY')
   }
   const maxAxis = Math.max(size.x, size.y, size.z) || 1

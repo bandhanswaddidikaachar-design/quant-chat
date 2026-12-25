@@ -7,10 +7,10 @@
       </div>
       <div>
         <n-dropdown trigger="click" :options="options" :show-arrow="true">
-          <n-button>选择类型</n-button>
+          <n-button>{{ t('ui-mobile.mediaViewer.selectType') }}</n-button>
         </n-dropdown>
       </div>
-      <n-button text type="primary">选择</n-button>
+      <n-button text type="primary">{{ t('ui-mobile.mediaViewer.select') }}</n-button>
     </div>
     <!-- 内容 -->
     <div class="flex-1 p-4 overflow-auto">
@@ -41,6 +41,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useFileStore } from '@/stores/file'
 import { useGlobalStore } from '@/stores/global'
 import { isMobile } from '@/utils/PlatformConstants'
@@ -57,17 +59,17 @@ const activeImage = ref<{ url: string }>()
 
 const options = [
   {
-    label: '图片与视频',
+    label: t('ui-mobile.mediaViewer.imageAndVideo'),
     key: 'image_video',
     disabled: false
   },
   {
-    label: '图片',
+    label: t('ui-mobile.mediaViewer.image'),
     key: 'image',
     disabled: false
   },
   {
-    label: '视频',
+    label: t('ui-mobile.mediaViewer.video'),
     key: 'video',
     disabled: false
   }

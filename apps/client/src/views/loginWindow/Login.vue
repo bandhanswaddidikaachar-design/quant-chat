@@ -186,12 +186,12 @@
           <n-flex vertical :size="2">
             <div
               class="register text-14px cursor-pointer hover:bg-#90909030 hover:rounded-6px p-8px"
-              @click="createWebviewWindow('注册', 'register', 600, 600)">
+              @click="createWebviewWindow(t('ui-views.login.register_window_title'), 'register', 600, 600)">
               {{ t('login.register') }}
             </div>
             <div
               class="text-14px cursor-pointer hover:bg-#90909030 hover:rounded-6px p-8px"
-              @click="createWebviewWindow('忘记密码', 'forgetPassword', 600, 600)">
+              @click="createWebviewWindow(t('ui-views.login.forget_window_title'), 'forgetPassword', 600, 600)">
               {{ t('login.option.items.forget') }}
             </div>
             <div
@@ -462,9 +462,9 @@ const openRemoteLoginModal = async (ip?: string) => {
   if (!isDesktop()) {
     return
   }
-  const payloadIp = ip ?? '未知IP'
+  const payloadIp = ip ?? t('ui-views.remote_login.unknown_ip')
   await createModalWindow(
-    '异地登录提醒',
+    t('ui-views.login.remote_login_window_title'),
     'modal-remoteLogin',
     350,
     310,
@@ -541,12 +541,12 @@ const removeStoredAccount = () => {
 
 /** 打开服务协议窗口 */
 const openServiceAgreement = async () => {
-  await createModalWindow('服务协议', 'modal-serviceAgreement', 600, 600, 'login')
+  await createModalWindow(t('ui-views.login.service_agreement_title'), 'modal-serviceAgreement', 600, 600, 'login')
 }
 
 /** 打开隐私保护协议窗口 */
 const openPrivacyAgreement = async () => {
-  await createModalWindow('隐私保护指引', 'modal-privacyAgreement', 600, 600, 'login')
+  await createModalWindow(t('ui-views.login.privacy_agreement_title'), 'modal-privacyAgreement', 600, 600, 'login')
 }
 
 const closeMenu = (event: MouseEvent) => {

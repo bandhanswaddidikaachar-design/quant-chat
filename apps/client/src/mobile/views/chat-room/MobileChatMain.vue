@@ -23,7 +23,7 @@
             </div>
           </n-dropdown>
           <n-button class="mobile-assistant-import" size="small" strong secondary @click="handleAssistantImport">
-            导入模型
+            {{ t('ui-mobile.mobileChatMain.importModel') }}
           </n-button>
         </div>
         <HuLaAssistant :active="true" :custom-model="customModelPath" class="mobile-assistant-view" />
@@ -39,6 +39,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import router from '@/router'
 import { useGlobalStore } from '@/stores/global'
 import { storeToRefs } from 'pinia'
@@ -82,20 +84,20 @@ const assistantModelDropdownOptions = computed(() =>
   assistantModelPresets.value.map((preset) => ({
     key: preset.modelKey,
     label: formatPresetLabel(preset),
-    extra: preset.description ?? (preset.version ? `版本 ${preset.version}` : void 0)
+    extra: preset.description ?? (preset.version ? t('ui-mobile.mobileChatMain.version', { v: preset.version }) : void 0)
   }))
 )
 
 const selectedModelLabel = computed(() => {
   if (selectedModelKey.value === 'local') {
-    return '本地模型'
+    return t('ui-mobile.mobileChatMain.localModel')
   }
   const preset = findPresetByKey(selectedModelKey.value)
   if (preset) {
     return formatPresetLabel(preset)
   }
   const first = assistantModelPresets.value[0]
-  return first ? formatPresetLabel(first) : '选择模型'
+  return first ? formatPresetLabel(first) : t('ui-mobile.mobileChatMain.selectModel')
 })
 
 const handleChatMainClick = () => {
@@ -210,7 +212,7 @@ const handleAssistantImport = async () => {
     customModelPath.value = filePath
   } catch (error) {
     console.error('选择模型文件失败:', error)
-    window.$message?.error?.('选择模型文件失败，请重试')
+    window.$message?.error?.(t('ui-mobile.mobileChatMain.pickModelFailed'))
   }
 }
 </script>

@@ -1,0 +1,20 @@
+{
+  "welcome": {
+    "intro": "You can try these features:",
+    "new_chat": "New chat",
+    "create_role_first": "Create a role first",
+    "default_title": "New chat",
+    "create_success": "Chat created",
+    "create_failed": "Failed to create chat",
+    "ai_search": "AI search",
+    "ai_search_msg1": "Hi, I am the robot assistant. Happy to help.",
+    "ai_search_msg2": "How have you been lately?",
+    "pdf_reading": "PDF reading",
+    "pdf_file_name": "Global economic outlook report.pdf",
+    "pdf_paragraph": "Global economic growth momentum kept slowing in 2023. Recovery diverged across countries: advanced economies slowed markedly, while emerging economies stayed broadly stable.",
+    "pdf_bullet": "For 2024, global economic recovery is expected to stay weak. Growth paths and monetary policy of major economies will diverge further. Trade uncertainty will rise, and protectionism and technological change will likely speed up supply chain restructuring.",
+    "pdf_read_more": "Read more",
+    "image_generation": "Image generation",
+    "try_it": "Try it"
+  }
+}

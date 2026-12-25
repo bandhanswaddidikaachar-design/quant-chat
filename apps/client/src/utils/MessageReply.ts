@@ -22,50 +22,50 @@ export const getReplyContent = (message: MsgType): string => {
 
     case MsgEnum.VIDEO: {
       // 视频消息：使用缩略图URL或显示[视频]
-      content = message.body.thumbUrl || '[视频]'
+      content = message.body.thumbUrl || '[Video]'
       break
     }
 
     case MsgEnum.VOICE: {
-      // 语音消息：显示 "[语音] X秒"
+      // 语音消息：显示 "[Voice] X s"
       const seconds = message.body.second || 0
-      content = `[语音] ${seconds}秒`
+      content = `[Voice] ${seconds}s`
       break
     }
 
     case MsgEnum.FILE: {
       // 文件消息：显示文件名
-      content = `[文件] ${message.body.fileName || ''}`
+      content = `[File] ${message.body.fileName || ''}`
       break
     }
 
     case MsgEnum.IMAGE: {
       // 图片消息：使用图片URL
-      content = message.body.url || '[图片]'
+      content = message.body.url || '[Image]'
       break
     }
 
     case MsgEnum.NOTICE: {
       // 公告消息：显示内容
-      content = `[公告] ${message.body.content || ''}`
+      content = `[Notice] ${message.body.content || ''}`
       break
     }
 
     case MsgEnum.SYSTEM: {
       // 系统消息
-      content = '[系统消息]'
+      content = '[System message]'
       break
     }
 
     case MsgEnum.MERGE: {
       // 聊天记录
-      content = '[聊天记录]'
+      content = '[Chat history]'
       break
     }
 
     case MsgEnum.AI: {
       // AI消息
-      content = `'[AI消息]'${message.body.content || ''}`
+      content = `'[AI message]'${message.body.content || ''}`
       if (typeof content === 'string') {
         content = content.replace(/&nbsp;/g, ' ')
       }
@@ -74,7 +74,7 @@ export const getReplyContent = (message: MsgType): string => {
 
     default: {
       // 其他类型：尝试获取content或url
-      content = message.body.content || message.body.url || '[未知消息]'
+      content = message.body.content || message.body.url || '[Unknown message]'
       if (typeof content === 'string') {
         content = content.replace(/&nbsp;/g, ' ')
       }

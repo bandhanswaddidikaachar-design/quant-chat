@@ -74,13 +74,13 @@ const handleInvite = async () => {
       uidList: selectedValue.value
     })
 
-    window.$message.success('邀请成功')
+    window.$message.success(t('ui-views.invite_modal.success'))
     setTimeout(() => {
       handleClose()
     }, 1000)
   } catch (error) {
     console.error('邀请失败:', error)
-    window.$message.error('邀请失败，请重试')
+    window.$message.error(t('ui-views.invite_modal.failed'))
   }
 }
 

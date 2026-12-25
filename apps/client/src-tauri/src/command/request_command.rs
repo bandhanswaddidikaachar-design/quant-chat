@@ -95,7 +95,7 @@ pub async fn login_command(
                         Err(e) => {
                             let err_str = e.to_string();
                             if err_str.contains("network_error") {
-                                return Err("网络连接失败，请检查网络后重试".to_string());
+                                return Err("Network connection failed. Check your network and try again.".to_string());
                             }
                         }
                     }
@@ -104,9 +104,9 @@ pub async fn login_command(
                 Err(_) => {}
             };
             // 自动登录失败，返回错误让前端切换到手动登录
-            return Err("自动登录失败，请手动登录".to_string());
+            return Err("Automatic sign-in failed. Please sign in manually.".to_string());
         } else {
-            return Err("自动登录缺少用户ID".to_string());
+            return Err("Automatic sign-in is missing the user ID".to_string());
         }
     } else {
         // 手动登录逻辑
@@ -241,7 +241,7 @@ pub async fn im_request_command(
                 return Ok(data);
             }
             Err(e) => {
-                if e.to_string().contains("请重新登录") {
+                if e.to_string().contains("Please log in again") {
                     if user_uid.is_empty() {
                     } else {
                         if app_handle.get_webview_window("home").is_some() {

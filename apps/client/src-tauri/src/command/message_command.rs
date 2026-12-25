@@ -788,7 +788,7 @@ pub async fn delete_message(
         im_message_repository::get_room_id_by_message_id(&*db, &message_id, &login_uid)
             .await
             .map_err(|e| e.to_string())?
-            .ok_or_else(|| "消息不存在或房间信息缺失".to_string())?
+            .ok_or_else(|| "Message does not exist or room information is missing".to_string())?
     };
 
     im_message_repository::delete_message_by_id(&*db, &message_id, &login_uid)

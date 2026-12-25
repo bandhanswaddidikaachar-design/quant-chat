@@ -62,7 +62,7 @@ export const useSettingStore = defineStore(StoresEnum.SETTING, {
       shadow: true,
       fonts: 'system-ui',
       blur: true,
-      lang: 'AUTO'
+      lang: 'en'
     },
     update: {
       dismiss: ''

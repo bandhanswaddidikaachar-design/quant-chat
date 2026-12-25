@@ -33,7 +33,7 @@
             :key="index"
             class="relative w-full aspect-square rounded-10px mask-rounded overflow-hidden"
             @click="handleImageClick(index)">
-            <img :src="image" class="absolute inset-0 rounded-10px w-full h-full object-cover" alt="动态图片" />
+            <img :src="image" class="absolute inset-0 rounded-10px w-full h-full object-cover" :alt="t('ui-mobile.communityContent.imageAlt')" />
           </div>
         </div>
 
@@ -80,6 +80,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import type { FeedItem } from '@/stores/feed'
 import { AvatarUtils } from '@/utils/AvatarUtils'
 import { useGroupStore } from '@/stores/group'
@@ -113,7 +115,7 @@ const userName = computed(() => {
       return userInfo.name || userInfo.myName
     }
   }
-  return '未知用户'
+  return t('ui-mobile.communityContent.unknownUser')
 })
 
 // 格式化时间
@@ -129,13 +131,13 @@ const formatTime = (timestamp?: number) => {
   const month = 30 * day
 
   if (diff < minute) {
-    return '刚刚'
+    return t('ui-mobile.communityContent.justNow')
   } else if (diff < hour) {
-    return `${Math.floor(diff / minute)}分钟前`
+    return t('ui-mobile.communityContent.minutesAgo', { n: Math.floor(diff / minute) })
   } else if (diff < day) {
-    return `${Math.floor(diff / hour)}小时前`
+    return t('ui-mobile.communityContent.hoursAgo', { n: Math.floor(diff / hour) })
   } else if (diff < month) {
-    return `${Math.floor(diff / day)}天前`
+    return t('ui-mobile.communityContent.daysAgo', { n: Math.floor(diff / day) })
   } else {
     const date = new Date(timestamp)
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`

@@ -13,8 +13,10 @@ import { useUserStore } from '@/stores/user.ts'
 import { useUserStatusStore } from '@/stores/userStatus.ts'
 import { ModifyUserInfo, setUserBadge } from '@/utils/ImRequestUtils'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 
 export const leftHook = () => {
+  const { t } = useI18n()
   const prefers = matchMedia('(prefers-color-scheme: dark)')
   const { createWebviewWindow } = useWindow()
   const settingStore = useSettingStore()
@@ -78,11 +80,11 @@ export const leftHook = () => {
   /** 保存用户信息 */
   const saveEditInfo = (localUserInfo: any) => {
     if (!localUserInfo.name || localUserInfo.name.trim() === '') {
-      window.$message.error('昵称不能为空')
+      window.$message.error(t('ui-layout.left_hook.nickname_required'))
       return
     }
     if (localUserInfo.modifyNameChance === 0) {
-      window.$message.error('改名次数不足')
+      window.$message.error(t('ui-layout.left_hook.no_rename_chances'))
       return
     }
     ModifyUserInfo(localUserInfo).then(() => {
@@ -92,7 +94,7 @@ export const leftHook = () => {
       updateCurrentUserCache('name', localUserInfo.name) // 更新缓存里面的用户信息
       if (!editInfo.value.content.modifyNameChance) return
       editInfo.value.content.modifyNameChance -= 1
-      window.$message.success('保存成功')
+      window.$message.success(t('ui-layout.left_hook.save_success'))
     })
   }
 
@@ -117,10 +119,10 @@ export const leftHook = () => {
       }
       // 确保在状态更新后再显示成功消息
       nextTick(() => {
-        window.$message.success('佩戴成功')
+        window.$message.success(t('ui-layout.left_hook.wear_success'))
       })
     } catch (_error) {
-      window.$message.error('佩戴失败，请稍后重试')
+      window.$message.error(t('ui-layout.left_hook.wear_failed'))
     }
   }
 

@@ -1,0 +1,46 @@
+{
+  "renderFile": {
+    "unknown_error": "未知错误"
+  },
+  "renderText": {
+    "copy_url": "复制网址",
+    "copy_success": "复制成功",
+    "link": "链接"
+  },
+  "renderMsg": {
+    "copy_translation": "复制翻译",
+    "copy_success": "复制成功",
+    "unknown_user": "未知用户",
+    "already_marked": "该表情已标记"
+  },
+  "renderLocation": {
+    "title": "位置",
+    "address_error": "位置出错",
+    "cannot_display": "无法展示"
+  },
+  "renderRecall": {
+    "re_edit": "重新编辑",
+    "recalled": "撤回了一条消息"
+  },
+  "fileManagerUser": {
+    "loading": "加载中"
+  },
+  "huLaAssistant": {
+    "loading_start": "开始加载模型...",
+    "loading_progress": "模型加载中 {progress}%",
+    "warn_compressed": "暂不支持压缩后的 glb 模型，请选择原始模型文件",
+    "warn_no_geometry": "模型没有几何数据或存在损坏，请检查后重新导入"
+  },
+  "groupQrCode": {
+    "group_id_label": "群号：{id}"
+  },
+  "memoryMonitor": {
+    "minimize": "最小化",
+    "restore": "点击恢复内存监控"
+  },
+  "systemNotification": {
+    "title": "系统提示",
+    "content": "当前系统尚未完善，请不要把重要信息保存在这里",
+    "read": "已读"
+  }
+}

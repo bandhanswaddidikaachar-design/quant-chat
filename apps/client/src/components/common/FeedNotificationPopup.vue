@@ -7,7 +7,7 @@
     <div class="relative w-80 h-screen bg-white shadow-lg flex flex-col">
       <!-- 头部 -->
       <div class="flex items-center justify-between p-16px border-b border-#e5e5e5">
-        <h3 class="text-16px font-600">朋友圈通知</h3>
+        <h3 class="text-16px font-600">{{ t('ui-components.feedNotification.title') }}</h3>
         <div class="flex items-center gap-8px">
           <n-button
             v-if="feednotificationStore.notificationStats.unreadCount > 0"
@@ -15,9 +15,9 @@
             type="primary"
             size="small"
             @click="markAllAsRead">
-            全部已读
+            {{ t('ui-components.feedNotification.mark_all_read') }}
           </n-button>
-          <n-button text type="error" size="small" @click="closePopup">关闭</n-button>
+          <n-button text type="error" size="small" @click="closePopup">{{ t('ui-components.feedNotification.close') }}</n-button>
         </div>
       </div>
 
@@ -26,7 +26,7 @@
         <div
           v-if="feednotificationStore.notifications.length === 0"
           class="flex items-center justify-center h-full text-#999">
-          暂无通知
+          {{ t('ui-components.feedNotification.empty') }}
         </div>
 
         <div
@@ -48,8 +48,8 @@
 
               <!-- 通知类型和内容 -->
               <div class="text-12px text-#666 mb-4px">
-                <span v-if="notification.type === 'like'" class="text-#ff6b6b">👍 赞了你的朋友圈</span>
-                <span v-else class="text-#666">💬 评论了你的朋友圈</span>
+                <span v-if="notification.type === 'like'" class="text-#ff6b6b">👍 {{ t('ui-components.feedNotification.liked') }}</span>
+                <span v-else class="text-#666">💬 {{ t('ui-components.feedNotification.commented') }}</span>
               </div>
 
               <!-- 朋友圈内容预览 -->
@@ -67,14 +67,14 @@
             </div>
 
             <!-- 删除按钮 -->
-            <n-button text type="error" size="small" @click.stop="deleteNotification(notification.id)">删除</n-button>
+            <n-button text type="error" size="small" @click.stop="deleteNotification(notification.id)">{{ t('ui-components.feedNotification.delete') }}</n-button>
           </div>
         </div>
       </div>
 
       <!-- 底部操作 -->
       <div v-if="feednotificationStore.notifications.length > 0" class="border-t border-#e5e5e5 p-12px flex gap-8px">
-        <n-button type="error" text block size="small" @click="clearAllNotifications">清空所有通知</n-button>
+        <n-button type="error" text block size="small" @click="clearAllNotifications">{{ t('ui-components.feedNotification.clear_all') }}</n-button>
       </div>
     </div>
   </div>
@@ -83,14 +83,14 @@
   <n-modal
     v-model:show="showCommentModal"
     preset="dialog"
-    title="评论详情"
-    positive-text="关闭"
+    :title="t('ui-components.feedNotification.comment_detail')"
+    :positive-text="t('ui-components.feedNotification.close')"
     :show-icon="false"
     @positive-click="showCommentModal = false">
     <div v-if="selectedNotification" class="space-y-16px">
       <!-- 朋友圈内容 -->
       <div class="p-12px bg-#f5f5f5 rounded-8px">
-        <div class="text-12px text-#999 mb-4px">朋友圈内容</div>
+        <div class="text-12px text-#999 mb-4px">{{ t('ui-components.feedNotification.feed_content') }}</div>
         <div class="text-13px text-#666">{{ selectedNotification.feedContent }}</div>
       </div>
 
@@ -112,7 +112,7 @@
 
       <!-- 点赞提示 -->
       <div v-else class="p-12px bg-#fff3cd rounded-8px border-l-4 border-#ffc107">
-        <div class="text-13px text-#666">👍 赞了你的朋友圈</div>
+        <div class="text-13px text-#666">👍 {{ t('ui-components.feedNotification.liked') }}</div>
       </div>
     </div>
   </n-modal>
@@ -121,6 +121,9 @@
 <script setup lang="ts">
 import { useFeedNotificationStore } from '@/stores/feedNotification'
 import { AvatarUtils } from '@/utils/AvatarUtils'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const feednotificationStore = useFeedNotificationStore()
 const showPopup = ref(false)
@@ -178,7 +181,7 @@ const deleteNotification = (notificationId: string) => {
  * 清空所有通知
  */
 const clearAllNotifications = () => {
-  if (confirm('确定要清空所有通知吗？')) {
+  if (confirm(t('ui-components.feedNotification.clear_confirm'))) {
     feednotificationStore.clearAllNotifications()
   }
 }
@@ -193,10 +196,10 @@ const formatTime = (timestamp: number) => {
   const hours = Math.floor(diff / 3600000)
   const days = Math.floor(diff / 86400000)
 
-  if (minutes < 1) return '刚刚'
-  if (minutes < 60) return `${minutes}分钟前`
-  if (hours < 24) return `${hours}小时前`
-  if (days < 7) return `${days}天前`
+  if (minutes < 1) return t('ui-components.feedNotification.just_now')
+  if (minutes < 60) return t('ui-components.feedNotification.minutes_ago', { count: minutes })
+  if (hours < 24) return t('ui-components.feedNotification.hours_ago', { count: hours })
+  if (days < 7) return t('ui-components.feedNotification.days_ago', { count: days })
 
   const date = new Date(timestamp)
   return date.toLocaleDateString()

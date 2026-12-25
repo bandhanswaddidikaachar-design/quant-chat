@@ -6,7 +6,7 @@
         class="bg-white"
         border
         :hidden-right="true"
-        :room-name="isEditMode ? '编辑群公告' : '新增群公告'" />
+        :room-name="isEditMode ? t('ui-mobile.noticeEdit.titleEdit') : t('ui-mobile.noticeEdit.titleNew')" />
     </template>
 
     <template #container>
@@ -14,7 +14,7 @@
         <n-input
           v-model:value="announcementContent"
           type="textarea"
-          placeholder="请输入公告内容..."
+          :placeholder="t('ui-mobile.noticeEdit.contentPlaceholder')"
           class="w-full p-0! m-0!"
           :autosize="announcementAutosize"
           :maxlength="1000"
@@ -26,7 +26,7 @@
               <svg class="size-24px text-#999">
                 <use href="#plus"></use>
               </svg>
-              <span class="text-12px text-#999 mt-5px">点击上传</span>
+              <span class="text-12px text-#999 mt-5px">{{ t('ui-mobile.noticeEdit.upload') }}</span>
             </div>
           </n-upload>
         </div>
@@ -37,8 +37,8 @@
             <div class="flex flex-col w-full">
               <div class="flex justify-between py-15px px-15px items-center border-b border-gray-200">
                 <div class="flex flex-col">
-                  <div class="text-14px font-medium">设为置顶</div>
-                  <div class="text-12px text-gray-500 mt-5px">公告将显示在群公告列表顶部</div>
+                  <div class="text-14px font-medium">{{ t('ui-mobile.noticeEdit.pin') }}</div>
+                  <div class="text-12px text-gray-500 mt-5px">{{ t('ui-mobile.noticeEdit.pinHint') }}</div>
                 </div>
                 <n-switch v-model:value="top" />
               </div>
@@ -47,7 +47,7 @@
             <!-- 操作按钮 -->
             <div class="flex justify-center gap-15px">
               <n-button type="default" class="w-40%" strong secondary round size="large" @click="handleCancel">
-                取消
+                {{ t('ui-mobile.noticeEdit.cancel') }}
               </n-button>
               <n-button
                 type="primary"
@@ -58,7 +58,7 @@
                 size="large"
                 @click="handleSubmit"
                 :loading="submitting">
-                保存
+                {{ t('ui-mobile.noticeEdit.save') }}
               </n-button>
             </div>
           </div>
@@ -69,6 +69,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 import { useGlobalStore } from '@/stores/global'
 import { getAnnouncementDetail, editAnnouncement, pushAnnouncement } from '@/utils/ImRequestUtils'
@@ -121,7 +123,7 @@ const handleCancel = () => {
 const handleSubmit = async () => {
   // 简单验证
   if (!announcementContent.value.trim()) {
-    window.$message?.error('请输入公告内容')
+    window.$message?.error(t('ui-mobile.noticeEdit.contentRequired'))
     return
   }
 
@@ -138,7 +140,7 @@ const handleSubmit = async () => {
       }
 
       await editAnnouncement(announcementData)
-      window.$message?.success('公告修改成功')
+      window.$message?.success(t('ui-mobile.noticeEdit.updated'))
       router.push({
         path: `/mobile/chatRoom/notice/detail/${announcementData.id}`
       })
@@ -151,12 +153,12 @@ const handleSubmit = async () => {
       }
 
       await pushAnnouncement(announcementData)
-      window.$message?.success('公告发布成功')
+      window.$message?.success(t('ui-mobile.noticeEdit.published'))
       router.back()
     }
   } catch (error) {
     console.error('保存公告失败:', error)
-    window.$message?.error('保存公告失败，请重试')
+    window.$message?.error(t('ui-mobile.noticeEdit.saveFailed'))
   } finally {
     submitting.value = false
   }

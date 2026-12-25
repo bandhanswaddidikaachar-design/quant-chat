@@ -5,7 +5,7 @@
 
     <n-flex data-tauri-drag-region vertical justify="center" :size="16" class="p-[30px_20px]">
       <n-flex justify="space-between" align="center">
-        <p class="text-(14px [--chat-text-color])">你可以尝试使用以下功能：</p>
+        <p class="text-(14px [--chat-text-color])">{{ t('logic-robot.welcome.intro') }}</p>
         <n-button
           type="primary"
           size="small"
@@ -15,7 +15,11 @@
           <template #icon>
             <svg class="size-16px"><use href="#plus"></use></svg>
           </template>
-          {{ hasAvailableRoles ? '新建会话' : '请先创建角色' }}
+          {{
+            hasAvailableRoles
+              ? t('logic-robot.welcome.new_chat')
+              : t('logic-robot.welcome.create_role_first')
+          }}
         </n-button>
       </n-flex>
       <n-scrollbar style="max-height: calc(100vh / var(--page-scale, 1) - 210px)">
@@ -41,6 +45,7 @@
 <script setup lang="tsx">
 import { NFlex, NImage, NSkeleton } from 'naive-ui'
 import type { VNode } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useMitt } from '@/hooks/useMitt.ts'
 import { conversationCreateMy, chatRolePage } from '@/utils/ImRequestUtils'
 
@@ -49,6 +54,8 @@ type Example = {
   icon: string
   content: VNode
 }[]
+
+const { t } = useI18n()
 
 // 角色相关状态
 const roleList = ref<any[]>([])
@@ -76,7 +83,7 @@ const handleCreateNewChat = async () => {
   try {
     // 检查是否有可用角色
     if (!hasAvailableRoles.value) {
-      window.$message.warning('请先创建角色')
+      window.$message.warning(t('logic-robot.welcome.create_role_first'))
       useMitt.emit('open-role-management')
       return
     }
@@ -85,14 +92,14 @@ const handleCreateNewChat = async () => {
     const data = await conversationCreateMy({
       roleId: firstAvailableRole.value.id,
       knowledgeId: undefined,
-      title: '新的会话'
+      title: t('logic-robot.welcome.default_title')
     })
 
     if (data) {
-      window.$message.success('会话创建成功')
+      window.$message.success(t('logic-robot.welcome.create_success'))
       const newChat = {
         id: data.id || data,
-        title: data.title || '新的会话',
+        title: data.title || t('logic-robot.welcome.default_title'),
         createTime: data.createTime ?? Date.now(),
         messageCount: data.messageCount || 0,
         isPinned: data.pinned || false,
@@ -110,7 +117,7 @@ const handleCreateNewChat = async () => {
     }
   } catch (error) {
     console.error('创建会话失败:', error)
-    window.$message.error('创建会话失败')
+    window.$message.error(t('logic-robot.welcome.create_failed'))
   }
 }
 
@@ -127,7 +134,7 @@ onMounted(() => {
 const avatars = '/logo.png'
 const examplesList: Example = [
   {
-    title: 'AI搜索',
+    title: t('logic-robot.welcome.ai_search'),
     icon: 'search',
     content: (
       <NFlex vertical size={12}>
@@ -143,8 +150,8 @@ const examplesList: Example = [
               }}
             </NImage>
             <NFlex vertical justify="center" class={'text-(12px [--chat-text-color]) truncate flex-1'}>
-              <p class="truncate w-full">你好，我是机器人小助手，很高兴为你服务。</p>
-              <p>你最近怎么样？</p>
+              <p class="truncate w-full">{t('logic-robot.welcome.ai_search_msg1')}</p>
+              <p>{t('logic-robot.welcome.ai_search_msg2')}</p>
             </NFlex>
 
             <svg
@@ -158,23 +165,20 @@ const examplesList: Example = [
     )
   },
   {
-    title: 'PDF阅读',
+    title: t('logic-robot.welcome.pdf_reading'),
     icon: 'notes',
     content: (
       <NFlex vertical size={12} class={'pdf-item'}>
         <NFlex vertical justify="center" class="content">
           <NFlex size={12} align={'center'}>
             <img class="size-24px" src="/file/pdf.svg" alt="" />
-            <p class="text-(12px [--chat-text-color]) underline">全球经济金融展望报告.pdf</p>
+            <p class="text-(12px [--chat-text-color]) underline">{t('logic-robot.welcome.pdf_file_name')}</p>
           </NFlex>
           <p class="indent-8 text-(12px [--chat-text-color]) text-wrap leading-5">
-            2023年全球经济增长动力持续回落，各国复苏 分化，发达经济体增速明显放缓，新兴经济体 整体表现稳定。
+            {t('logic-robot.welcome.pdf_paragraph')}
           </p>
           <ul class="list-disc list-inside indent-4 truncate text-(12px [--chat-text-color]) text-wrap leading-5">
-            <li>
-              展望2024年，预计全球经济复苏将依日疲软，主要经济体增长态势和货币政策走势将
-              进一步分化。全球贸易环境的不确定性亦将上升，受保护主义和技术变革的双重影响，供应链重组趋势或将加速。
-            </li>
+            <li>{t('logic-robot.welcome.pdf_bullet')}</li>
           </ul>
         </NFlex>
 
@@ -184,13 +188,13 @@ const examplesList: Example = [
             class="color-#13987f p-[10px_4px] size-26px opacity-0">
             <use href="#Up-GPT"></use>
           </svg>
-          <p class="text-(14px [--chat-text-color]) opacity-0">前往阅读</p>
+          <p class="text-(14px [--chat-text-color]) opacity-0">{t('logic-robot.welcome.pdf_read_more')}</p>
         </NFlex>
       </NFlex>
     )
   },
   {
-    title: '图像生成',
+    title: t('logic-robot.welcome.image_generation'),
     icon: 'photo',
     content: (
       <NFlex vertical justify="center" size={0} class={'photo-item'}>
@@ -209,7 +213,7 @@ const examplesList: Example = [
         </NFlex>
 
         <NFlex justify={'space-between'} align={'center'} class={'foot'}>
-          <p class={'text-(14px [--chat-text-color]) font-500 pl-6px opacity-0'}>试一试</p>
+          <p class={'text-(14px [--chat-text-color]) font-500 pl-6px opacity-0'}>{t('logic-robot.welcome.try_it')}</p>
           <svg style={{ filter: 'drop-shadow(0 0 0.6em #13987f)' }} class="color-#13987f pr-6px size-26px opacity-0">
             <use href="#Up-GPT"></use>
           </svg>

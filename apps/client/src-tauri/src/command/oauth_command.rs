@@ -53,7 +53,7 @@ pub async fn start_oauth_server<R: Runtime>(
             tokio::time::sleep(tokio::time::Duration::from_millis(200)).await;
             TcpListener::bind("127.0.0.1:36677")
                 .await
-                .map_err(|e| format!("启动本地授权服务失败(端口 36677 被占用): {}", e))?
+                .map_err(|e| format!("Failed to start the local authorization service (port 36677 is in use): {}", e))?
         }
     };
 
@@ -133,7 +133,7 @@ pub async fn start_oauth_server<R: Runtime>(
                         }
                     }
                     let response = if emitted {
-                        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<div style='display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;'><h1>登录成功</h1><p>您可以关闭此窗口返回应用。</p></div><script>setTimeout(function(){window.close()}, 2000);</script>"
+                        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<div style='display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;'><h1>Login successful</h1><p>You can close this window and return to the app.</p></div><script>setTimeout(function(){window.close()}, 2000);</script>"
                     } else {
                         "HTTP/1.1 200 OK\r\n\r\n"
                     };

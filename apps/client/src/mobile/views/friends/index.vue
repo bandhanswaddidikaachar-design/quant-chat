@@ -104,7 +104,7 @@
 
                               <div class="text leading-tight text-12px flex-y-center gap-4px flex-1 truncate">
                                 [
-                                <template v-if="isBotUser(item.uid)">助手</template>
+                                <template v-if="isBotUser(item.uid)">{{ t('ui-mobile.friendsIndex.assistant') }}</template>
                                 <template v-else-if="getUserState(item.uid)">
                                   <img class="size-12px rounded-50%" :src="getUserState(item.uid)?.url" alt="" />
                                   {{ getUserState(item.uid)?.title }}
@@ -113,7 +113,7 @@
                                   <n-badge
                                     :color="item.activeStatus === OnlineEnum.ONLINE ? '#1ab292' : '#909090'"
                                     dot />
-                                  {{ item.activeStatus === OnlineEnum.ONLINE ? '在线' : '离线' }}
+                                  {{ item.activeStatus === OnlineEnum.ONLINE ? t('ui-mobile.friendsIndex.online') : t('ui-mobile.friendsIndex.offline') }}
                                 </template>
                                 ]
                               </div>
@@ -219,9 +219,9 @@ const uiViewsData = ref({
 })
 
 const menuList = ref([
-  { label: '添加分组', icon: 'plus' },
-  { label: '重命名该组', icon: 'edit' },
-  { label: '删除分组', icon: 'delete' }
+  { label: t('ui-mobile.friendsIndex.addGroup'), icon: 'plus' },
+  { label: t('ui-mobile.friendsIndex.renameGroup'), icon: 'edit' },
+  { label: t('ui-mobile.friendsIndex.deleteGroup'), icon: 'delete' }
 ])
 /** 建议把此状态存入localStorage中 */
 const activeItem = ref('')
@@ -243,7 +243,7 @@ const toMessage = async () => {
     await contactStore.getApplyUnReadCount()
   } catch (error) {
     console.error('刷新通知并标记已读失败', error)
-    window.$message?.error?.('刷新通知失败，请稍后再试')
+    window.$message?.error?.(t('ui-mobile.friendsIndex.refreshNoticeFailed'))
   } finally {
     router.push('/mobile/mobileMy/myMessages')
   }

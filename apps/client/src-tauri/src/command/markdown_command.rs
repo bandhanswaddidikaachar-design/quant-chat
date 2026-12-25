@@ -82,14 +82,14 @@ pub async fn parse_markdown(app: AppHandle, file_path: String) -> Result<String,
         possible_paths
             .into_iter()
             .find(|p| p.exists())
-            .ok_or_else(|| format!("无法找到文件: {}", file_path))?
+            .ok_or_else(|| format!("File not found: {}", file_path))?
     };
 
     // 路径穿越防护：规范化后必须位于应用允许的根目录内
     {
         let full_canon = full_path
             .canonicalize()
-            .map_err(|e| format!("无法解析文件路径 {:?}: {}", full_path, e))?;
+            .map_err(|e| format!("Failed to resolve file path {:?}: {}", full_path, e))?;
         let mut allowed_roots: Vec<PathBuf> = vec![
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                 .parent()
@@ -109,13 +109,13 @@ pub async fn parse_markdown(app: AppHandle, file_path: String) -> Result<String,
                 .unwrap_or(false)
         });
         if !allowed {
-            return Err(format!("拒绝访问越界文件路径: {:?}", full_path));
+            return Err(format!("Access denied, file path is outside the allowed directories: {:?}", full_path));
         }
     }
 
     // 读取文件内容
     let markdown_content = fs::read_to_string(&full_path)
-        .map_err(|e| format!("无法读取文件 {:?}: {}", full_path, e))?;
+        .map_err(|e| format!("Failed to read file {:?}: {}", full_path, e))?;
 
     // 配置 markdown 解析选项
     let mut options = Options::empty();
@@ -221,7 +221,7 @@ pub async fn get_readme_html(app: AppHandle, language: String) -> Result<String,
     }
 
     let markdown_content =
-        markdown_content.ok_or_else(|| format!("无法找到 {} 文件", readme_filename))?;
+        markdown_content.ok_or_else(|| format!("Could not find {} file", readme_filename))?;
 
     let readme_path = readme_path.unwrap();
 

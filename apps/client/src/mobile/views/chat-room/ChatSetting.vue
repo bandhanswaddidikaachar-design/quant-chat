@@ -372,7 +372,7 @@ const goToNotice = () => {
 // 退出登录逻辑
 async function handleExit() {
   dialog.error({
-    title: '提示',
+    title: t('ui-mobile.chatSetting.tip'),
     content: isGroup.value
       ? isLord.value
         ? t('mobile_chat_setting.confirm_disband_group')

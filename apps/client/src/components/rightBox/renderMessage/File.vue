@@ -364,7 +364,7 @@ const downloadAndOpenFile = async () => {
     }
   } catch (error) {
     console.error('下载文件失败:', error)
-    const errorMessage = error instanceof Error ? error.message : '未知错误'
+    const errorMessage = error instanceof Error ? error.message : t('renderFile.unknown_error')
     if (errorMessage.includes('Not allowed to open path') || errorMessage.includes('revealItemInDir')) {
       window.$message?.error(t('message.file.toast.download_open_fail'))
     } else {

@@ -27,7 +27,7 @@ pub async fn generate_video_thumbnail(
     if !path.exists() {
         return Err(tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            "视频文件不存在",
+            "Video file does not exist",
         )));
     }
 
@@ -51,7 +51,7 @@ pub async fn generate_video_thumbnail(
     {
         Err(tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::Unsupported,
-            "当前平台暂不支持视频缩略图生成",
+            "Video thumbnails are not supported on this platform",
         )))
     }
 }
@@ -67,7 +67,7 @@ async fn generate_thumbnail_macos(
     if !Path::new(video_path).exists() {
         return Err(tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            format!("视频文件不存在: {}", video_path),
+            format!("Video file does not exist: {}", video_path),
         )));
     }
 
@@ -93,7 +93,7 @@ async fn generate_thumbnail_macos(
         .map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("执行 qlmanage 失败: {}", e),
+                format!("Failed to run qlmanage: {}", e),
             ))
         })?;
 
@@ -101,7 +101,7 @@ async fn generate_thumbnail_macos(
         return Err(tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::Other,
             format!(
-                "qlmanage 执行失败: {}",
+                "qlmanage failed: {}",
                 String::from_utf8_lossy(&output.stderr)
             ),
         )));
@@ -139,7 +139,7 @@ async fn generate_thumbnail_macos(
             return Err(tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::NotFound,
                 format!(
-                    "找不到生成的缩略图文件，video_file_stem: {}",
+                    "Generated thumbnail file not found, video_file_stem: {}",
                     video_file_stem
                 ),
             )));
@@ -150,7 +150,7 @@ async fn generate_thumbnail_macos(
     let thumbnail_data = tokio::fs::read(&thumbnail_path).await.map_err(|e| {
         tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::Other,
-            format!("读取缩略图失败: {}", e),
+            format!("Failed to read thumbnail: {}", e),
         ))
     })?;
 
@@ -160,14 +160,14 @@ async fn generate_thumbnail_macos(
         .map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("读取图像格式失败: {}", e),
+                format!("Failed to read image format: {}", e),
             ))
         })?
         .decode()
         .map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("解码图像失败: {}", e),
+                format!("Failed to decode image: {}", e),
             ))
         })?;
 
@@ -183,7 +183,7 @@ async fn generate_thumbnail_macos(
         .map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("转换为 JPEG 失败: {}", e),
+                format!("Failed to convert to JPEG: {}", e),
             ))
         })?;
 
@@ -244,7 +244,7 @@ unsafe fn convert_hbitmap_to_image_data(
         if result == 0 {
             return Err(tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                "获取位图信息失败",
+                "Failed to get bitmap information",
             )));
         }
 
@@ -256,7 +256,7 @@ unsafe fn convert_hbitmap_to_image_data(
         if hdc.is_invalid() {
             return Err(tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                "创建设备上下文失败",
+                "Failed to create device context",
             )));
         }
 
@@ -265,7 +265,7 @@ unsafe fn convert_hbitmap_to_image_data(
             ReleaseDC(Some(HWND::default()), hdc);
             return Err(tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                "创建兼容设备上下文失败",
+                "Failed to create compatible device context",
             )));
         }
 
@@ -314,7 +314,7 @@ unsafe fn convert_hbitmap_to_image_data(
         if result == 0 {
             return Err(tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                "获取位图数据失败",
+                "Failed to get bitmap data",
             )));
         }
 
@@ -347,7 +347,7 @@ async fn generate_thumbnail_windows(
     if !Path::new(video_path).exists() {
         return Err(tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            format!("视频文件不存在: {}", video_path),
+            format!("Video file does not exist: {}", video_path),
         )));
     }
 
@@ -358,7 +358,7 @@ async fn generate_thumbnail_windows(
             .map_err(|e| {
                 tauri::Error::Io(std::io::Error::new(
                     std::io::ErrorKind::Other,
-                    format!("初始化 COM 失败: {:?}", e),
+                    format!("Failed to initialize COM: {:?}", e),
                 ))
             })?;
     }
@@ -376,7 +376,7 @@ async fn generate_thumbnail_windows(
             SHCreateItemFromParsingName(video_path_pcwstr, None).map_err(|e| {
                 tauri::Error::Io(std::io::Error::new(
                     std::io::ErrorKind::Other,
-                    format!("创建 ShellItem 失败: {:?}", e),
+                    format!("Failed to create ShellItem: {:?}", e),
                 ))
             })?;
 
@@ -384,7 +384,7 @@ async fn generate_thumbnail_windows(
         let image_factory: IShellItemImageFactory = shell_item.cast().map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("获取图像工厂失败: {:?}", e),
+                format!("Failed to get image factory: {:?}", e),
             ))
         })?;
 
@@ -397,7 +397,7 @@ async fn generate_thumbnail_windows(
             .map_err(|e| {
                 tauri::Error::Io(std::io::Error::new(
                     std::io::ErrorKind::Other,
-                    format!("获取缩略图失败，可能是视频格式不支持: {:?}", e),
+                    format!("Failed to get thumbnail, the video format may not be supported: {:?}", e),
                 ))
             })?;
 
@@ -416,7 +416,7 @@ async fn generate_thumbnail_windows(
     let img = image::RgbImage::from_raw(width, height, image_data).ok_or_else(|| {
         tauri::Error::Io(std::io::Error::new(
             std::io::ErrorKind::Other,
-            "创建图像失败",
+            "Failed to create image",
         ))
     })?;
 
@@ -426,7 +426,7 @@ async fn generate_thumbnail_windows(
         .map_err(|e| {
             tauri::Error::Io(std::io::Error::new(
                 std::io::ErrorKind::Other,
-                format!("转换为 JPEG 失败: {}", e),
+                format!("Failed to convert to JPEG: {}", e),
             ))
         })?;
 
@@ -448,7 +448,7 @@ async fn generate_thumbnail_linux(
     // Linux 实现可以使用 gstreamer 或其他方案
     Err(tauri::Error::Io(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
-        "Linux 平台暂不支持视频缩略图生成",
+        "Video thumbnails are not supported on Linux",
     )))
 }
 

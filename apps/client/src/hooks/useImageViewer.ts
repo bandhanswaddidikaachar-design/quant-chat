@@ -356,7 +356,7 @@ export const useImageViewer = () => {
 
       // 创建窗口，使用计算后的尺寸
       await createWebviewWindow(
-        '图片查看',
+        'Image viewer',
         'imageViewer',
         Math.round(windowWidth),
         Math.round(windowHeight),

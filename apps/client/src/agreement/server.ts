@@ -1,5 +1,5 @@
 export const content = `
-Terms of Service (draft)
+Terms of Service (Placeholder)
 
-QuantChat is in invite-only testing. Terms of service have not been published yet. Do not rely on the service for important or sensitive communication.
+Placeholder: terms of service to be provided by the QuantChat operator.
 `

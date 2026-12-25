@@ -64,7 +64,9 @@
               :disabled="props.isAIMode && props.isAIStreaming ? false : disabledSend"
               class="w-65px"
               @click="handleDesktopSend">
-              {{ props.isAIMode && props.isAIStreaming ? '停止思考' : t('editor.send') }}
+              {{
+                props.isAIMode && props.isAIStreaming ? t('ui-components.msgInput.stop_thinking') : t('editor.send')
+              }}
             </n-button>
             <n-button color="#13987f" class="p-[0_6px]">
               <template #icon>
@@ -200,7 +202,9 @@
                 :disabled="props.isAIMode && props.isAIStreaming ? false : disabledSend"
                 class="w-3rem h-full"
                 @click="handleMobileSend">
-                {{ props.isAIMode && props.isAIStreaming ? '停止思考' : t('editor.send') }}
+                {{
+                props.isAIMode && props.isAIStreaming ? t('ui-components.msgInput.stop_thinking') : t('editor.send')
+              }}
               </n-button>
             </n-button-group>
           </div>
@@ -395,7 +399,7 @@ const handleGlobalFilesDrop = async (files: UploadFile[]) => {
     await processFiles(files, messageInputDom.value, showFileModalCallback)
   } catch (error) {
     console.error('处理拖拽文件失败:', error)
-    window.$message?.error?.('处理拖拽文件失败')
+    window.$message?.error?.(t('ui-components.msgInput.drag_file_failed'))
   }
 }
 
@@ -567,7 +571,7 @@ const handleMobileSend = async () => {
   }
   const content = getInputContent()
   if (!content.trim()) {
-    window.$message.warning('请输入消息内容')
+    window.$message.warning(t('ui-components.msgInput.enter_message'))
     return
   }
   if (isAi) {
@@ -601,7 +605,7 @@ const clearInput = () => {
 const handleAISend = async () => {
   const content = getInputContent()
   if (!content.trim()) {
-    window.$message.warning('请输入消息内容')
+    window.$message.warning(t('ui-components.msgInput.enter_message'))
     return
   }
 
@@ -620,7 +624,7 @@ const handleDesktopSend = async () => {
   }
   const content = getInputContent()
   if (!content.trim()) {
-    window.$message.warning('请输入消息内容')
+    window.$message.warning(t('ui-components.msgInput.enter_message'))
     return
   }
   if (isAi) {

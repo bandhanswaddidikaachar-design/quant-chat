@@ -82,14 +82,14 @@ const useMoreList = () => {
       label: t('menu.settings'),
       icon: 'settings',
       click: async () => {
-        await createWebviewWindow('设置', 'settings', 840, 840, '', true, 840, 600)
+        await createWebviewWindow(t('ui-layout.left_menu.settings_window_title'), 'settings', 840, 840, '', true, 840, 600)
       }
     },
     {
       label: t('menu.about'),
       icon: 'info',
       click: async () => {
-        await createWebviewWindow('关于', 'about', 360, 480)
+        await createWebviewWindow(t('ui-layout.left_menu.about_window_title'), 'about', 360, 480)
       }
     },
     {
@@ -103,7 +103,7 @@ const useMoreList = () => {
           await logout()
         } catch (error) {
           console.error('退出登录失败:', error)
-          window.$message.error('退出登录失败，请重试')
+          window.$message.error(t('ui-layout.left_menu.sign_out_failed'))
         }
       }
     }
