@@ -196,8 +196,8 @@ jobs:
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - name: Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
+          # Installs the version pinned in apps/client/rust-toolchain.toml.
+          rustup toolchain install
           rustup target add aarch64-linux-android
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
@@ -219,8 +219,22 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x src-tauri/gen/android/gradlew
-          pnpm tauri android build --debug --apk --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
+          pnpm tauri android build --debug --apk true --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
+      # Artifacts of a public repo can be downloaded by others, so an APK that
+      # still bundles the proprietary ML Kit scanner is built but not uploaded.
+      - name: Check for non-redistributable components
+        id: apk-license
+        run: |
+          # Upload only if every file was read and none mentions ML Kit (grep exit 1).
+          status=0
+          grep -nE 'tauri-plugin-barcode-scanner|com\.google\.mlkit' src-tauri/Cargo.toml src-tauri/gen/android/app/build.gradle.kts || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::APK not uploaded: Google ML Kit is still referenced, or a dependency file is missing"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.apk-license.outputs.upload == 'true'
         with:
           name: quantchat-android-debug-apk
           path: apps/client/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
@@ -254,8 +268,8 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libudev-dev libasound2-dev pkg-config libgtk-3-dev libayatana-appindicator3-dev
       - name: Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
+          # Installs the version pinned in apps/client/rust-toolchain.toml.
+          rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: apps/client/src-tauri -> target
@@ -290,8 +304,8 @@ jobs:
           persist-credentials: false
       - name: Rust toolchain
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
+          # Installs the version pinned in apps/client/rust-toolchain.toml.
+          rustup toolchain install
           rustup target add aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
