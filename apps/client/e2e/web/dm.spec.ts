@@ -155,3 +155,71 @@ test('two users sign up, chat both ways and keep history', async ({ browser, req
 
   expect(problems).toEqual([])
 })
+
+const visible = (page: Page, selector: string) => page.locator(selector).filter({ visible: true })
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first()
+const tab = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(name) }).click()
+
+const chooseFromPlusMenu = async (page: Page, option: string) => {
+  await visible(page, 'button:has(use[href="#plus"])').first().click()
+  await onScreen(page, option, true).click()
+}
+
+test('friend request and group chat through the UI', async ({ browser, request }) => {
+  const carol = { name: `C${run}`, email: `c-${run}@example.test` }
+  const dan = { name: `D${run}`, email: `d-${run}@example.test` }
+  const erin = { name: `E${run}`, email: `e-${run}@example.test` }
+
+  const c = await openPage(browser, 'carol')
+  const d = await openPage(browser, 'dan')
+  await signUp(c, carol, await invite(request, carol))
+  await signUp(d, dan, await invite(request, dan))
+  await signUp(await openPage(browser, 'erin'), erin, await invite(request, erin))
+  await signIn(c, carol)
+  await signIn(d, dan)
+
+  // Carol asks Dan.
+  await chooseFromPlusMenu(c, 'Add Contact')
+  await onScreen(c, 'Find friends', true).click()
+  const search = c.getByPlaceholder('Enter an exact email or account ID')
+  await search.fill(dan.email)
+  await search.press('Enter')
+  await button(c, 'Add').click()
+  await button(c, 'Add friend').click()
+  await expect(c).toHaveURL(/\/mobile\/message/)
+
+  // Dan accepts from the contacts tab.
+  await tab(d, 'Contacts')
+  await visible(d, '.n-card-header__extra > div').last().click()
+  await button(d, 'Accept').click()
+  await shot(d, '5-request-accepted')
+  await tab(c, 'Contacts')
+  await sees(c, dan.name)
+  await shot(c, '6-contacts')
+
+  // A group needs two friends. The second friendship is made through the API.
+  const a = await apiLogin(request, carol)
+  const e = await apiLogin(request, erin)
+  const found = await call(request, 'GET', `im/user/friend/search?key=${encodeURIComponent(erin.email)}`, undefined, a)
+  await call(request, 'POST', 'im/room/apply/apply', { targetUid: found[0].uid, msg: 'hi' }, a)
+  const notices = await call(request, 'GET', 'im/room/notice/page?pageNo=1&pageSize=10&applyType=friend', undefined, e)
+  await call(request, 'POST', 'im/room/apply/handler/apply', { applyId: notices.list[0].applyId, state: 1 }, e)
+
+  await c.reload()
+  await expect(c).toHaveURL(/\/mobile\/message/)
+  await chooseFromPlusMenu(c, 'New Chat')
+  await onScreen(c, dan.name, true).click()
+  await onScreen(c, erin.name, true).click()
+  await shot(c, '7-group-members')
+  await button(c, 'Start group chat').click()
+  await expect(c).toHaveURL(/\/mobile\/chatRoom/)
+  const hello = `group hello ${run}`
+  await sendText(c, hello)
+  await sees(c, hello)
+  await tab(d, 'Chats').catch(async () => d.goto('/'))
+  await sees(d, hello)
+  await shot(c, '8-group-chat')
+  await shot(d, '9-group-in-chat-list')
+
+  expect(problems).toEqual([])
+})
