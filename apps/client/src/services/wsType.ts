@@ -1,4 +1,5 @@
 import type { UserInfoType } from '@/services/types.ts'
+import { useI18nGlobal } from '@/services/i18n'
 
 // 1.登录返回二维码 2.用户扫描成功等待授权 3.用户登录成功返回用户信息 4.收到消息 5.上下线推送 6.前端token失效
 export enum WsResponseMessageType {
@@ -224,11 +225,11 @@ export enum CallResponseStatus {
  * 通话状态描述映射
  */
 export const CallResponseStatusDesc: Record<CallResponseStatus, string> = {
-  [CallResponseStatus.TIMEOUT]: '超时未接听',
-  [CallResponseStatus.REJECTED]: '已拒绝',
-  [CallResponseStatus.ACCEPTED]: '已接听',
-  [CallResponseStatus.DROPPED]: '已挂断',
-  [CallResponseStatus.CANCEL]: '已取消'
+  [CallResponseStatus.TIMEOUT]: 'logic2-hooks.callStatus.timeout',
+  [CallResponseStatus.REJECTED]: 'logic2-hooks.callStatus.rejected',
+  [CallResponseStatus.ACCEPTED]: 'logic2-hooks.callStatus.accepted',
+  [CallResponseStatus.DROPPED]: 'logic2-hooks.callStatus.dropped',
+  [CallResponseStatus.CANCEL]: 'logic2-hooks.callStatus.cancel'
 }
 
 /**
@@ -247,5 +248,7 @@ export function getCallResponseStatus(code: number): CallResponseStatus | undefi
  */
 export function getCallResponseStatusDesc(code: number): string {
   const status = getCallResponseStatus(code)
-  return status !== undefined ? CallResponseStatusDesc[status] : '未知状态'
+  return status !== undefined
+    ? useI18nGlobal().t(CallResponseStatusDesc[status])
+    : useI18nGlobal().t('logic2-hooks.callStatus.unknown')
 }

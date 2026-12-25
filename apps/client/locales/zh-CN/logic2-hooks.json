@@ -1,0 +1,149 @@
+{
+  "attachmentSaver": {
+    "notFoundLink": "未找到下载链接",
+    "videoSaved": "视频保存成功",
+    "saveVideoFailed": "保存视频失败",
+    "fileDownloaded": "文件下载成功",
+    "saveFileFailed": "保存文件失败"
+  },
+  "createDom": {
+    "invalidVideo": "无效的视频文件",
+    "videoProcessFailed": "视频处理失败",
+    "unsupportedType": "暂不支持此类型文件"
+  },
+  "imageUtils": {
+    "canvasContextUnavailable": "无法获取 Canvas 上下文",
+    "imageConvertFailed": "图片转换失败",
+    "readImageFailed": "读取图片数据失败",
+    "imageLoadFailed": "图片加载失败",
+    "canvasToBlobFailed": "Canvas 转换为 Blob 失败"
+  },
+  "imRequest": {
+    "updateSuccess": "更新成功",
+    "unknownError": "未知错误"
+  },
+  "pathUtil": {
+    "downloadModelFailed": "下载模型失败: {status} {statusText}",
+    "fileNotFound": "找不到文件",
+    "fileNotExist": "文件不存在, 状态: {status}",
+    "getFileDataFailed": "获取文件数据失败, 状态: {status}"
+  },
+  "renderReply": {
+    "file": "[文件]"
+  },
+  "tauriInvoke": {
+    "commandFailed": "调用 {command} 命令失败"
+  },
+  "tokenManager": {
+    "updateFailed": "更新 token 失败"
+  },
+  "videoThumbnail": {
+    "thumbCompressFailed": "缩略图压缩失败",
+    "thumbLoadFailed": "缩略图加载失败",
+    "thumbNoCanvasContext": "生成视频缩略图失败: 无法获取画布上下文",
+    "thumbCanvasConvertFailed": "生成视频缩略图失败: 画布转换失败",
+    "thumbVideoLoadFailed": "生成视频缩略图失败: 无法加载视频",
+    "thumbGenerateFailed": "生成视频缩略图失败: {error}"
+  },
+  "mapApi": {
+    "invalidCoords": "坐标范围无效"
+  },
+  "tauriCommand": {
+    "saveUserFailed": "保存用户信息失败"
+  },
+  "translate": {
+    "emptyText": "翻译文本不能为空",
+    "failed": "翻译失败",
+    "streamFailed": "流式翻译失败"
+  },
+  "webRtc": {
+    "getDeviceFailed": "获取设备失败!",
+    "noAvailableDevice": "没有可用的设备!",
+    "getLocalStreamFailed": "获取本地媒体流失败，请检查设备!",
+    "rtcConnectFailed": "RTC通讯连接失败!",
+    "noAnswerHangup": "通话无人接听，自动挂断",
+    "partialCleanupFailed": "部分资源清理失败!",
+    "roomNotExist": "房间号不存在，请重新连接！",
+    "cannotOpenCamera": "无法开启摄像头",
+    "deviceNotSupported": "切换设备不存在或不支持，请重新选择！",
+    "switchAudioFailed": "切换音频设备失败！",
+    "flipCameraFailed": "摄像头翻转失败！",
+    "switchVideoFailed": "切换视频设备失败！",
+    "screenShareUnsupported": "当前设备不支持桌面共享功能！",
+    "screenShareFailed": "桌面共享失败，请检查权限设置!",
+    "screenShareEnded": "屏幕共享已结束 ~",
+    "screenShareCancelled": "已取消屏幕共享..."
+  },
+  "useCommon": {
+    "close": "关闭",
+    "fileTooLarge50": "文件大小不能超过50M，请重新选择",
+    "showSessionFailed": "显示会话失败",
+    "maxFilesCount": "一次性只能上传{count}个文件或图片",
+    "fileExceeds500": "文件 {name} 超过500MB"
+  },
+  "useWindow": {
+    "sessionNotReady": "当前会话尚未准备好",
+    "groupCallUnsupported": "群聊暂不支持音视频通话",
+    "cannotGetPeerInfo": "无法获取对方用户信息",
+    "videoCall": "视频通话",
+    "voiceCall": "语音通话"
+  },
+  "useUpload": {
+    "fileTooLarge": "文件大小不能超过{max}MB",
+    "getTokenFailed": "获取上传凭证失败，请重试",
+    "uploadFailed": "文件上传失败，请重试",
+    "getLinkFailed": "获取上传链接失败，请重试",
+    "chunkUploadFailed": "上传分片 {index}/{total} 失败: {status}",
+    "completeChunkFailed": "完成分片上传失败: {status}"
+  },
+  "useMsgInput": {
+    "topic": "话题{n}",
+    "pasteUnsupported": "无法获取当前剪贴板中对于的类型的内容，请使用 ctrl/command + v",
+    "unsupportedType": "暂不支持发送类型消息",
+    "maxFilesCount": "一次性只能上传{count}个文件或图片",
+    "aiComingSoon": "当前ai正在对接，敬请期待",
+    "fileTooLarge500": "文件大小不能超过500MB"
+  },
+  "useVoiceRecordRust": {
+    "recordFailed": "录音失败",
+    "stopFailed": "停止录音失败",
+    "cancelFailed": "取消录音失败",
+    "notLoggedIn": "用户未登录",
+    "saveFailed": "音频保存失败"
+  },
+  "useChatMain": {
+    "imageFilter": "图片",
+    "noCopyContent": "没有可复制的内容",
+    "convertingImage": "正在将 {format} 格式图片转换为 PNG 并复制...",
+    "imageCopied": "图片已复制到剪贴板",
+    "imageConvertedCopied": "图片已转换为 PNG 格式并复制到剪贴板",
+    "selectedTextCopied": "选中文本已复制",
+    "messageCopied": "消息内容已复制",
+    "cannotResolveSession": "无法确定消息所属的会话",
+    "deleteFailed": "删除消息失败",
+    "messageDeleted": "消息已删除"
+  },
+  "useDriver": {
+    "nextBtn": "下一步",
+    "prevBtn": "上一步",
+    "doneBtn": "完成"
+  },
+  "useAvatarUpload": {
+    "imageLoadFailed": "图片加载失败",
+    "sizeExceeded": "图片大小不能超过{limit}KB，当前图片裁剪后大小为{size}KB",
+    "formatUnsupported": "只支持 JPG、PNG、WebP 格式的图片",
+    "uploadFailed": "上传头像失败"
+  },
+  "useImageViewer": {
+    "downloadFailed": "下载失败",
+    "workerUnavailable": "Web Worker 不可用"
+  },
+  "callStatus": {
+    "timeout": "超时未接听",
+    "rejected": "已拒绝",
+    "accepted": "已接听",
+    "dropped": "已挂断",
+    "cancel": "已取消",
+    "unknown": "未知状态"
+  }
+}

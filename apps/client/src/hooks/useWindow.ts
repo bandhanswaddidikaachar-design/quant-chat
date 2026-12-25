@@ -5,6 +5,7 @@ import { UserAttentionType, primaryMonitor, type Monitor } from '@tauri-apps/api
 import { info } from '@tauri-apps/plugin-log'
 import { assign } from 'es-toolkit/compat'
 import { CallTypeEnum, EventEnum, RoomTypeEnum } from '@/enums'
+import { useI18nGlobal } from '@/services/i18n'
 import { useGlobalStore } from '@/stores/global'
 import { isCompatibility, isDesktop, isMac, isWindows, isWindows10 } from '@/utils/PlatformConstants'
 
@@ -451,19 +452,19 @@ export const useWindow = () => {
     try {
       const currentSession = globalStore.currentSession
       if (!currentSession) {
-        window.$message?.warning?.('当前会话尚未准备好')
+        window.$message?.warning?.(useI18nGlobal().t('logic2-hooks.useWindow.sessionNotReady'))
         return
       }
       // 判断是否为群聊，如果是群聊则跳过
       if (currentSession.type === RoomTypeEnum.GROUP) {
-        window.$message.warning('群聊暂不支持音视频通话')
+        window.$message.warning(useI18nGlobal().t('logic2-hooks.useWindow.groupCallUnsupported'))
         return
       }
 
       // 获取当前房间好友的ID（单聊时使用detailId作为remoteUid）
       const remoteUid = currentSession.detailId
       if (!remoteUid) {
-        window.$message.error('无法获取对方用户信息')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.useWindow.cannotGetPeerInfo'))
         return
       }
       await createRtcCallWindow(false, remoteUid, globalStore.currentSessionRoomId, callType)
@@ -485,7 +486,10 @@ export const useWindow = () => {
         ? { width: 850, height: 580, minWidth: 850, minHeight: 580 } // 视频通话尺寸
         : { width: 500, height: 650, minWidth: 500, minHeight: 650 } // 语音通话尺寸
 
-    const type = callType === CallTypeEnum.VIDEO ? '视频通话' : '语音通话'
+    const type =
+      callType === CallTypeEnum.VIDEO
+        ? useI18nGlobal().t('logic2-hooks.useWindow.videoCall')
+        : useI18nGlobal().t('logic2-hooks.useWindow.voiceCall')
     await createWebviewWindow(
       type, // 窗口标题
       'rtcCall', // 窗口标签

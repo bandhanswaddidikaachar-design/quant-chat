@@ -21,7 +21,7 @@ if (!systemNotice.value) {
           systemNotice.value = true
           SysNTF.destroy()
         }}>
-        <p class="text-(12px #13987f)">{t('systemNotification.read')}</p>
+        <p class="text-(12px #0f766e)">{t('systemNotification.read')}</p>
       </NButton>
     )
   })

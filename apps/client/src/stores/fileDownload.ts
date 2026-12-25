@@ -4,6 +4,7 @@ import { sumBy } from 'es-toolkit'
 import { defineStore } from 'pinia'
 import { StoresEnum } from '@/enums'
 import type { FilesMeta } from '@/services/types'
+import { useI18nGlobal } from '@/services/i18n'
 import { useUserStore } from '@/stores/user'
 import { getFilesMeta } from '@/utils/PathUtil'
 import { isMobile } from '../utils/PlatformConstants'
@@ -226,7 +227,12 @@ export const useFileDownloadStore = defineStore(
         // 下载文件
         const response = await fetch(fileUrl)
         if (!response.ok) {
-          throw new Error(`下载失败: ${response.status} ${response.statusText}`)
+          throw new Error(
+            useI18nGlobal().t('fileDownloadStore.requestFailed', {
+              status: response.status,
+              statusText: response.statusText
+            })
+          )
         }
 
         const contentLength = response.headers.get('content-length')
@@ -235,7 +241,7 @@ export const useFileDownloadStore = defineStore(
 
         const reader = response.body?.getReader()
         if (!reader) {
-          throw new Error('无法读取响应流')
+          throw new Error(useI18nGlobal().t('fileDownloadStore.noReadableStream'))
         }
 
         const chunks: Uint8Array[] = []
@@ -283,10 +289,14 @@ export const useFileDownloadStore = defineStore(
         // 更新状态为失败
         updateFileStatus(fileUrl, {
           status: 'failed',
-          error: error instanceof Error ? error.message : '下载失败'
+          error: error instanceof Error ? error.message : useI18nGlobal().t('fileDownloadStore.downloadFailed')
         })
 
-        window.$message?.error(`文件下载失败: ${error instanceof Error ? error.message : '未知错误'}`)
+        window.$message?.error(
+          useI18nGlobal().t('fileDownloadStore.fileDownloadError', {
+            message: error instanceof Error ? error.message : useI18nGlobal().t('fileDownloadStore.unknownError')
+          })
+        )
         return null
       }
     }
@@ -314,7 +324,7 @@ export const useFileDownloadStore = defineStore(
         console.error('保存文件失败:', error)
         updateFileStatus(fileUrl, {
           status: 'failed',
-          error: error instanceof Error ? error.message : '保存失败'
+          error: error instanceof Error ? error.message : useI18nGlobal().t('fileDownloadStore.saveFailed')
         })
         return null
       }

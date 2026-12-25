@@ -13,6 +13,7 @@ import { isMobile } from '@/utils/PlatformConstants'
 import { generateVideoThumbnail } from '@/utils/VideoThumbnail'
 import { useGroupStore } from '../stores/group'
 import { removeTempFile } from '@/utils/TempFileManager'
+import { useI18nGlobal } from '@/services/i18n'
 
 interface MessageStrategy {
   getMsg: (msgInputValue: string, replyValue: any, fileList?: File[]) => any
@@ -74,12 +75,14 @@ abstract class AbstractMessageStrategy implements MessageStrategy {
     options?: { provider?: UploadProviderEnum }
   ): Promise<{ uploadUrl: string; downloadUrl: string }> {
     console.log('Base uploadFile method called with:', path, options)
-    throw new AppException('该消息类型不支持文件上传')
+    const { t } = useI18nGlobal()
+    throw new AppException(t('messageStrategy.uploadNotSupported'))
   }
 
   doUpload(path: string, uploadUrl: string, options?: any): Promise<{ qiniuUrl?: string } | void> {
     console.log('Base doUpload method called with:', path, uploadUrl, options)
-    throw new AppException('该消息类型不支持文件上传')
+    const { t } = useI18nGlobal()
+    throw new AppException(t('messageStrategy.uploadNotSupported'))
   }
 }
 
@@ -126,7 +129,8 @@ class TextMessageStrategyImpl extends AbstractMessageStrategy {
     }
     // 验证消息长度
     if (msg.content.length > 500) {
-      throw new AppException('消息内容超过限制500，请分段发送')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.contentTooLong'))
     }
     return msg
   }
@@ -177,12 +181,14 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
 
     // 检查文件类型
     if (!this.ALLOWED_TYPES.includes(fixedFile.type)) {
-      throw new AppException('仅支持 JPEG、PNG、WebP 格式的图片')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.imageFormatNotSupported'))
     }
 
     // 检查文件大小
     if (fixedFile.size > this.MAX_UPLOAD_SIZE) {
-      throw new AppException('图片大小不能超过2MB', { showError: true })
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.imageTooLarge'), { showError: true })
     }
 
     return fixedFile
@@ -202,7 +208,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
         previewUrl: result.previewUrl!
       }
     } catch (_error) {
-      throw new AppException('图片加载失败')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.imageLoadFailed'))
     }
   }
 
@@ -236,7 +243,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
         size: result.size || 0
       }
     } catch (_error) {
-      throw new AppException('图片加载失败')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.imageLoadFailed'))
     }
   }
 
@@ -308,7 +316,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
         if (error instanceof AppException) {
           throw error
         }
-        throw new AppException('图片预览失败')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.imagePreviewFailed'))
       }
     }
 
@@ -316,12 +325,14 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
     const doc = new DOMParser().parseFromString(msgInputValue, 'text/html')
     const imgElement = doc.getElementById('temp-image')
     if (!imgElement) {
-      throw new AppException('文件不存在')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileNotExist'))
     }
 
     const path = imgElement.getAttribute('data-path')
     if (!path) {
-      throw new AppException('文件不存在')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileNotExist'))
     }
 
     // 标准化路径
@@ -367,7 +378,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
       if (error instanceof AppException) {
         throw error
       }
-      throw new AppException('图片预览失败')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.imagePreviewFailed'))
     }
   }
 
@@ -401,7 +413,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
       return result
     } catch (error) {
       console.error('获取上传链接失败:', error)
-      throw new AppException('获取上传链接失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.getUploadLinkFailed'))
     }
   }
 
@@ -430,7 +443,8 @@ class ImageMessageStrategyImpl extends AbstractMessageStrategy {
       if (error instanceof AppException) {
         throw error
       }
-      throw new AppException('文件上传失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileUploadFailed'))
     }
   }
 
@@ -475,7 +489,8 @@ class LocationMessageStrategyImpl extends AbstractMessageStrategy {
 
       // 验证必要字段
       if (!locationData.latitude || !locationData.longitude || !locationData.address) {
-        throw new AppException('无效的位置数据，缺少必要字段')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.invalidLocationData'))
       }
 
       return {
@@ -494,7 +509,8 @@ class LocationMessageStrategyImpl extends AbstractMessageStrategy {
       }
     } catch (error) {
       if (error instanceof SyntaxError) {
-        throw new AppException('位置数据格式错误，必须是有效的JSON')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.invalidLocationFormat'))
       }
       throw error
     }
@@ -586,7 +602,8 @@ class FileMessageStrategyImpl extends AbstractMessageStrategy {
   private async validateFile(file: File): Promise<File> {
     // 检查文件大小
     if (file.size > this.MAX_UPLOAD_SIZE) {
-      throw new AppException('文件大小不能超过500MB')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileTooLarge'))
     }
     return file
   }
@@ -608,7 +625,8 @@ class FileMessageStrategyImpl extends AbstractMessageStrategy {
       return new File([new Uint8Array(fileData)], fileName, { type: fileType })
     } catch (error) {
       console.error('读取文件失败:', error)
-      throw new AppException('无法读取文件，请检查文件是否存在')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.readFileFailed'))
     }
   }
 
@@ -624,7 +642,8 @@ class FileMessageStrategyImpl extends AbstractMessageStrategy {
       // 尝试从msgInputValue解析文件路径
       const path = parseInnerText(msgInputValue, 'temp-file')
       if (!path) {
-        throw new AppException('请选择要发送的文件')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.selectFile'))
       }
       file = await this.getFileFromPath(path)
     }
@@ -693,7 +712,8 @@ class FileMessageStrategyImpl extends AbstractMessageStrategy {
       return result
     } catch (error) {
       console.error('获取文件上传链接失败:', error)
-      throw new AppException('获取文件上传链接失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.getFileUploadLinkFailed'))
     }
   }
 
@@ -718,7 +738,8 @@ class FileMessageStrategyImpl extends AbstractMessageStrategy {
       if (error instanceof AppException) {
         throw error
       }
-      throw new AppException('文件上传失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileUploadFailed'))
     }
   }
 
@@ -754,7 +775,8 @@ class EmojiMessageStrategyImpl extends AbstractMessageStrategy {
   getMsg(msgInputValue: string, replyValue: any): any {
     // 检查是否是URL
     if (!this.isValidEmojiUrl(msgInputValue)) {
-      throw new AppException('无效的表情包URL')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.invalidEmojiUrl'))
     }
 
     return {
@@ -840,11 +862,13 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
   private async validateVideo(file: File): Promise<File> {
     // 检查文件类型
     if (!this.ALLOWED_TYPES.includes(file.type)) {
-      throw new AppException('仅支持 MP4/MOV/AVI/WMV 格式的视频')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.videoFormatNotSupported'))
     }
     // 检查文件大小
     if (file.size > this.MAX_UPLOAD_SIZE) {
-      throw new AppException('视频大小不能超过50MB')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.videoTooLarge'))
     }
     return file
   }
@@ -890,7 +914,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
     const thumbnail = await generateVideoThumbnail(validatedFile)
     const path = parseInnerText(msgInputValue, 'temp-video')
     if (!path) {
-      throw new AppException('文件不存在')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileNotExist'))
     }
     const normalizedPath = path.replace(/\\/g, '/')
     return {
@@ -915,7 +940,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       // 提取 Blob URL
       const blobUrlMatch = videoFile.match(/src="(blob:[^"]+)"/)
       if (!blobUrlMatch) {
-        throw new AppException('无法提取视频 Blob URL')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.blobUrlExtractFailed'))
       }
       const blobUrl = blobUrlMatch[1]
 
@@ -929,7 +955,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
         return new File([blob], fileName, { type: blob.type || 'video/mp4' })
       } catch (error) {
         console.error('Blob 转换失败:', error)
-        throw new AppException('无法从 Blob URL 创建视频文件')
+        const { t } = useI18nGlobal()
+        throw new AppException(t('messageStrategy.blobVideoCreateFailed'))
       }
     }
 
@@ -947,7 +974,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       })
     } catch (error) {
       console.error('视频文件读取失败:', error)
-      throw new AppException('无法读取视频文件，请检查文件路径是否正确')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.videoReadFailed'))
     }
   }
 
@@ -993,7 +1021,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       return result
     } catch (error) {
       console.error('获取缩略图上传链接失败:', error)
-      throw new AppException('获取缩略图上传链接失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.getThumbnailUploadLinkFailed'))
     }
   }
 
@@ -1032,7 +1061,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       if (error instanceof AppException) {
         throw error
       }
-      throw new AppException('缩略图上传失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.thumbnailUploadFailed'))
     }
   }
 
@@ -1081,12 +1111,14 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       })
       return result
     } catch (_error) {
-      throw new AppException('获取视频上传链接失败')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.getVideoUploadLinkFailed'))
     }
   }
   async doUpload(path: string, uploadUrl: string, options?: any): Promise<{ qiniuUrl?: string } | void> {
     if (isVideoUrl(path)) {
-      throw new AppException('检查是否是有效的视频URL')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.invalidVideoUrl'))
     }
 
     try {
@@ -1100,7 +1132,8 @@ class VideoMessageStrategyImpl extends AbstractMessageStrategy {
       if (error instanceof AppException) {
         throw error
       }
-      throw new AppException('文件上传失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.fileUploadFailed'))
     }
   }
 }
@@ -1114,13 +1147,15 @@ class UnsupportedMessageStrategyImpl extends AbstractMessageStrategy {
     replyValue
     msgInputValue
     fileList
-    throw new AppException('暂不支持该类型消息')
+    const { t } = useI18nGlobal()
+    throw new AppException(t('messageStrategy.unsupportedMessageType'))
   }
 
   buildMessageBody(msg: any, reply: any): any {
     msg
     reply
-    throw new AppException('方法暂未实现')
+    const { t } = useI18nGlobal()
+    throw new AppException(t('messageStrategy.methodNotImplemented'))
   }
 
   buildMessageType(messageId: string, messageBody: any, globalStore: any, userUid: Ref<any>): MessageType {
@@ -1128,7 +1163,8 @@ class UnsupportedMessageStrategyImpl extends AbstractMessageStrategy {
     messageBody
     globalStore
     userUid
-    throw new AppException('方法暂未实现')
+    const { t } = useI18nGlobal()
+    throw new AppException(t('messageStrategy.methodNotImplemented'))
   }
 }
 
@@ -1193,7 +1229,8 @@ class VoiceMessageStrategyImpl extends AbstractMessageStrategy {
       const result = await uploadHook.getUploadAndDownloadUrl(path, uploadOptions)
       return result
     } catch (_error) {
-      throw new AppException('获取语音上传链接失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.getVoiceUploadLinkFailed'))
     }
   }
 
@@ -1209,7 +1246,8 @@ class VoiceMessageStrategyImpl extends AbstractMessageStrategy {
         return { qiniuUrl: result as string }
       }
     } catch (_error) {
-      throw new AppException('语音文件上传失败，请重试')
+      const { t } = useI18nGlobal()
+      throw new AppException(t('messageStrategy.voiceUploadFailed'))
     }
   }
 }

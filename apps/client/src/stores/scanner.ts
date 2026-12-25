@@ -4,6 +4,7 @@ import { appCacheDir } from '@tauri-apps/api/path'
 import { defineStore } from 'pinia'
 import { StoresEnum } from '@/enums'
 import { ErrorType, invokeSilently, invokeWithErrorHandler } from '@/utils/TauriInvokeHandler.ts'
+import { useI18nGlobal } from '@/services/i18n'
 import { getUserDataRootAbsoluteDir } from '@/utils/PathUtil'
 
 type DirectoryScanProgress = {
@@ -114,7 +115,7 @@ export const useScannerStore = defineStore(StoresEnum.SCANNER, () => {
       }
     } catch (error) {
       console.error('初始化扫描器失败:', error)
-      window.$message?.error('初始化扫描器失败')
+      window.$message?.error(useI18nGlobal().t('scannerStore.initFailed'))
     }
   }
 
@@ -137,7 +138,7 @@ export const useScannerStore = defineStore(StoresEnum.SCANNER, () => {
 
   const startScan = async () => {
     if (!currentDirectory.value) {
-      window.$message?.warning('请先选择目录')
+      window.$message?.warning(useI18nGlobal().t('scannerStore.selectDirectoryFirst'))
       return
     }
 
@@ -149,7 +150,7 @@ export const useScannerStore = defineStore(StoresEnum.SCANNER, () => {
 
     // 重置进度
     scanProgress.value = {
-      current_path: '开始扫描...',
+      current_path: useI18nGlobal().t('scannerStore.startingScan'),
       files_processed: 0,
       total_size: 0,
       elapsed_time: 0,
@@ -164,7 +165,7 @@ export const useScannerStore = defineStore(StoresEnum.SCANNER, () => {
           directoryPath: currentDirectory.value
         },
         {
-          customErrorMessage: '获取目录信息失败',
+          customErrorMessage: useI18nGlobal().t('scannerStore.getDirectoryInfoFailed'),
           errorType: ErrorType.Client
         }
       )

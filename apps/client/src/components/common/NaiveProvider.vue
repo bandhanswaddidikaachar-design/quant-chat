@@ -157,10 +157,10 @@ const commonTheme: GlobalThemeOverrides = {
     boxShadowFocus: '0'
   },
   Checkbox: {
-    colorChecked: '#13987f',
-    borderChecked: '1px solid #13987f',
-    borderFocus: '1px solid #13987f',
-    boxShadowFocus: '0 0 0 2px rgba(19, 152, 127, 0.3)'
+    colorChecked: '#0f766e',
+    borderChecked: '1px solid #0f766e',
+    borderFocus: '1px solid #0f766e',
+    boxShadowFocus: '0 0 0 2px rgba(15, 118, 110, 0.3)'
   },
   Tag: {
     borderRadius: '4px'
@@ -168,16 +168,16 @@ const commonTheme: GlobalThemeOverrides = {
   Button: {
     borderRadiusMedium: '10px',
     borderRadiusSmall: '6px',
-    colorPrimary: '#13987f'
+    colorPrimary: '#0f766e'
   },
   Tabs: {
     tabTextColorSegment: '#707070',
     tabPaddingMediumSegment: '4px',
-    tabTextColorActiveLine: '#13987f',
-    tabTextColorHoverLine: '#13987f',
-    tabTextColorActiveBar: '#13987f',
-    tabTextColorHoverBar: '#13987f',
-    barColor: '#13987f'
+    tabTextColorActiveLine: '#0f766e',
+    tabTextColorHoverLine: '#0f766e',
+    tabTextColorActiveBar: '#0f766e',
+    tabTextColorHoverBar: '#0f766e',
+    barColor: '#0f766e'
   },
   Popover: {
     padding: '5px',
@@ -190,39 +190,39 @@ const commonTheme: GlobalThemeOverrides = {
     border: '1px solid #fff'
   },
   Switch: {
-    railColorActive: '#13987f',
-    loadingColor: '#13987f',
-    boxShadowFocus: '0 0 0 2px rgba(19, 152, 127, 0.3)'
+    railColorActive: '#0f766e',
+    loadingColor: '#0f766e',
+    boxShadowFocus: '0 0 0 2px rgba(15, 118, 110, 0.3)'
   },
   Radio: {
-    boxShadowActive: 'inset 0 0 0 1px #13987f',
-    boxShadowFocus: 'inset 0 0 0 1px #13987f,0 0 0 2px rgba(19, 152, 127, 0.3)',
-    boxShadowHover: 'inset 0 0 0 1px #13987f',
-    dotColorActive: '#13987f'
+    boxShadowActive: 'inset 0 0 0 1px #0f766e',
+    boxShadowFocus: 'inset 0 0 0 1px #0f766e,0 0 0 2px rgba(15, 118, 110, 0.3)',
+    boxShadowHover: 'inset 0 0 0 1px #0f766e',
+    dotColorActive: '#0f766e'
   },
   Message: {
-    iconColorSuccess: '#13987f',
-    iconColorLoading: '#13987f',
-    loadingColor: '#13987f',
+    iconColorSuccess: '#0f766e',
+    iconColorLoading: '#0f766e',
+    loadingColor: '#0f766e',
     borderRadius: '8px'
   },
   Slider: {
     handleSize: '12px',
     fontSize: '10px',
     markFontSize: '8px',
-    fillColor: '#13987f',
-    fillColorHover: '#13987f',
+    fillColor: '#0f766e',
+    fillColorHover: '#0f766e',
     indicatorBorderRadius: '8px'
   },
   Notification: {
     borderRadius: '8px'
   },
   Steps: {
-    indicatorBorderColorProcess: '#13987f',
+    indicatorBorderColorProcess: '#0f766e',
     indicatorColorProcess: '#52aea3'
   },
   LoadingBar: {
-    colorLoading: '#13987f'
+    colorLoading: '#0f766e'
   }
 }
 

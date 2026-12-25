@@ -1,3 +1,4 @@
+import { useI18nGlobal } from '@/services/i18n'
 import { formatBytes } from '@/utils/Formatting.ts'
 
 /**
@@ -130,7 +131,7 @@ export const createFileOrVideoDom = (file: File) => {
           try {
             // 1. 先验证文件对象有效性
             if (!(file instanceof File) || file.size === 0) {
-              throw new Error('无效的视频文件')
+              throw new Error(useI18nGlobal().t('logic2-hooks.createDom.invalidVideo'))
             }
             video.src = URL.createObjectURL(file)
             video.dataset.type = 'video'
@@ -145,7 +146,7 @@ export const createFileOrVideoDom = (file: File) => {
             video.onerror = reject
           } catch (error) {
             reject(error)
-            window.$message.error('视频处理失败: ' + error)
+            window.$message.error(useI18nGlobal().t('logic2-hooks.createDom.videoProcessFailed') + ': ' + error)
           }
         } else {
           // 创建Image DOM元素并指定src为canvas的data url
@@ -180,7 +181,7 @@ export const createFileOrVideoDom = (file: File) => {
       })
       .catch((error) => {
         reject(error)
-        window.$message.error('暂不支持此类型文件')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.createDom.unsupportedType'))
       })
   })
 }

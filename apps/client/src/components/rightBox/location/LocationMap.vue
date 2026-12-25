@@ -1,7 +1,7 @@
 <template>
   <div class="relative size-full flex-center flex-col gap-8px" :style="{ height: `${height}px` }">
     <p class="text-(14px [--text-color])">{{ location.latitude.toFixed(6) }}, {{ location.longitude.toFixed(6) }}</p>
-    <a class="text-(12px #13987f) cursor-pointer" @click="openMap">OpenStreetMap</a>
+    <a class="text-(12px #0f766e) cursor-pointer" @click="openMap">OpenStreetMap</a>
   </div>
 </template>
 

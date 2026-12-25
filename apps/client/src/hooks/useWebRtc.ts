@@ -10,6 +10,7 @@ import { WsRequestMsgType, WsResponseMessageType } from '../services/wsType'
 import { isMobile } from '../utils/PlatformConstants'
 import { type DeviceKind, useDevicePermission } from './useDevicePermission'
 import { useMitt } from './useMitt'
+import { useI18nGlobal } from '@/services/i18n'
 import { useTauriListener } from './useTauriListener'
 
 interface RtcMsgVO {
@@ -374,7 +375,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       return true
     } catch (err) {
       if (deviceAccessError.value !== 'permission') {
-        window.$message.error('获取设备失败!')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.getDeviceFailed'))
       }
       error(`获取设备失败: ${err}`)
       // 默认没有设备
@@ -397,7 +398,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
             : false
       }
       if (!constraints.audio && !constraints.video) {
-        window.$message.error('没有可用的设备!')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.noAvailableDevice'))
         // 没有可用设备时自动挂断并关闭窗口
         setTimeout(async () => {
           if (isReceiver) {
@@ -441,7 +442,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
         showPermissionDeniedMessage(kind, err, onPermissionHangup)
         deviceAccessError.value = 'permission'
       } else {
-        window.$message.error('获取本地媒体流失败，请检查设备!')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.getLocalStreamFailed'))
         error(`获取本地媒体流失败，请检查设备! ${err}`)
         await sendRtcCall2VideoCallResponse(2)
       }
@@ -496,7 +497,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
           case 'disconnected':
             info('RTC 连接断开')
             connectionStatus.value = RTCCallStatus.END
-            window.$message.error('RTC通讯连接失败!')
+            window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.rtcConnectFailed'))
             setTimeout(async () => {
               await endCall()
             }, 500)
@@ -511,7 +512,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
           case 'failed':
             connectionStatus.value = RTCCallStatus.ERROR
             info('RTC 连接失败')
-            window.$message.error('RTC通讯连接失败!')
+            window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.rtcConnectFailed'))
             setTimeout(async () => {
               await endCall()
             }, 500)
@@ -566,7 +567,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
         if (deviceAccessError.value === 'permission') {
           return false
         }
-        window.$message.error('获取设备失败!')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.getDeviceFailed'))
         // 获取设备失败时自动关闭窗口
         setTimeout(async () => {
           await handleCallResponse(0)
@@ -584,7 +585,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       // 设置30秒超时定时器
       callTimer.value = setTimeout(() => {
         if (connectionStatus.value === RTCCallStatus.CALLING) {
-          window.$message.warning('通话无人接听，自动挂断')
+          window.$message.warning(useI18nGlobal().t('logic2-hooks.webRtc.noAnswerHangup'))
           endCall()
         }
       }, MAX_TIME_OUT_SECONDS * 1000)
@@ -617,7 +618,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       rtcStatus.value = 'new'
     } catch (err) {
       console.error('开始通话失败:', err)
-      window.$message.error('RTC通讯连接失败!')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.rtcConnectFailed'))
       clear()
       return false
     }
@@ -664,7 +665,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       localStream.value?.getTracks().forEach((track) => track.stop())
       remoteStream.value?.getTracks().forEach((track) => track.stop())
     } catch (error) {
-      window.$message.error('部分资源清理失败!')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.partialCleanupFailed'))
       console.error('清理资源失败:', error)
     } finally {
       // 重置状态
@@ -760,7 +761,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       await peerConnection.value!.setLocalDescription(answer)
 
       if (!roomId) {
-        window.$message.error('房间号不存在，请重新连接！')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.roomNotExist'))
         return false
       }
 
@@ -815,7 +816,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
         // 3. 通知服务器通话已建立
         if (!isReceiver) {
           if (!roomId) {
-            window.$message.error('房间号不存在，请重新连接！')
+            window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.roomNotExist'))
             await endCall()
             return
           }
@@ -894,7 +895,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
           }
         } catch (error) {
           console.error('重新获取视频轨道失败:', error)
-          window.$message.error('无法开启摄像头')
+          window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.cannotOpenCamera'))
         }
       }
     }
@@ -932,11 +933,11 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
           oldAudioTrack && localStream.value.removeTrack(oldAudioTrack)
           localStream.value.addTrack(newAudioTrack)
         } else {
-          window.$message.error('切换设备不存在或不支持，请重新选择！')
+          window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.deviceNotSupported'))
         }
       }
     } catch (error) {
-      window.$message.error('切换音频设备失败！')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.switchAudioFailed'))
       console.error('切换音频设备失败:', error)
     }
   }
@@ -982,7 +983,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       const targetDevice = currentDevice === frontCamera.deviceId ? backCamera : frontCamera
       await switchVideoDevice(targetDevice.deviceId)
     } catch (error) {
-      window.$message.error('摄像头翻转失败！')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.flipCameraFailed'))
       console.error('摄像头翻转失败:', error)
     }
   }
@@ -1017,11 +1018,11 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
           oldVideoTrack && localStream.value.removeTrack(oldVideoTrack)
           localStream.value.addTrack(newVideoTrack)
         } else {
-          window.$message.error('切换设备不存在或不支持，请重新选择！')
+          window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.deviceNotSupported'))
         }
       }
     } catch (error) {
-      window.$message.error('切换视频设备失败！')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.switchVideoFailed'))
       console.error('切换视频设备失败:', error)
     }
   }
@@ -1050,7 +1051,7 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
   const startScreenShare = async () => {
     try {
       if (!navigator?.mediaDevices?.getDisplayMedia) {
-        window.$message.warning('当前设备不支持桌面共享功能！')
+        window.$message.warning(useI18nGlobal().t('logic2-hooks.webRtc.screenShareUnsupported'))
         return
       }
       const screenStream = await navigator.mediaDevices.getDisplayMedia({
@@ -1078,11 +1079,11 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       const newVideoTrack = screenStream.getVideoTracks()[0]
       const oldVideoTrack = localStream.value.getVideoTracks()[0]
       if (!newVideoTrack) {
-        window.$message.error('桌面共享失败，请检查权限设置!')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.screenShareFailed'))
         return
       }
       newVideoTrack.onended = () => {
-        window.$message.warning('屏幕共享已结束 ~')
+        window.$message.warning(useI18nGlobal().t('logic2-hooks.webRtc.screenShareEnded'))
         stopScreenShare()
       }
       peerConnection.value?.getSenders().forEach((sender) => {
@@ -1098,10 +1099,10 @@ export const useWebRtc = (roomId: string, remoteUserId: string, callType: CallTy
       isScreenSharing.value = false
       stopScreenShare()
       if (error?.name === 'NotAllowedError') {
-        window.$message.warning('已取消屏幕共享...')
+        window.$message.warning(useI18nGlobal().t('logic2-hooks.webRtc.screenShareCancelled'))
         return
       }
-      window.$message.error('桌面共享失败，请检查权限设置!')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.webRtc.screenShareFailed'))
     }
   }
 

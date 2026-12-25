@@ -2,6 +2,7 @@ import { ImUrlEnum, TauriCommand, type NotificationTypeEnum } from '@/enums'
 import type { CacheBadgeReq, LoginUserReq, ModifyUserInfoType, RegisterUserReq, UserItem } from '@/services/types'
 import { ErrorType, invokeSilently, invokeWithErrorHandler, invokeWithRetry } from '@/utils/TauriInvokeHandler'
 import { useChatStore } from '../stores/chat'
+import { useI18nGlobal } from '@/services/i18n'
 import { useGroupStore } from '../stores/group'
 
 /**
@@ -494,7 +495,7 @@ export async function updateRoomInfo(body: { id: string; name?: string; avatar?:
   chatStore.updateSession(body.id, body)
   groupStore.updateGroupDetail(body.id, body)
 
-  window.$message.success('更新成功')
+  window.$message.success(useI18nGlobal().t('logic2-hooks.imRequest.updateSuccess'))
 }
 
 export async function updateMyRoomInfo(body: { id: string; myName: string; remark: string }) {
@@ -886,7 +887,7 @@ export async function messageSendStream(
         case 'error':
           if (!isResolved) {
             isResolved = true
-            const errorMsg = error || '未知错误'
+            const errorMsg = error || useI18nGlobal().t('logic2-hooks.imRequest.unknownError')
             callbacks?.onError?.(errorMsg)
             reject(new Error(errorMsg))
           }

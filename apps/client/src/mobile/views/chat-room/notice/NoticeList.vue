@@ -21,8 +21,8 @@
                       </span>
                       <span
                         v-if="item.isTop"
-                        class="text-#13987F rounded-15px px-7px py-5px text-12px"
-                        style="border: 1px solid; border-color: #13987f">
+                        class="text-#0f766e rounded-15px px-7px py-5px text-12px"
+                        style="border: 1px solid; border-color: #0f766e">
                         {{ t('ui-mobile.noticeList.pinned') }}
                       </span>
                     </div>
@@ -33,7 +33,7 @@
 
                     <div class="flex items-center justify-between text-12px">
                       <span class="flex gap-5px text-#717171">{{ formatTimestamp(item.createTime) }}</span>
-                      <span class="text-#13987F">{{ t('ui-mobile.noticeList.readCount', { count: 128 }) }}</span>
+                      <span class="text-#0f766e">{{ t('ui-mobile.noticeList.readCount', { count: 128 }) }}</span>
                     </div>
                   </div>
                 </div>

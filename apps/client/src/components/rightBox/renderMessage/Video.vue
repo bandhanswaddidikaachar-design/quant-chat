@@ -56,7 +56,7 @@
                 cy="22" />
               <circle
                 class="progress-ring-circle progress-ring-fill"
-                stroke="#13987f"
+                stroke="#0f766e"
                 stroke-width="3"
                 fill="transparent"
                 r="18"

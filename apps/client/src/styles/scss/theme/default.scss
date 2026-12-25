@@ -15,11 +15,7 @@
     --border-active-color: #64a29c;
 
     // 右边布局内容背景
-    --right-theme-bg-color: radial-gradient(
-      circle at top left,
-      rgba(255, 209, 255, 0.3) 20%,
-      rgba(130, 193, 187, 0.3) 100%
-    );
+    --right-theme-bg-color: #f7f8fa;
 
     // 聊天框主体样式
     --right-chat-reply-color: #f1f1f1;
@@ -27,7 +23,7 @@
     --right-chat-footer-line-color: rgba(99, 99, 99, 0.1);
 
     // 消息列表样式
-    --msg-active-color: #13987f;
+    --msg-active-color: #0f766e;
     // 群公告消息背景色
     --group-notice-bg: #fff;
 
@@ -55,11 +51,7 @@ html[data-theme='dark'] {
     --border-active-color: #64a29c;
 
     // 右边布局内容背景
-    --right-theme-bg-color: radial-gradient(
-      circle at top left,
-      rgba(255, 209, 255, 0.2) 0%,
-      rgba(130, 193, 187, 0.2) 150%
-    );
+    --right-theme-bg-color: #161616;
 
     // 聊天框主体样式
     --right-chat-reply-color: #666;
@@ -67,7 +59,7 @@ html[data-theme='dark'] {
     --right-chat-footer-line-color: #555;
 
     // 消息列表样式
-    --msg-active-color: rgba(19, 152, 127, 0.4);
+    --msg-active-color: rgba(15, 118, 110, 0.4);
     // 群公告消息背景色
     --group-notice-bg: rgba(133, 133, 133, 0.2);
 

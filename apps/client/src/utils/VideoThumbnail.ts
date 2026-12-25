@@ -3,6 +3,7 @@ import { appCacheDir, join } from '@tauri-apps/api/path'
 import { BaseDirectory, writeFile } from '@tauri-apps/plugin-fs'
 import { AppException } from '@/common/exception'
 import { isMobile } from '@/utils/PlatformConstants'
+import { useI18nGlobal } from '@/services/i18n'
 import { removeTempFile } from '@/utils/TempFileManager'
 
 // 压缩缩略图至给定尺寸与质量，保持比例，返回压缩后的 File
@@ -42,7 +43,7 @@ const compressThumbnail = async (
           if (blob) {
             resolve(new File([blob], file.name, { type: 'image/jpeg' }))
           } else {
-            reject(new AppException('缩略图压缩失败'))
+            reject(new AppException(useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbCompressFailed')))
           }
         },
         'image/jpeg',
@@ -51,7 +52,7 @@ const compressThumbnail = async (
     }
 
     img.onerror = () => {
-      reject(new AppException('缩略图加载失败'))
+      reject(new AppException(useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbLoadFailed')))
     }
 
     img.src = URL.createObjectURL(file)
@@ -75,7 +76,7 @@ const getLocalVideoThumbnail = async (file: File) => {
         canvas.height = video.videoHeight
         const ctx = canvas.getContext('2d')
         if (!ctx) {
-          reject(new AppException('生成视频缩略图失败: 无法获取画布上下文'))
+          reject(new AppException(useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbNoCanvasContext')))
           return
         }
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
@@ -84,14 +85,15 @@ const getLocalVideoThumbnail = async (file: File) => {
             if (blobResult) {
               resolve(blobResult)
             } else {
-              reject(new AppException('生成视频缩略图失败: 画布转换失败'))
+              reject(new AppException(useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbCanvasConvertFailed')))
             }
           },
           'image/jpeg',
           0.8
         )
       }
-      video.onerror = () => reject(new AppException('生成视频缩略图失败: 无法加载视频'))
+      video.onerror = () =>
+        reject(new AppException(useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbVideoLoadFailed')))
     })
 
     const fallbackFile = new File([blob], 'thumbnail.jpg', { type: 'image/jpeg' })
@@ -140,6 +142,8 @@ export const generateVideoThumbnail = async (file: File): Promise<File> => {
     if (isMobile() || String(error).includes('Command get_video_thumbnail not found')) {
       return await getLocalVideoThumbnail(file)
     }
-    throw new AppException(`生成视频缩略图失败: ${error}`)
+    throw new AppException(
+      useI18nGlobal().t('logic2-hooks.videoThumbnail.thumbGenerateFailed', { error: String(error) })
+    )
   }
 }

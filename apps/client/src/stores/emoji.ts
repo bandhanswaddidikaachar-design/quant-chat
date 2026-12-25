@@ -9,6 +9,7 @@ import { useUserStore } from '@/stores/user'
 import * as imRequestUtils from '@/utils/ImRequestUtils'
 import { detectRemoteFileType, getUserEmojiDir } from '@/utils/PathUtil'
 import { md5FromString } from '@/utils/Md5Util'
+import { useI18nGlobal } from '@/services/i18n'
 import { isMobile } from '@/utils/PlatformConstants'
 
 export const useEmojiStore = defineStore(StoresEnum.EMOJI, () => {
@@ -54,7 +55,7 @@ export const useEmojiStore = defineStore(StoresEnum.EMOJI, () => {
     if (!worker) {
       const response = await fetch(url)
       if (!response.ok) {
-        throw new Error(`下载表情失败: ${response.status} ${response.statusText}`)
+        throw new Error(`Failed to download emoji: ${response.status} ${response.statusText}`)
       }
       return new Uint8Array(await response.arrayBuffer())
     }
@@ -67,7 +68,7 @@ export const useEmojiStore = defineStore(StoresEnum.EMOJI, () => {
         if (data.success && data.buffer) {
           resolve(new Uint8Array(data.buffer))
         } else {
-          reject(new Error(data.error || '下载表情失败'))
+          reject(new Error(data.error || 'Failed to download emoji'))
         }
       }
       const handleError = (event: ErrorEvent) => {
@@ -193,7 +194,7 @@ export const useEmojiStore = defineStore(StoresEnum.EMOJI, () => {
     if (!uid || !emojiUrl) return
     imRequestUtils.addEmoji({ expressionUrl: emojiUrl }).then((res) => {
       if (res) {
-        window.$message.success('添加表情成功')
+        window.$message.success(useI18nGlobal().t('emojiStore.addSuccess'))
       }
     })
     await getEmojiList()

@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { useI18nGlobal } from '@/services/i18n'
 import { AppException, ErrorType } from '@/common/exception'
 
 /**
@@ -38,7 +39,7 @@ export async function invokeWithErrorHandler<T = any>(
       } else if (error instanceof Error) {
         errorMessage = error.message
       } else {
-        errorMessage = `调用 ${command} 命令失败`
+        errorMessage = useI18nGlobal().t('logic2-hooks.tauriInvoke.commandFailed', { command })
       }
     }
 

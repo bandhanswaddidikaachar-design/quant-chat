@@ -1,3 +1,4 @@
+import { useI18nGlobal } from '@/services/i18n'
 import { UploadSceneEnum } from '@/enums'
 import { UploadProviderEnum, useUpload } from './useUpload'
 
@@ -40,7 +41,7 @@ export const useAvatarUpload = (options: AvatarUploadOptions = {}) => {
         })
       }
       img.onerror = () => {
-        window.$message.error('图片加载失败')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.useAvatarUpload.imageLoadFailed'))
         URL.revokeObjectURL(url)
       }
       img.src = url
@@ -60,7 +61,12 @@ export const useAvatarUpload = (options: AvatarUploadOptions = {}) => {
 
       // 检查裁剪后的文件大小
       if (file.size > sizeLimit * 1024) {
-        window.$message.error(`图片大小不能超过${sizeLimit}KB，当前图片裁剪后大小为${Math.round(file.size / 1024)}KB`)
+        window.$message.error(
+          useI18nGlobal().t('logic2-hooks.useAvatarUpload.sizeExceeded', {
+            limit: sizeLimit,
+            size: Math.round(file.size / 1024)
+          })
+        )
         // 结束加载状态
         cropperRef.value?.finishLoading()
         return
@@ -69,7 +75,7 @@ export const useAvatarUpload = (options: AvatarUploadOptions = {}) => {
       // 先设置图片URL，等待图片加载完成后再显示裁剪窗口
       const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
       if (!allowedTypes.includes(file.type)) {
-        window.$message.error('只支持 JPG、PNG、WebP 格式的图片')
+        window.$message.error(useI18nGlobal().t('logic2-hooks.useAvatarUpload.formatUnsupported'))
         // 结束加载状态
         cropperRef.value?.finishLoading()
         return
@@ -108,7 +114,7 @@ export const useAvatarUpload = (options: AvatarUploadOptions = {}) => {
       showCropper.value = false
     } catch (error) {
       console.error('上传头像失败:', error)
-      window.$message.error('上传头像失败')
+      window.$message.error(useI18nGlobal().t('logic2-hooks.useAvatarUpload.uploadFailed'))
       // 发生错误时也需要结束加载状态
       cropperRef.value?.finishLoading()
     }
