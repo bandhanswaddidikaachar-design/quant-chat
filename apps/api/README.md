@@ -52,8 +52,30 @@ The user types it as the "email code" on HuLa's signup screen. No mail is sent. 
 - Sync returns at most the newest 2000 messages from the last 14 days, across all chats.
 - Groups are capped at 100 members. Each group message makes one Durable Object call per member, so large groups use up the free request quota quickly. Not load tested. Uploads are capped at 25 MB each and 200 MB per user per day.
 - Media URLs are unguessable capability URLs: anyone holding a URL can read that file.
-- Recall removes the text from the message and from replies quoting it. It does not delete an uploaded file, and forwarded copies stay.
+- Recall removes the text from the message and from replies quoting it. It does not delete an uploaded file. Forwarded copies stay, including the text preview inside a forwarded "chat history" message.
 - Announcements are not pushed live; they appear when the screen loads.
 - Calls get a STUN server only. There is no TURN and no call signalling.
-- Not implemented yet: Moments, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events, report/block.
+- Not implemented yet: Moments, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
+
+## Safety routes
+
+HuLa has a screen only for the shield switch. Report, block list and account deletion need client screens.
+
+| Route | Body |
+|---|---|
+| `PUT` / `DELETE im/user/black` | `{uid}` block, unblock |
+| `GET im/user/black/list` | |
+| `POST im/report` | `{targetType: "message"\|"user"\|"group", targetId, reason}` |
+| `POST im/user/deleteAccount` | `{password}` |
+| `POST admin/reports` | `{status?}` 0 open, 1 actioned, 2 dismissed |
+| `POST admin/report/resolve` | `{id, status}` |
+| `POST admin/message/remove` | `{msgId}` hides it for everyone and takes its file offline |
+| `POST admin/file/remove` | `{url}` |
+| `POST admin/group/remove` | `{roomId}` |
+| `POST admin/user` | `{uid, disabled}` |
+| `POST admin/user/delete` | `{uid}` |
+
+Originals of removed content are kept in `removed_content` and under `_removed/` in R2.
+Account deletion keeps delivered messages (shown as "Deleted user"), reports and uploaded files other than the avatar.
+How long to keep any of these is a legal decision that is still open.
 - Access tokens last 24 hours; every request and socket connect also checks that the session is not revoked.

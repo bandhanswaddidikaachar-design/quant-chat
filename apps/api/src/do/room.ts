@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { userStub, type Env } from "../env";
+import { blockedBetween } from "../safety";
 import { marksFor, MESSAGE_SELECT, TYPE, wire, type MessageRow } from "../messages";
 
 const RECALL_WINDOW_MS = 2 * 60 * 1000;
@@ -60,6 +61,7 @@ export class RoomDO extends DurableObject<Env> {
           .bind(input.uid, peer?.user_id ?? 0)
           .first();
         if (!friend) return no(403, "You are not friends");
+        if (await blockedBetween(this.env.DB, input.uid, peer!.user_id)) return no(403, "Message not delivered: this chat is blocked");
       }
 
       // A retry of the same client message id returns the stored message.
@@ -124,18 +126,30 @@ export class RoomDO extends DurableObject<Env> {
         if (row.sender_id !== uid) return no(403, "You cannot recall this message");
         if (Date.now() - row.created_at > RECALL_WINDOW_MS) return no(403, "The recall time limit has passed");
       }
-      await this.env.DB.batch([
-        this.env.DB.prepare("UPDATE messages SET type = ?, body = '{}', recalled_by = ? WHERE id = ?").bind(TYPE.recalled, uid, msgId),
-        // Replies keep a copy of the quoted text.
-        this.env.DB.prepare(
-          "UPDATE messages SET body = json_set(body, '$.reply.body', '') WHERE room_id = ? AND json_extract(body, '$.replyMsgId') = ?",
-        ).bind(roomId, String(msgId)),
-        this.env.DB.prepare("DELETE FROM marks WHERE msg_id = ?").bind(msgId),
-      ]);
-      const data = { msgId: String(msgId), roomId: String(roomId), recallUid: String(uid) };
-      await this.fanOut(room.list, (m) => userStub(this.env, m.user_id).recall(msgId, data));
+      await this.redact(roomId, msgId, uid, room.list);
       return { ok: true, data: null };
     });
+  }
+
+  /** Operator takedown, stored as recalled by user 0. */
+  remove(roomId: number, msgId: number): Promise<void> {
+    return this.serialise(async () => {
+      const room = await this.members(roomId);
+      await this.redact(roomId, msgId, 0, room?.list ?? []);
+    });
+  }
+
+  private async redact(roomId: number, msgId: number, by: number, members: Member[]): Promise<void> {
+    await this.env.DB.batch([
+      this.env.DB.prepare("UPDATE messages SET type = ?, body = '{}', recalled_by = ? WHERE id = ?").bind(TYPE.recalled, by, msgId),
+      // Replies keep a copy of the quoted text.
+      this.env.DB.prepare(
+        "UPDATE messages SET body = json_set(body, '$.reply.body', '') WHERE room_id = ? AND json_extract(body, '$.replyMsgId') = ?",
+      ).bind(roomId, String(msgId)),
+      this.env.DB.prepare("DELETE FROM marks WHERE msg_id = ?").bind(msgId),
+    ]);
+    const data = { msgId: String(msgId), roomId: String(roomId), recallUid: String(by) };
+    await this.fanOut(members, (m) => userStub(this.env, m.user_id).recall(msgId, data));
   }
 
   mark(uid: number, roomId: number, msgId: number, markType: number, actType: number): Promise<RoomResult<null>> {

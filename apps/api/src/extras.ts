@@ -1,7 +1,7 @@
 /** Reactions, group announcements, saved stickers and forwarding. */
 import { limit, type AuthedCtx } from "./context";
 import { randomHex } from "./crypto";
-import { roomStub } from "./env";
+import { roomStub, userStub } from "./env";
 import { membership } from "./groups";
 import { ApiError, bad, bool, id, idList, str, type Input } from "./http";
 import { MESSAGE_SELECT, preview, TYPE, type MessageRow } from "./messages";
@@ -126,6 +126,7 @@ export async function deleteEmoji(c: AuthedCtx) {
 
 const MERGED = 9;
 const FORWARD_MAX = 30;
+const FANOUT_PER_MINUTE = 1000;
 
 /** type 1 forwards each message on its own; type 2 sends one "chat history" message. */
 export async function forward(c: AuthedCtx) {
@@ -164,6 +165,14 @@ export async function forward(c: AuthedCtx) {
           },
         ];
   if (outgoing.some((m) => m.type === TYPE.recalled)) bad("Cannot forward this message");
+
+  // Budget by deliveries, not requests: one forward can reach many people many times.
+  const members = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE room_id IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(roomIds))
+    .first<{ n: number }>();
+  if (!(await userStub(c.env, me).hit("forward-fanout", FANOUT_PER_MINUTE, 60_000, members!.n * outgoing.length))) {
+    throw new ApiError(429, "Too many messages to forward at once, try again later");
+  }
 
   for (const roomId of roomIds) {
     for (const message of outgoing) {

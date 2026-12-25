@@ -35,7 +35,10 @@ export async function handleUpload(env: Env, request: Request, token: string): P
   const length = Number(request.headers.get("content-length"));
   if (!request.body || !Number.isSafeInteger(length) || length <= 0) return new Response("Content-Length required", { status: 411 });
   if (length > MAX_UPLOAD_BYTES) return new Response("File too large", { status: 413 });
-  if (await env.MEDIA.head(grant.key)) return new Response("Already uploaded", { status: 409 });
+  // The second check stops a still-valid link from restoring a file the operator took down.
+  if ((await env.MEDIA.head(grant.key)) || (await env.MEDIA.head(`_removed/${grant.key}`))) {
+    return new Response("Already uploaded", { status: 409 });
+  }
   if (!(await userStub(env, grant.uid).hit("upload-bytes", DAILY_BYTES, 24 * 3600_000, length))) {
     return new Response("Daily upload limit reached", { status: 429 });
   }
@@ -46,6 +49,7 @@ export async function handleUpload(env: Env, request: Request, token: string): P
 
 /** Files are addressed by a 128-bit random key; the URL is the capability. */
 export async function handleDownload(env: Env, request: Request, key: string): Promise<Response> {
+  if (key.startsWith("_removed/")) return new Response("Not found", { status: 404 });
   const object = await env.MEDIA.get(key, { range: request.headers, onlyIf: request.headers });
   if (!object) return new Response("Not found", { status: 404 });
   const type = object.httpMetadata?.contentType ?? "";

@@ -3,6 +3,7 @@ import { limit, type AuthedCtx } from "./context";
 import { roomStub } from "./env";
 import { ApiError, bad, bool, id, idList, str } from "./http";
 import { marksFor, MESSAGE_SELECT, preview, validateBody, wire, type MessageRow } from "./messages";
+import { setBlock } from "./safety";
 
 const SYNC_WINDOW_MS = 14 * 24 * 3600 * 1000;
 const SYNC_MAX = 2000;
@@ -194,7 +195,18 @@ export async function deleteSession(c: AuthedCtx) {
 
 export const setTop = (c: AuthedCtx) => setFlag(c, "top", bool(c.input.top) ? 1 : 0);
 export const setHide = (c: AuthedCtx) => setFlag(c, "hide", bool(c.input.hide) ? 1 : 0);
-export const setShield = (c: AuthedCtx) => setFlag(c, "shield", bool(c.input.state) ? 1 : 0);
+/** In a direct chat, "shield" blocks the other person. */
+export async function setShield(c: AuthedCtx) {
+  const on = bool(c.input.state);
+  await setFlag(c, "shield", on ? 1 : 0);
+  const peer = await c.env.DB.prepare(
+    "SELECT m.user_id FROM members m JOIN rooms r ON r.id = m.room_id WHERE r.id = ? AND r.type = 2 AND m.user_id <> ?",
+  )
+    .bind(id(c.input.roomId, "roomId"), c.session.uid)
+    .first<{ user_id: number }>();
+  if (peer) await setBlock(c.env, c.session.uid, peer.user_id, on);
+  return true;
+}
 export const setNotification = (c: AuthedCtx) => {
   const type = Number(c.input.type);
   if (![0, 1, 4].includes(type)) bad("Invalid type");
