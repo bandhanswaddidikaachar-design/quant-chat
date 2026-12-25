@@ -156,9 +156,12 @@ export async function loadLanguage(lang: Locale) {
 /**
  * Ensure that pinia is initialized first.
  */
+/** Resolves once the first locale is loaded. Mount after it, or t() in setup() returns raw keys */
+export let i18nReady: Promise<unknown> = Promise.resolve()
+
 export const setupI18n = (app: App) => {
   const settingStore = useSettingStore()
 
-  loadLanguage(settingStore.page.lang ?? 'en')
+  i18nReady = loadLanguage(settingStore.page.lang ?? 'en')
   app.use(i18n)
 }
