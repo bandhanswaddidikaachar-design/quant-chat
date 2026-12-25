@@ -299,7 +299,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MessageStatusEnum, MittEnum, MsgEnum, ThemeEnum } from '@/enums'
+import { MessageStatusEnum, MittEnum, MsgEnum, ThemeEnum, RoomTypeEnum } from '@/enums'
 import { chatMainInjectionKey, useChatMain } from '@/hooks/useChatMain'
 import { useMitt } from '@/hooks/useMitt'
 import { usePopover } from '@/hooks/usePopover'
@@ -405,7 +405,11 @@ const getAvatarSrc = computed(() => (uid: string) => {
   if (isMe.value && isCurrentUser) {
     return AvatarUtils.getAvatarUrl(userStore.userInfo!.avatar as string)
   }
-  const resolvedAvatar = storeUser?.avatar || (uid === props.fromUser.uid ? props.message.fromUser.avatar : '')
+  // In a direct chat the session carries the peer's avatar, even before any profile is loaded (e.g. after a reload)
+  const session = globalStore.currentSession
+  const peerAvatar = session?.type === RoomTypeEnum.SINGLE && session.detailId === uid ? session.avatar : ''
+  const resolvedAvatar =
+    storeUser?.avatar || (uid === props.fromUser.uid ? props.message.fromUser.avatar : '') || peerAvatar
   return AvatarUtils.getAvatarUrl(resolvedAvatar as string)
 })
 

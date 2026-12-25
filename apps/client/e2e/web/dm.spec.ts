@@ -103,6 +103,7 @@ test('two users sign up, chat both ways and keep history', async ({ browser, req
   await befriend(request)
   await signIn(a, alice)
   await signIn(b, bob)
+  await expect(a.getByText('China')).toHaveCount(0)
   await shot(a, '1-chat-list')
 
   await openChat(a, bob)
@@ -123,6 +124,15 @@ test('two users sign up, chat both ways and keep history', async ({ browser, req
   await openChat(b, alice)
   await sees(b, first)
   await sees(b, reply)
+  // Both avatars are real images, not the placeholder, although the reload emptied the profile cache.
+  await expect(async () => {
+    const sources = await b.locator('.n-avatar img').filter({ visible: true }).evaluateAll((images) =>
+      images.map((image) => image.getAttribute('src') ?? '')
+    )
+    expect(sources).toHaveLength(2)
+    for (const source of sources) expect(source).toMatch(/\/avatar\/\d{3}\.webp$/)
+  }).toPass()
+  await shot(b, '3b-bob-after-reload')
 
   // A new browser gets the history from the server.
   const again = await openPage(browser, 'alice-2')

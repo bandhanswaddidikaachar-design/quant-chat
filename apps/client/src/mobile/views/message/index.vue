@@ -35,13 +35,7 @@
                   class="text-(16px [--text-color])">
                   {{ userStore.userInfo?.name ? userStore.userInfo.name : t('mobile_home.noname') }}
                 </p>
-                <p class="text-(10px [--text-color])">
-                  {{
-                    userStore.userInfo?.uid
-                      ? groupStore.getUserInfo(userStore.userInfo!.uid)?.locPlace || t('mobile_home.china')
-                      : t('mobile_home.china')
-                  }}
-                </p>
+                <p v-if="selfLocPlace" class="text-(10px [--text-color])">{{ selfLocPlace }}</p>
               </n-flex>
             </n-flex>
           </template>
@@ -566,6 +560,10 @@ const addIconHandler = {
   }
 }
 
+const selfLocPlace = computed(() => {
+  const uid = userStore.userInfo?.uid
+  return uid ? groupStore.getUserInfo(uid)?.locPlace : ''
+})
 const router = useRouter()
 const { handleMsgClick, handleMsgDelete } = useMessage()
 

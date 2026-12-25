@@ -1,5 +1,5 @@
 <template>
-  <MobileScaffold>
+  <MobileScaffold :background="false">
     <template #header>
       <HeaderBar
         ref="headerBar"
