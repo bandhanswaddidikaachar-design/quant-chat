@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { callFrame, callTimeout } from "../calls";
 import { userStub, type Env } from "../env";
+import { describeError } from "../log";
 import { blockedBetween } from "../safety";
 import { marksFor, MESSAGE_SELECT, TYPE, wire, type MessageRow } from "../messages";
 
@@ -190,7 +191,7 @@ export class RoomDO extends DurableObject<Env> {
   private async fanOut(members: Member[], call: (m: Member) => Promise<unknown>): Promise<void> {
     for (let i = 0; i < members.length; i += 50) {
       const results = await Promise.allSettled(members.slice(i, i + 50).map(call));
-      for (const r of results) if (r.status === "rejected") console.error("fan-out failed", r.reason);
+      for (const r of results) if (r.status === "rejected") console.error(JSON.stringify({ event: "fan-out-failed", ...describeError(r.reason) }));
     }
   }
 }

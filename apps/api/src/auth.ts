@@ -100,7 +100,10 @@ export async function resetPassword(c: Ctx) {
     .bind(hash, address)
     .first<{ id: number }>();
   if (user) {
-    await c.env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ?").bind(Date.now(), user.id).run();
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ?").bind(Date.now(), user.id),
+      c.env.DB.prepare("UPDATE agent_grants SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL").bind(Date.now(), user.id),
+    ]);
     await userStub(c.env, user.id).disconnect();
   }
   return true;

@@ -37,6 +37,7 @@ Keep that file outside the repository.
 Change bindings in both.
 
 Logs, backup, restore, report review and load testing: [docs/operations.md](docs/operations.md).
+Assistant access (Quanti AI): [docs/agent-api.md](docs/agent-api.md).
 
 ## Signup
 

@@ -13,9 +13,18 @@ export const bad = (msg: string): never => {
   throw new ApiError(400, msg);
 };
 
+/** The envelope code of a reply, so the request log does not have to parse the body again. */
+export const replyCodes = new WeakMap<Response, number>();
+
+const envelope = (success: boolean, code: number, msg: string, data: unknown): Response => {
+  const response = Response.json({ success, code, msg, data });
+  replyCodes.set(response, code);
+  return response;
+};
+
 // HuLa reads `code` from the body (406 = refresh the token, 401 = log in again), so HTTP status stays 200.
-export const ok = (data: unknown = null): Response => Response.json({ success: true, code: 200, msg: "ok", data });
-export const fail = (code: number, msg: string): Response => Response.json({ success: false, code, msg, data: null });
+export const ok = (data: unknown = null): Response => envelope(true, 200, "ok", data);
+export const fail = (code: number, msg: string): Response => envelope(false, code, msg, null);
 
 export type Input = Record<string, unknown>;
 

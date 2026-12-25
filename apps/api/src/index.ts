@@ -1,4 +1,5 @@
 /** QuantChat API Worker, speaking the HuLa client's wire contract. */
+import * as agent from "./agent";
 import * as auth from "./auth";
 import * as chat from "./chat";
 import type { AuthedCtx, Ctx } from "./context";
@@ -8,7 +9,7 @@ import * as extras from "./extras";
 import * as feeds from "./feeds";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
-import { logRequest, routeName } from "./log";
+import { describeError, logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
 import * as safety from "./safety";
 import * as users from "./users";
@@ -47,6 +48,14 @@ const admin: Record<string, Public> = {
   "POST admin/comment/remove": safety.adminRemoveComment,
 };
 
+/** For an assistant holding a token the user granted. See docs/agent-api.md. */
+const agentRoutes: Record<string, (c: agent.AgentCtx) => unknown> = {
+  "GET agent/chats": agent.chats,
+  "GET agent/messages": agent.messages,
+  "POST agent/send/propose": agent.propose,
+  "GET agent/action": agent.actionStatus,
+};
+
 const empty: Authed = () => [];
 
 const authed: Record<string, Authed> = {
@@ -64,6 +73,13 @@ const authed: Record<string, Authed> = {
   "GET system/anyTenant/storage/provider": () => ({ provider: "minio" }),
   "GET system/anyTenant/ossToken": uploadToken,
   "GET system/model/list": empty,
+
+  "POST im/agent/grant": agent.grant,
+  "GET im/agent/grants": agent.grants,
+  "DELETE im/agent/grant": agent.revoke,
+  "GET im/agent/actions": agent.pending,
+  "POST im/agent/action/confirm": agent.confirm,
+  "POST im/agent/action/reject": agent.reject,
 
   "PUT im/user/black": safety.block,
   "DELETE im/user/black": safety.unblock,
@@ -184,7 +200,7 @@ export default {
     if (request.method === "OPTIONS") return preflight(request);
     const started = Date.now();
     const response = await handle(request, env);
-    await logRequest(request, response, Date.now() - started);
+    logRequest(request, response, Date.now() - started);
     return withCors(request, response);
   },
 } satisfies ExportedHandler<Env>;
@@ -207,6 +223,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
       await auth.requireAdmin(env, ip, request.headers.get("x-admin-token") ?? "");
       return ok(await admin[route](await base()));
     }
+    if (Object.hasOwn(agentRoutes, route)) {
+      const context = await agent.authenticateAgent(await base(), request.headers.get("authorization") ?? "");
+      return ok(await agentRoutes[route](context));
+    }
     if (Object.hasOwn(authed, route)) {
       const session = await auth.authenticate(env, request.headers.get("token") ?? "");
       return ok(await authed[route]({ ...(await base()), session }));
@@ -214,7 +234,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return fail(404, "Not implemented");
   } catch (error) {
     if (error instanceof ApiError) return fail(error.code, error.message);
-    console.error(JSON.stringify({ event: "exception", route: routeName(request), error: String(error), stack: (error as Error)?.stack }));
+    console.error(JSON.stringify({ event: "exception", route: routeName(request), ...describeError(error) }));
     return fail(500, "Server error");
   }
 }
