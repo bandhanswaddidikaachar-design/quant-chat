@@ -38,6 +38,7 @@ Change bindings in both.
 
 Logs, backup, restore, report review and load testing: [docs/operations.md](docs/operations.md).
 Assistant access (Quanti AI): [docs/agent-api.md](docs/agent-api.md).
+Channels and Official Accounts: [docs/channels-api.md](docs/channels-api.md).
 
 ## Signup
 
