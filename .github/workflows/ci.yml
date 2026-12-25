@@ -219,7 +219,7 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x src-tauri/gen/android/gradlew
-          pnpm tauri android build --debug --apk --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
+          pnpm tauri android build --debug --apk true --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: quantchat-android-debug-apk
