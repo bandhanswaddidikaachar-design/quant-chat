@@ -157,6 +157,8 @@ export class RoomDO extends DurableObject<Env> {
       const room = await this.members(roomId);
       const me = room?.list.find((m) => m.user_id === uid);
       if (!room || !me) return no(403, "You are not in this chat");
+      const peer = room.type === 2 ? room.list.find((m) => m.user_id !== uid) : undefined;
+      if (peer && (await blockedBetween(this.env.DB, uid, peer.user_id))) return no(403, "This chat is blocked");
       const row = await this.load(msgId);
       if (!row || row.room_id !== roomId || row.id <= me.join_msg_id || row.recalled_by !== null) {
         return no(404, "Message not found");
