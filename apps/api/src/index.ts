@@ -8,6 +8,7 @@ import * as extras from "./extras";
 import * as feeds from "./feeds";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
+import { logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
 import * as safety from "./safety";
 import * as users from "./users";
@@ -181,7 +182,10 @@ async function websocket(request: Request, env: Env, url: URL): Promise<Response
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === "OPTIONS") return preflight(request);
-    return withCors(request, await handle(request, env));
+    const started = Date.now();
+    const response = await handle(request, env);
+    await logRequest(request, response, Date.now() - started);
+    return withCors(request, response);
   },
 } satisfies ExportedHandler<Env>;
 
@@ -210,7 +214,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     return fail(404, "Not implemented");
   } catch (error) {
     if (error instanceof ApiError) return fail(error.code, error.message);
-    console.error(request.method, path.split("/").slice(0, 2).join("/"), error);
+    console.error(JSON.stringify({ event: "exception", route: routeName(request), error: String(error), stack: (error as Error)?.stack }));
     return fail(500, "Server error");
   }
 }

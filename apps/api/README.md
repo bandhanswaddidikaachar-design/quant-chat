@@ -36,6 +36,8 @@ Keep that file outside the repository.
 `cloudflare.config.ts` is what gets deployed. `wrangler.jsonc` is used by tests and `wrangler dev`.
 Change bindings in both.
 
+Logs, backup, restore, report review and load testing: [docs/operations.md](docs/operations.md).
+
 ## Signup
 
 Invite-only. The operator creates a six-character code for an email address:
