@@ -29,6 +29,19 @@ export const useGroupStore = defineStore(
     const userListMap = reactive<Record<string, UserItem[]>>({})
     const memberOrderCounters = reactive<Record<string, number>>({})
     const onlineCountMap = reactive<Record<string, number>>({})
+    /** Friends, search results and request senders: people outside any loaded group */
+    const profileMap = reactive<Record<string, UserItem>>({})
+
+    const cacheProfiles = (users: Array<Partial<UserItem> & { uid: string }>) => {
+      for (const user of users) {
+        profileMap[user.uid] = { ...profileMap[user.uid], ...user } as UserItem
+      }
+    }
+
+    const loadProfiles = async (uids: string[]) => {
+      const missing = [...new Set(uids.filter((uid) => uid && !profileMap[uid]))]
+      if (missing.length) cacheProfiles(await ImRequestUtils.getUserByIds(missing))
+    }
 
     const getRoleSortWeight = (roleId?: number) => {
       switch (roleId) {
@@ -222,7 +235,7 @@ export const useGroupStore = defineStore(
         }
       }
 
-      return allUserMap.value.get(uid)
+      return allUserMap.value.get(uid) ?? profileMap[uid]
     })
 
     const userDisplayNameMap = computed(() => {
@@ -554,6 +567,8 @@ export const useGroupStore = defineStore(
      * @returns 是否成功更新
      */
     const updateUserItem = (uid: string, updates: Partial<UserItem>, roomId: string | 'all' = 'all'): boolean => {
+      if (roomId === 'all' && profileMap[uid]) Object.assign(profileMap[uid], updates)
+
       if (!uid || typeof uid !== 'string') {
         console.warn('[updateUserItem] invalid uid:', uid)
         return false
@@ -820,6 +835,9 @@ export const useGroupStore = defineStore(
     return {
       userList,
       userListMap,
+      profileMap,
+      cacheProfiles,
+      loadProfiles,
       userListOptions,
       loadMoreGroupMembers,
       getGroupUserList,

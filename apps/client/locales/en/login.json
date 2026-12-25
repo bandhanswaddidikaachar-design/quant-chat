@@ -13,7 +13,7 @@
       "placeholder": "Email / QuantChat Account"
     },
     "pass": {
-      "placeholder": "Enter QuantChat Password"
+      "placeholder": "Password"
     }
   },
   "option": {

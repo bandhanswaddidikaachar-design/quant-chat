@@ -271,6 +271,7 @@ const handleSearch = useDebounceFn(async () => {
         avatar: user.avatar,
         account: user.account
       }))
+      groupStore.cacheProfiles(searchResults.value)
     } else {
       // 推荐标签搜索结果
       const cachedUsers = getCachedUsers()

@@ -76,6 +76,9 @@ export const useLogin = () => {
     for (const key of Object.keys(groupStore.userListMap)) {
       delete groupStore.userListMap[key]
     }
+    for (const key of Object.keys(groupStore.profileMap)) {
+      delete groupStore.profileMap[key]
+    }
     console.log('[useLogin] Message cache has been cleared')
   }
 
@@ -424,8 +427,8 @@ export const useLogin = () => {
         loading.value = false
         loginText.value = t('login.status.success_redirect')
 
-        // 仅在移动端的首次手动登录时，才默认打开自动登录开关
-        if (!auto && isMobile()) {
+        // Stay signed in after a manual login. Sign out turns this off again
+        if (!auto) {
           settingStore.setAutoLogin(true)
         }
 

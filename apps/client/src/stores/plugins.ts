@@ -41,7 +41,8 @@ export const usePluginsStore = defineStore(
     }
 
     const syncPluginsWithLocale = (latest: STO.Plugins<PluginEnum>[]) => {
-      plugins.value = plugins.value.map((plugin) => {
+      // drop entries saved by builds that still had the AI plugin
+      plugins.value = plugins.value.filter((p) => p.url !== 'robot').map((plugin) => {
         const updated = latest.find((p) => p.url === plugin.url)
         return updated
           ? {

@@ -103,13 +103,6 @@ const options = ref([
       // TODO: 跳转到个性装扮页面
       console.log('个性装扮')
     }
-  },
-  {
-    icon: 'robot',
-    label: t('mobile_my.intelligent'),
-    onClick: () => {
-      router.push('/mobile/mobileMy/aiAssistant')
-    }
   }
 ])
 
