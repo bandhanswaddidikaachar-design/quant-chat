@@ -136,10 +136,34 @@ const put = await fetch(upload.data.uploadUrl, { method: "PUT", headers: { "cont
 const file = await fetch(upload.data.downloadUrl);
 check(put.status === 200 && (await file.text()) === "smoke", "media upload and download through R2");
 
+await call("PUT", "im/chat/msg/read", { token: bob.token, body: { roomId } });
+const reads = await call("GET", `im/chat/msg/read?msgIds=${first.data.message.id}`, { token: alice.token });
+check(reads.data[0]?.readCount === 1, "read receipt");
+
 await call("PUT", "im/chat/msg/recall", { token: alice.token, body: { msgId: second.data.message.id, roomId } });
 step("recall");
 
-for (const user of [alice, bob]) {
+const carol = await signup("carol");
+const toCarol = await call("POST", "im/room/apply/apply", { token: alice.token, body: { targetUid: carol.uid, msg: "hi" } });
+await call("POST", "im/room/apply/handler/apply", { token: carol.token, body: { applyId: toCarol.data.id, state: 1 } });
+const group = await call("POST", "im/room/group", { token: alice.token, body: { uidList: [bob.uid, carol.uid] } });
+const sockets = [await connect(bob), await connect(carol)];
+await call("POST", "im/chat/msg", {
+  token: alice.token,
+  body: { id: `G-${run}`, roomId: group.data.id, msgType: 1, body: { content: "hello group" } },
+});
+for (const socket of sockets) {
+  // bob may first receive inbox entries he has not acknowledged yet.
+  let got;
+  do got = await socket.next("receiveMessage");
+  while (got.message.roomId !== group.data.id);
+  await socket.close();
+}
+step("group message pushed to both members");
+const members = await call("GET", `im/room/group/listMember?roomId=${group.data.id}`, { token: carol.token });
+check(members.data.length === 3, "group member list");
+
+for (const user of [alice, bob, carol]) {
   await call("POST", "admin/user", { body: { uid: user.uid, disabled: true }, headers: { "x-admin-token": adminToken } });
 }
 step("test accounts disabled");
