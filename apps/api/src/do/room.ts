@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { userStub, type Env } from "../env";
-import { MESSAGE_SELECT, TYPE, wire, type MessageRow } from "../messages";
+import { marksFor, MESSAGE_SELECT, TYPE, wire, type MessageRow } from "../messages";
 
 const RECALL_WINDOW_MS = 2 * 60 * 1000;
 
@@ -124,11 +124,40 @@ export class RoomDO extends DurableObject<Env> {
         if (row.sender_id !== uid) return no(403, "You cannot recall this message");
         if (Date.now() - row.created_at > RECALL_WINDOW_MS) return no(403, "The recall time limit has passed");
       }
-      await this.env.DB.prepare("UPDATE messages SET type = ?, body = '{}', recalled_by = ? WHERE id = ?")
-        .bind(TYPE.recalled, uid, msgId)
-        .run();
+      await this.env.DB.batch([
+        this.env.DB.prepare("UPDATE messages SET type = ?, body = '{}', recalled_by = ? WHERE id = ?").bind(TYPE.recalled, uid, msgId),
+        // Replies keep a copy of the quoted text.
+        this.env.DB.prepare(
+          "UPDATE messages SET body = json_set(body, '$.reply.body', '') WHERE room_id = ? AND json_extract(body, '$.replyMsgId') = ?",
+        ).bind(roomId, String(msgId)),
+        this.env.DB.prepare("DELETE FROM marks WHERE msg_id = ?").bind(msgId),
+      ]);
       const data = { msgId: String(msgId), roomId: String(roomId), recallUid: String(uid) };
       await this.fanOut(room.list, (m) => userStub(this.env, m.user_id).recall(msgId, data));
+      return { ok: true, data: null };
+    });
+  }
+
+  mark(uid: number, roomId: number, msgId: number, markType: number, actType: number): Promise<RoomResult<null>> {
+    return this.serialise(async () => {
+      const room = await this.members(roomId);
+      const me = room?.list.find((m) => m.user_id === uid);
+      if (!room || !me) return no(403, "You are not in this chat");
+      const row = await this.load(msgId);
+      if (!row || row.room_id !== roomId || row.id <= me.join_msg_id || row.recalled_by !== null) {
+        return no(404, "Message not found");
+      }
+      const change = await this.env.DB.prepare(
+        actType === 1
+          ? "INSERT OR IGNORE INTO marks (msg_id, user_id, type) VALUES (?, ?, ?)"
+          : "DELETE FROM marks WHERE msg_id = ? AND user_id = ? AND type = ?",
+      )
+        .bind(msgId, uid, markType)
+        .run();
+      if (change.meta.changes === 0) return { ok: true, data: null };
+      const count = (await marksFor(this.env.DB, [msgId], uid)).get(msgId)?.[String(markType)]?.count ?? 0;
+      const data = { markList: [{ uid: String(uid), msgId: String(msgId), markType, markCount: count, actType }] };
+      await this.fanOut(room.list, (m) => userStub(this.env, m.user_id).notify("msgMarkItem", data));
       return { ok: true, data: null };
     });
   }

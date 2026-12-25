@@ -36,6 +36,12 @@ async function throttle(env: Env, key: string, max: number, windowMs: number): P
   if (!(await guardStub(env, key).hit("n", max, windowMs))) throw new ApiError(429, "Too many attempts, try again later");
 }
 
+/** A tight limit per caller and a loose one per account, so a stranger cannot easily lock someone out. */
+async function throttleAccount(c: Ctx, key: string, perIp: number, total: number): Promise<void> {
+  await throttle(c.env, `${key}:ip:${c.ip}`, perIp, 900_000);
+  await throttle(c.env, `${key}:all`, total, 3600_000);
+}
+
 const email = (value: unknown): string => {
   const v = str(value, "email", 254, 3).trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) bad("Invalid email");
@@ -51,7 +57,7 @@ const password = (value: unknown): string => {
 /** Consumes a one-time invite or reset code. */
 async function redeem(c: Ctx, address: string): Promise<void> {
   await throttle(c.env, `ip:${c.ip}:redeem`, 20, 3600_000);
-  await throttle(c.env, `code:${address}`, 5, 900_000);
+  await throttleAccount(c, `code:${address}`, 5, 50);
   const code = str(c.input.code, "code", 16, 1).trim().toUpperCase();
   const used = await c.env.DB.prepare(
     "UPDATE invites SET used_at = ?1 WHERE email = ?2 AND code_hash = ?3 AND used_at IS NULL AND expires_at > ?1 RETURNING email",
@@ -102,7 +108,7 @@ export async function login(c: Ctx) {
   const secret = str(c.input.password, "password", 128, 1);
   const clientId = str(c.input.clientId, "clientId", 128, 1);
   await throttle(c.env, `ip:${c.ip}:login`, 30, 600_000);
-  await throttle(c.env, `login:${account}`, 10, 900_000);
+  await throttleAccount(c, `login:${account}`, 10, 100);
   const user = await c.env.DB.prepare("SELECT id, pass_hash, status FROM users WHERE email = ?1 OR account = ?1")
     .bind(account)
     .first<{ id: number; pass_hash: string; status: number }>();

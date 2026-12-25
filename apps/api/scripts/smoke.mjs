@@ -163,6 +163,28 @@ step("group message pushed to both members");
 const members = await call("GET", `im/room/group/listMember?roomId=${group.data.id}`, { token: carol.token });
 check(members.data.length === 3, "group member list");
 
+const groupId = group.data.id;
+await call("POST", "im/room/announcement/push", { token: alice.token, body: { roomId: groupId, content: "smoke", top: true } });
+const notices = await call("GET", `im/room/announcement/list?roomId=${groupId}&current=1&size=10`, { token: carol.token });
+check(notices.data.records[0]?.content === "smoke", "announcement");
+
+const marked = first.data.message.id;
+await call("PUT", "im/chat/msg/mark", { token: bob.token, body: { msgId: marked, markType: 1, actType: 1 } });
+const byId = await call("POST", "im/chat/msg/list", { token: bob.token, body: { msgIds: [marked] } });
+check(byId.data[0]?.message.messageMarks["1"]?.count === 1, "reaction");
+
+await call("POST", "im/room/mergeMessage", {
+  token: alice.token,
+  body: { fromRoomId: roomId, type: 2, roomIds: [groupId], messageIds: [marked] },
+});
+const seen = await call("POST", "im/chat/msg/list", { token: carol.token, body: {} });
+check(seen.data.at(-1).message.type === 9, "forward as chat history");
+const expanded = await call("POST", "im/chat/msg/list", { token: carol.token, body: { msgIds: [marked] } });
+check(expanded.data[0]?.message.body.content === "hello bob", "recipient can open the forwarded history");
+
+const init = await call("GET", "system/anyTenant/config/init", { token: alice.token });
+check(init.data.iceServer.urls[0].startsWith("stun:"), "config/init offers STUN");
+
 for (const user of [alice, bob, carol]) {
   await call("POST", "admin/user", { body: { uid: user.uid, disabled: true }, headers: { "x-admin-token": adminToken } });
 }
