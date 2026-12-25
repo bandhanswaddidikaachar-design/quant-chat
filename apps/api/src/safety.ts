@@ -168,10 +168,16 @@ export async function adminRemoveFeed(c: Ctx) {
 
 export async function adminRemoveComment(c: Ctx) {
   const commentId = id(c.input.commentId, "commentId");
-  const done = await c.env.DB.prepare("UPDATE feed_comments SET deleted_at = ? WHERE id = ? RETURNING id")
-    .bind(Date.now(), commentId)
-    .first();
-  if (!done) throw new ApiError(404, "Comment not found");
+  const row = await c.env.DB.prepare("SELECT * FROM feed_comments WHERE id = ?").bind(commentId).first();
+  if (!row) throw new ApiError(404, "Comment not found");
+  await c.env.DB.batch([
+    c.env.DB.prepare("INSERT INTO removed_content (target_type, target_id, content, removed_at) VALUES ('comment', ?, ?, ?)").bind(
+      commentId,
+      JSON.stringify(row),
+      Date.now(),
+    ),
+    c.env.DB.prepare("UPDATE feed_comments SET deleted_at = ? WHERE id = ?").bind(Date.now(), commentId),
+  ]);
   return true;
 }
 

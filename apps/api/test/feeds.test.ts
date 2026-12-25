@@ -1,3 +1,4 @@
+import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import { befriend, call, connect, signup, type TestUser } from "./helpers";
 
@@ -71,6 +72,21 @@ describe("moments", () => {
     await call("PUT", "im/user/black", { token: author.token, body: { uid: a.uid } });
     expect(await list(a)).toEqual([]);
     expect((await call("POST", "im/feed/like/toggle", { token: a.token, body: { feedId, actType: 1 } })).code).toBe(404);
+  });
+
+  it("keeps a copy of a removed comment even after its author deletes the account", async () => {
+    const { author, a } = await circle();
+    await publish(author);
+    const feedId = (await list(a))[0].id;
+    await call("POST", "im/feed/comment/add", { token: a.token, body: { feedId, content: "abusive words" } });
+    const commentId = (await list(author))[0].commentList[0].id;
+    const removed = await call("POST", "admin/comment/remove", { body: { commentId }, headers: { "x-admin-token": "test-admin-token" } });
+    expect(removed.code).toBe(200);
+    await call("POST", "im/user/deleteAccount", { token: a.token, body: { password: "correct horse battery" } });
+    const copy = await env.DB.prepare("SELECT content FROM removed_content WHERE target_type = 'comment' AND target_id = ?")
+      .bind(Number(commentId))
+      .first<{ content: string }>();
+    expect(copy!.content).toContain("abusive words");
   });
 
   it("validates media and supports report and takedown", async () => {
