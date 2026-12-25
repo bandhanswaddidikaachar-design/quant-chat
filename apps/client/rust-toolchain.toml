@@ -1,0 +1,4 @@
+# screenshots 0.8.10 does not compile on Rust 1.100 or newer (never type fallback)
+[toolchain]
+channel = "1.99.0"
+targets = ["aarch64-linux-android", "armv7-linux-androideabi", "aarch64-apple-ios", "aarch64-apple-ios-sim"]

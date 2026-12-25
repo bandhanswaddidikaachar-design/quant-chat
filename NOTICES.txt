@@ -36,3 +36,6 @@ All approved permissive upstream components (100% Apache-2.0 / MIT):
    - License: Apache-2.0
    - Integration: PINNED-LIB (Matrix client & Olm/Megolm E2EE SDK)
    - Upstream: https://github.com/matrix-org/matrix-js-sdk
+
+HuLa (https://github.com/HuLaSpark/HuLa), Apache-2.0, commit a709cab0be564625667bd76bbc4132f2521f3dbc.
+Used in apps/client. See apps/client/NOTICE and apps/client/LICENSE.
