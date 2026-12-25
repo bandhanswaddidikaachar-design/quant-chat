@@ -3,6 +3,7 @@ import * as auth from "./auth";
 import * as chat from "./chat";
 import type { AuthedCtx, Ctx } from "./context";
 import { userStub, type Env } from "./env";
+import * as extras from "./extras";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { handleDownload, handleUpload, uploadToken } from "./media";
@@ -45,7 +46,8 @@ const authed: Record<string, Authed> = {
     logo: "",
     roomGroupId: "0",
     qiNiu: { ossDomain: `${c.origin}/files/`, fragmentSize: "4", turnSharSize: "10" },
-    iceServer: { urls: [], username: "", credential: "" },
+    // STUN only. Calls between strict NATs need TURN, which is not set up.
+    iceServer: { urls: ["stun:stun.cloudflare.com:3478"], username: "", credential: "" },
   }),
   "GET system/anyTenant/storage/provider": () => ({ provider: "minio" }),
   "GET system/anyTenant/ossToken": uploadToken,
@@ -56,7 +58,9 @@ const authed: Record<string, Authed> = {
   "POST im/user/avatar": users.updateAvatar,
   "POST im/user/getUserByIds": users.usersByIds,
   "GET im/user/state/list": empty,
-  "GET im/user/emoji/list": empty,
+  "GET im/user/emoji/list": extras.emojiList,
+  "POST im/user/emoji": extras.addEmoji,
+  "DELETE im/user/emoji": extras.deleteEmoji,
   "GET im/user/badges": empty,
   "POST im/user/badges/batch": empty,
 
@@ -95,7 +99,20 @@ const authed: Record<string, Authed> = {
   "POST im/room/updateMyRoomInfo": groups.updateMyRoomInfo,
   "PUT im/room/group/admin": groups.addAdmin,
   "DELETE im/room/group/admin": groups.revokeAdmin,
-  "GET im/room/announcement/list": () => ({ records: [], total: "0", size: "10" }),
+  "GET im/room/announcement/list": extras.announcementList,
+  "GET im/room/announcement": extras.announcementDetail,
+  "POST im/room/announcement/push": extras.pushAnnouncement,
+  "POST im/room/announcement/edit": extras.editAnnouncement,
+  "POST im/room/announcement/delete": extras.deleteAnnouncement,
+  "PUT im/chat/msg/mark": extras.mark,
+  "POST im/room/mergeMessage": extras.forward,
+
+  // Not built yet. Answer so the screens show empty results instead of errors.
+  "POST im/feed/list": () => ({ cursor: "", isLast: true, list: [], total: 0 }),
+  "GET im/room/search": empty,
+  "POST im/room/apply/group": () => {
+    throw new ApiError(400, "Ask a group member to invite you");
+  },
 };
 
 /** Query parameters plus, for non-GET methods, the JSON body. HuLa also sends bodies on GET; they are ignored. */

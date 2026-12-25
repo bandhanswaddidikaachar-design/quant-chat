@@ -132,6 +132,10 @@ export class UserDO extends DurableObject<Env> {
   /** Drops the stored copy so a reconnecting device never receives recalled content. */
   recall(msgId: number, data: unknown): void {
     this.sql.exec("DELETE FROM inbox WHERE msg_id = ?", msgId);
+    this.sql.exec(
+      "UPDATE inbox SET payload = json_set(payload, '$.message.body.reply.body', '') WHERE json_extract(payload, '$.message.body.reply.id') = ?",
+      String(msgId),
+    );
     this.notify("msgRecall", data);
   }
 

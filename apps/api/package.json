@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/check-config.mjs && cf deploy --dry-run",
     "dev": "wrangler dev",
     "migrate": "cf d1 migrations apply 9a2eb167-07cd-48eb-b95f-c76372c1f90e --dir migrations",
     "deploy": "cf deploy",

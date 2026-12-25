@@ -5,7 +5,8 @@ import { userStub, type Env } from "./env";
 import { ApiError, bad, id, idList, str } from "./http";
 import { avatarValue, presence } from "./users";
 
-export const GROUP_MAX = 500;
+// Each message costs one Durable Object request per member, so keep this low on the free plan.
+export const GROUP_MAX = 100;
 
 interface Membership {
   role: number;
@@ -13,7 +14,7 @@ interface Membership {
   avatar: string;
 }
 
-async function membership(c: AuthedCtx, roomId: number): Promise<Membership> {
+export async function membership(c: AuthedCtx, roomId: number): Promise<Membership> {
   const row = await c.env.DB.prepare(
     `SELECT m.role, r.name, r.avatar FROM members m JOIN rooms r ON r.id = m.room_id
      WHERE m.room_id = ? AND m.user_id = ? AND r.type = 1 AND r.dissolved_at IS NULL`,

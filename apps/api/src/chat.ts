@@ -2,7 +2,7 @@
 import { limit, type AuthedCtx } from "./context";
 import { roomStub } from "./env";
 import { ApiError, bad, bool, id, idList, str } from "./http";
-import { MESSAGE_SELECT, preview, validateBody, wire, type MessageRow } from "./messages";
+import { marksFor, MESSAGE_SELECT, preview, validateBody, wire, type MessageRow } from "./messages";
 
 const SYNC_WINDOW_MS = 14 * 24 * 3600 * 1000;
 const SYNC_MAX = 2000;
@@ -114,21 +114,33 @@ export async function send(c: AuthedCtx) {
 /** All rooms at once, as HuLa expects: the newest messages from the last 14 days, or the ids asked for. */
 export async function messageList(c: AuthedCtx) {
   const ids = Array.isArray(c.input.msgIds) && c.input.msgIds.length ? idList(c.input.msgIds, "msgIds", 500) : null;
-  const visible = `${MESSAGE_SELECT}
-    JOIN members me ON me.room_id = m.room_id AND me.user_id = ?1 AND m.id > me.join_msg_id
-    JOIN rooms r ON r.id = m.room_id AND r.dissolved_at IS NULL
-    WHERE NOT (r.type = 2 AND me.shield = 1 AND m.sender_id <> ?1)`;
+  // By id: messages of your own chats, plus those quoted by a forwarded "chat history" message you received.
+  // Only the server writes type 9, and only from messages the forwarder could read.
   const query = ids
-    ? c.env.DB.prepare(`${visible} AND m.id IN (SELECT value FROM json_each(?2)) ORDER BY m.id DESC`).bind(
-        c.session.uid,
-        JSON.stringify(ids),
-      )
-    : c.env.DB.prepare(`${visible} AND m.created_at > ?2 ORDER BY m.id DESC LIMIT ${SYNC_MAX}`).bind(
-        c.session.uid,
-        Date.now() - SYNC_WINDOW_MS,
-      );
+    ? c.env.DB.prepare(
+        `${MESSAGE_SELECT} WHERE m.id IN (SELECT value FROM json_each(?2)) AND (
+           EXISTS (SELECT 1 FROM members me JOIN rooms r ON r.id = me.room_id AND r.dissolved_at IS NULL
+             WHERE me.room_id = m.room_id AND me.user_id = ?1 AND m.id > me.join_msg_id)
+           OR m.id IN (SELECT CAST(json_extract(j.value, '$.messageId') AS INTEGER)
+             FROM members me2
+             JOIN messages mm ON mm.room_id = me2.room_id AND mm.id > me2.join_msg_id AND mm.type = 9 AND mm.recalled_by IS NULL,
+             json_each(mm.body, '$.body') j WHERE me2.user_id = ?1)
+         ) ORDER BY m.id DESC`,
+      ).bind(c.session.uid, JSON.stringify(ids))
+    : c.env.DB.prepare(
+        `${MESSAGE_SELECT}
+         JOIN members me ON me.room_id = m.room_id AND me.user_id = ?1 AND m.id > me.join_msg_id
+         JOIN rooms r ON r.id = m.room_id AND r.dissolved_at IS NULL
+         WHERE NOT (r.type = 2 AND me.shield = 1 AND m.sender_id <> ?1) AND m.created_at > ?2
+         ORDER BY m.id DESC LIMIT ${SYNC_MAX}`,
+      ).bind(c.session.uid, Date.now() - SYNC_WINDOW_MS);
   const { results } = await query.all<MessageRow>();
-  return results.reverse().map((row) => wire(row, c.session.uid));
+  const marks = await marksFor(
+    c.env.DB,
+    results.map((row) => row.id),
+    c.session.uid,
+  );
+  return results.reverse().map((row) => wire(row, c.session.uid, marks.get(row.id)));
 }
 
 export async function markRead(c: AuthedCtx) {
