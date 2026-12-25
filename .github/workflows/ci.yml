@@ -225,10 +225,13 @@ jobs:
       - name: Check for non-redistributable components
         id: apk-license
         run: |
-          if grep -q 'tauri-plugin-barcode-scanner' src-tauri/Cargo.toml; then
-            echo "::warning::APK not uploaded: tauri-plugin-barcode-scanner (Google ML Kit) is still a dependency"
-          else
+          # Upload only if every file was read and none mentions ML Kit (grep exit 1).
+          status=0
+          grep -nE 'tauri-plugin-barcode-scanner|com\.google\.mlkit' src-tauri/Cargo.toml src-tauri/gen/android/app/build.gradle.kts || status=$?
+          if [ "$status" -eq 1 ]; then
             echo "upload=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::APK not uploaded: Google ML Kit is still referenced, or a dependency file is missing"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.apk-license.outputs.upload == 'true'
