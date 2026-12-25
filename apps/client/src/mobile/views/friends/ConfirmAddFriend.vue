@@ -61,16 +61,12 @@ const userStore = useUserStore()
 const groupStore = useGroupStore()
 const { countGraphemes } = useCommon()
 const requestMsgAutosize = { minRows: 3, maxRows: 3 }
-const userInfo = ref(groupStore.getUserInfo(globalStore.addFriendModalInfo.uid!)!)
+// computed: in a new window the shared profile cache can arrive after setup
+const userInfo = computed(
+  () => groupStore.getUserInfo(globalStore.addFriendModalInfo.uid!) ?? { name: '', avatar: '', account: '' }
+)
 const avatarSrc = computed(() => AvatarUtils.getAvatarUrl(userInfo.value!.avatar as string))
 const requestMsg = ref()
-
-watch(
-  () => globalStore.addFriendModalInfo.uid,
-  (newUid) => {
-    userInfo.value = groupStore.getUserInfo(newUid!)!
-  }
-)
 
 const addFriend = async () => {
   await sendAddFriendRequest({

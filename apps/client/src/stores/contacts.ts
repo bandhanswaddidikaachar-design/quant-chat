@@ -51,6 +51,7 @@ export const useContactStore = defineStore(StoresEnum.CONTACTS, () => {
       const data = await getFriendPage({ cursor: contactsOptions.value.cursor })
 
       if (!data) return
+      groupStore.cacheProfiles(data.list)
       // 刷新模式下替换整个列表，否则追加到列表末尾
       if (isFresh) {
         contactsList.value = data.list
@@ -110,6 +111,7 @@ export const useContactStore = defineStore(StoresEnum.CONTACTS, () => {
         cursor: isFresh ? '' : applyPageOptions.value.cursor
       })
       if (!res) return
+      await groupStore.loadProfiles(res.list.map((item) => item.senderId))
       // 刷新模式下替换整个列表，否则追加到列表末尾
       if (isFresh) {
         requestFriendsList.value.splice(0, requestFriendsList.value.length, ...res.list)

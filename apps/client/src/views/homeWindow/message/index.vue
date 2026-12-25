@@ -153,7 +153,7 @@
     <!-- 没有数据显示的提示 -->
     <n-result v-else class="absolute-center" status="418" :description="t('message.message_list.empty_description')">
       <template #footer>
-        <n-button secondary type="primary">{{ t('message.message_list.empty_action') }}</n-button>
+        <n-button secondary type="primary" @click="openFindFriends">{{ t('message.message_list.empty_action') }}</n-button>
       </template>
     </n-result>
   </n-scrollbar>
@@ -176,8 +176,12 @@ import { useNetworkStatus } from '@/hooks/useNetworkStatus'
 import { AvatarUtils } from '@/utils/AvatarUtils'
 import { formatTimestamp } from '@/utils/ComputedTime.ts'
 import { useI18n } from 'vue-i18n'
+import { useWindow } from '@/hooks/useWindow.ts'
 
 const { t } = useI18n()
+const { createWebviewWindow } = useWindow()
+const openFindFriends = () =>
+  createWebviewWindow(t('home.action.add_friend_or_group'), 'searchFriend', 500, 580)
 const route = useRoute()
 const appWindow = WebviewWindow.getCurrent()
 const chatStore = useChatStore()
