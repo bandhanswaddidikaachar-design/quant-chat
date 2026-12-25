@@ -1,4 +1,3 @@
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { MittEnum, ModalEnum, PluginEnum } from '@/enums'
 import { useLogin } from '@/hooks/useLogin.ts'
@@ -58,8 +57,6 @@ const useItemsBottom = () =>
 const useMoreList = () => {
   const { t } = useI18n()
   const { createWebviewWindow } = useWindow()
-  const settingStore = useSettingStore()
-  const { login } = storeToRefs(settingStore)
   const { logout, resetLoginState } = useLogin()
 
   return computed<OPT.L.MoreList[]>(() => [
