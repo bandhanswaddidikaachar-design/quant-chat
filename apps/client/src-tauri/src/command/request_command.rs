@@ -198,6 +198,20 @@ async fn handle_login_success(
     Ok(())
 }
 
+/// On a cold start the views can send requests before auto login has restored the token.
+/// Wait briefly for it. The rc lock is released between checks so that login can take it.
+async fn wait_for_token(state: &State<'_, AppData>, url: &ImUrl) {
+    if url.get_url().1.starts_with("oauth/anyTenant/") {
+        return;
+    }
+    for _ in 0..50 {
+        if state.rc.lock().await.token.is_some() {
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+}
+
 #[tauri::command]
 #[cfg_attr(mobile, allow(unused_variables))]
 pub async fn im_request_command(
@@ -207,6 +221,9 @@ pub async fn im_request_command(
     params: Option<serde_json::Value>,
     app_handle: tauri::AppHandle,
 ) -> Result<Option<serde_json::Value>, String> {
+    if let Ok(parsed) = url.parse::<ImUrl>() {
+        wait_for_token(&state, &parsed).await;
+    }
     let user_uid = state.user_info.lock().await.uid.clone();
     let mut rc = state.rc.lock().await;
 
