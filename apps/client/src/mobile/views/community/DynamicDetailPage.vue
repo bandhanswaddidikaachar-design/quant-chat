@@ -2,7 +2,7 @@
   <MobileLayout>
     <MobileScaffold>
       <template #header>
-        <HeaderBar :isOfficial="false" :enable-shadow="false" :hidden-right="true" room-name="动态详情" />
+        <HeaderBar :isOfficial="false" :enable-shadow="false" :hidden-right="true" :room-name="t('ui-mobile.dynamicDetail.title')" />
       </template>
 
       <template #container>
@@ -13,6 +13,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRoute } from 'vue-router'
 import DynamicDetail from '@/components/common/DynamicDetail.vue'
 

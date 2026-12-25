@@ -1,15 +1,15 @@
 <template>
   <div>
     <div class="flex gap-2 mx-2">
-      <n-input type="text" placeholder="请输入聊天内容" />
-      <n-button strong secondary type="primary" @click="() => router.back()">取消</n-button>
+      <n-input type="text" :placeholder="t('ui-mobile.searchChat.placeholder')" />
+      <n-button strong secondary type="primary" @click="() => router.back()">{{ t('ui-mobile.searchChat.cancel') }}</n-button>
     </div>
 
     <div class="flex flex-col items-center mt-10">
-      <div class="mb-8 text-gray">快速搜索聊天内容</div>
+      <div class="mb-8 text-gray">{{ t('ui-mobile.searchChat.hint') }}</div>
       <div class="grid grid-cols-3 gap-4 max-w-xs">
-        <n-button text class="text-size-lg text-center" type="primary">群成员</n-button>
-        <n-button text class="text-size-lg text-center" type="primary">日期</n-button>
+        <n-button text class="text-size-lg text-center" type="primary">{{ t('ui-mobile.searchChat.groupMembers') }}</n-button>
+        <n-button text class="text-size-lg text-center" type="primary">{{ t('ui-mobile.searchChat.date') }}</n-button>
         <n-button
           text
           class="text-size-lg text-center"
@@ -20,17 +20,19 @@
                 name: 'mobileMediaViewer'
               })
           ">
-          图片与视频
+          {{ t('ui-mobile.searchChat.imageAndVideo') }}
         </n-button>
-        <n-button text class="text-size-lg text-center" type="primary">文件</n-button>
-        <n-button text class="text-size-lg text-center" type="primary">链接</n-button>
-        <n-button text class="text-size-lg text-center" type="primary">音乐与音频</n-button>
+        <n-button text class="text-size-lg text-center" type="primary">{{ t('ui-mobile.searchChat.file') }}</n-button>
+        <n-button text class="text-size-lg text-center" type="primary">{{ t('ui-mobile.searchChat.link') }}</n-button>
+        <n-button text class="text-size-lg text-center" type="primary">{{ t('ui-mobile.searchChat.music') }}</n-button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 const router = useRouter()
 </script>
 

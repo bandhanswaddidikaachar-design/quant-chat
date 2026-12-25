@@ -32,7 +32,7 @@
                 <use href="#copy"></use>
               </svg>
             </template>
-            <span>复制网址</span>
+            <span>{{ t('renderText.copy_url') }}</span>
           </n-tooltip>
           <div style="flex: 1; word-wrap: break-word; overflow-wrap: anywhere">
             <n-highlight
@@ -85,6 +85,7 @@ import { openExternalUrl } from '@/hooks/useLinkSegments'
 import { useGroupStore } from '@/stores/group'
 import type { TextBody } from '@/services/types'
 import { isMobile } from '@/utils/PlatformConstants'
+import { useI18n } from 'vue-i18n'
 
 // 标记结构用于描述需特殊渲染的片段区间
 type ContentMarker = {
@@ -106,6 +107,7 @@ const keys = Object.keys(urlMap)
 const URL_REGEX = /https?:\/\/[^\s<]+[^<.,:;"')\]\s]/g
 
 const groupStore = useGroupStore()
+const { t } = useI18n()
 
 // 仅依赖后端透出的 atUidList，避免用户手动输入的「@文本」被误判
 const mentionTokens = computed(() => {
@@ -151,7 +153,7 @@ const processLongUrls = computed(() => {
     if (!urlMap[match] && url) {
       urlMap[match] = {
         title: url,
-        description: '链接',
+        description: t('renderText.link'),
         image: ''
       }
       // 动态添加到keys中
@@ -248,7 +250,7 @@ const openUrl = (url: string) => openExternalUrl(url)
 const handleCopy = (item: string) => {
   if (item) {
     navigator.clipboard.writeText(item)
-    window.$message.success('复制成功')
+    window.$message.success(t('renderText.copy_success'))
   }
 }
 

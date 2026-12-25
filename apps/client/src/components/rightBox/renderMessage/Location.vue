@@ -6,7 +6,7 @@
         <svg class="size-14px color-#13987f">
           <use href="#local"></use>
         </svg>
-        <p class="text-14px font-medium color-[--text-color]">位置</p>
+        <p class="text-14px font-medium color-[--text-color]">{{ t('renderLocation.title') }}</p>
       </div>
 
       <div class="text-(10px #13987f) p-4px rounded-4px border-(1px solid #13987f)">
@@ -16,7 +16,7 @@
 
     <!-- 地址信息 -->
     <div class="text-(12px [--chat-text-color]) pb-8px leading-5 line-clamp-2">
-      {{ body?.address || '位置出错' }}
+      {{ body?.address || t('renderLocation.address_error') }}
     </div>
 
     <!-- 地图预览区域 -->
@@ -32,7 +32,7 @@
         <svg class="size-32px color-[--text-color-3]">
           <use href="#cloudError"></use>
         </svg>
-        <span class="text-12px color-[--text-color-3]">无法展示</span>
+        <span class="text-12px color-[--text-color-3]">{{ t('renderLocation.cannot_display') }}</span>
       </div>
     </div>
   </main>
@@ -46,6 +46,7 @@ import StaticProxyMap from '../location/StaticProxyMap.vue'
 import type { LocationBody } from '@/services/types'
 import { isWindows } from '@/utils/PlatformConstants'
 import LocationModal from '../location/LocationModal.vue'
+import { useI18n } from 'vue-i18n'
 
 defineOptions({
   inheritAttrs: false
@@ -62,6 +63,7 @@ const props = withDefaults(
 
 // 响应式状态
 const modalVisible = ref(false)
+const { t } = useI18n()
 
 // 计算属性
 const locationData = computed(() => ({

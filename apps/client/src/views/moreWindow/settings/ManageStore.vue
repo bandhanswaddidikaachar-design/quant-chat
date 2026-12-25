@@ -186,7 +186,7 @@ const selectCustomDirectory = async () => {
   try {
     const result = await open({
       directory: true,
-      title: '选择要扫描的目录'
+      title: t('ui-views.manage_store.pick_directory_title')
     })
 
     if (result) {
@@ -194,7 +194,7 @@ const selectCustomDirectory = async () => {
     }
   } catch (error) {
     console.error('选择目录失败:', error)
-    window.$message?.error('选择目录失败')
+    window.$message?.error(t('ui-views.manage_store.pick_directory_failed'))
   }
 }
 

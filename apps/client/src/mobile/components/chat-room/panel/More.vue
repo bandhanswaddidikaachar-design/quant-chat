@@ -9,13 +9,13 @@
             :key="item.id"
             class="flex flex-col gap-8px items-center justify-center rounded-2">
             <svg
-              v-if="item.label !== '文件' && item.label !== '图片' && item.isShow()"
+              v-if="item.id !== 'file' && item.id !== 'image' && item.isShow()"
               class="h-24px w-24px iconpark-icon">
               <use :href="`#${item.icon}`"></use>
             </svg>
 
             <van-uploader
-              v-if="item.label === '文件' && item.isShow()"
+              v-if="item.id === 'file' && item.isShow()"
               accept="*/*"
               multiple
               :after-read="afterReadFile">
@@ -33,7 +33,7 @@
             </van-uploader>
 
             <van-uploader
-              v-if="item.label === '图片' && item.isShow()"
+              v-if="item.id === 'image' && item.isShow()"
               accept="image/*"
               multiple
               :after-read="afterReadImage">
@@ -60,20 +60,22 @@
 
     <van-popup v-model:show="pickRtcCall" position="bottom">
       <div class="flex flex-col items-center justify-center">
-        <div class="w-full text-center py-3" @click="startCall(CallTypeEnum.VIDEO)">视频通话</div>
-        <div class="w-full text-center py-3" @click="startCall(CallTypeEnum.AUDIO)">语音通话</div>
-        <div class="w-full text-center py-3">取消</div>
+        <div class="w-full text-center py-3" @click="startCall(CallTypeEnum.VIDEO)">{{ t('ui-mobile.chatMorePanel.videoCall') }}</div>
+        <div class="w-full text-center py-3" @click="startCall(CallTypeEnum.AUDIO)">{{ t('ui-mobile.chatMorePanel.voiceCall') }}</div>
+        <div class="w-full text-center py-3">{{ t('ui-mobile.chatMorePanel.cancel') }}</div>
       </div>
     </van-popup>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { CallTypeEnum, RoomTypeEnum } from '@/enums'
 import { UploaderFileListItem } from 'vant'
 import router from '@/router'
 import { useGlobalStore } from '@/stores/global'
 
+const { t } = useI18n()
 const globalStore = useGlobalStore()
 
 const isGroup = computed(() => globalStore.currentSession?.type === RoomTypeEnum.GROUP)
@@ -81,12 +83,13 @@ const isGroup = computed(() => globalStore.currentSession?.type === RoomTypeEnum
 const pickRtcCall = ref(false)
 // ==== 展开面板 ====
 const options = ref([
-  { label: '文件', icon: 'file', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
-  { label: '图片', icon: 'photo', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
-  { label: '视频', icon: 'voice', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
-  { label: '历史', icon: 'history', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
+  { id: 'file', label: t('ui-mobile.chatMorePanel.file'), icon: 'file', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
+  { id: 'image', label: t('ui-mobile.chatMorePanel.image'), icon: 'photo', showArrow: false, isRotate: true, onClick: () => {}, isShow: () => true },
+  { id: 'video', label: t('ui-mobile.chatMorePanel.video'), icon: 'voice', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
+  { id: 'history', label: t('ui-mobile.chatMorePanel.history'), icon: 'history', showArrow: true, isRotate: false, onClick: () => {}, isShow: () => true },
   {
-    label: '视频通话',
+    id: 'videoCall',
+    label: t('ui-mobile.chatMorePanel.videoCall'),
     icon: 'video-one',
     showArrow: true,
     isRotate: false,
@@ -165,7 +168,7 @@ const afterReadFile = (fileList: UploaderFileListItem | UploaderFileListItem[]) 
     uploadFileList.value.push({
       url: file.url as string,
       status: 'done',
-      message: '待上传（非图片）'
+      message: t('ui-mobile.chatMorePanel.pendingNonImage')
     })
 
     console.log('已选择文件：', file)
@@ -195,7 +198,7 @@ const afterReadImage = (fileList: UploaderFileListItem | UploaderFileListItem[])
     if (!validTypes.includes(rawFile.type)) {
       console.log('已过滤非图片文件:', file)
       if (!Array.isArray(fileList)) {
-        window.$message.warning('只能选择图片哦~')
+        window.$message.warning(t('ui-mobile.chatMorePanel.onlyImages'))
       }
       continue
     }
@@ -204,7 +207,7 @@ const afterReadImage = (fileList: UploaderFileListItem | UploaderFileListItem[])
     uploadFileList.value.push({
       url: file.url as string,
       status: 'done',
-      message: '待上传'
+      message: t('ui-mobile.chatMorePanel.pendingUpload')
     })
 
     console.log('已添加文件：', file)

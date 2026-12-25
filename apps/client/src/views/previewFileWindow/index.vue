@@ -13,7 +13,7 @@
 
         <VueOfficePptx v-else-if="isShowPpt" :src="resourceSrc" style="height: 95vh" />
 
-        <div v-else class="text-gray-500">📄 暂无文档可预览</div>
+        <div v-else class="text-gray-500">📄 {{ t('ui-views.file_preview.no_document') }}</div>
       </div>
     </n-scrollbar>
   </div>
@@ -29,6 +29,7 @@ import type { FileTypeResult } from 'file-type'
 import '@vue-office/docx/lib/v3/index.css'
 import '@vue-office/excel/lib/v3/index.css'
 import { listen } from '@tauri-apps/api/event'
+import { useI18n } from 'vue-i18n'
 import { merge } from 'es-toolkit'
 import { useTauriListener } from '@/hooks/useTauriListener'
 import { useWindow } from '@/hooks/useWindow'
@@ -47,6 +48,8 @@ type PayloadData = {
     localExists: boolean
   }
 }
+
+const { t } = useI18n()
 
 const uiData = reactive({
   payload: {

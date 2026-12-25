@@ -260,7 +260,7 @@ pub fn get_configuration(app_handle: &AppHandle) -> Result<Settings, config::Con
         if !config_path_buf.0.exists() {
             tracing::error!("配置文件不存在: {:?}", config_path_buf.0);
             return Err(config::ConfigError::Message(format!(
-                "配置文件不存在: {:?}",
+                "Configuration file not found: {:?}",
                 config_path_buf.0
             )));
         }
@@ -268,7 +268,7 @@ pub fn get_configuration(app_handle: &AppHandle) -> Result<Settings, config::Con
         if !config_path_buf.1.exists() {
             tracing::error!("环境配置文件不存在: {:?}", config_path_buf.1);
             return Err(config::ConfigError::Message(format!(
-                "环境配置文件不存在: {:?}。请确保 configuration 目录下存在对应的配置文件（如 local.yaml 或 production.yaml）",
+                "Environment configuration file not found: {:?}. Make sure the matching file (for example local.yaml or production.yaml) exists in the configuration directory",
                 config_path_buf.1
             )));
         }
@@ -361,13 +361,13 @@ fn validate_settings(settings: &Settings) -> Result<(), config::ConfigError> {
     // 验证后端配置
     if settings.backend.base_url.is_empty() {
         return Err(config::ConfigError::Message(
-            "backend.base_url 配置不能为空".to_string(),
+            "backend.base_url must not be empty".to_string(),
         ));
     }
 
     if settings.backend.ws_url.is_empty() {
         return Err(config::ConfigError::Message(
-            "backend.ws_url 配置不能为空".to_string(),
+            "backend.ws_url must not be empty".to_string(),
         ));
     }
 
@@ -376,7 +376,7 @@ fn validate_settings(settings: &Settings) -> Result<(), config::ConfigError> {
         && !settings.backend.base_url.starts_with("https://")
     {
         return Err(config::ConfigError::Message(format!(
-            "backend.base_url 必须以 http:// 或 https:// 开头，当前值: {}",
+            "backend.base_url must start with http:// or https://, current value: {}",
             settings.backend.base_url
         )));
     }
@@ -385,7 +385,7 @@ fn validate_settings(settings: &Settings) -> Result<(), config::ConfigError> {
         && !settings.backend.ws_url.starts_with("wss://")
     {
         return Err(config::ConfigError::Message(format!(
-            "backend.ws_url 必须以 ws:// 或 wss:// 开头，当前值: {}",
+            "backend.ws_url must start with ws:// or wss://, current value: {}",
             settings.backend.ws_url
         )));
     }
@@ -393,7 +393,7 @@ fn validate_settings(settings: &Settings) -> Result<(), config::ConfigError> {
     // 验证数据库配置
     if settings.database.sqlite_file.is_empty() {
         return Err(config::ConfigError::Message(
-            "database.sqlite_file 配置不能为空".to_string(),
+            "database.sqlite_file must not be empty".to_string(),
         ));
     }
 
@@ -467,13 +467,13 @@ fn get_config_path_buf(
                 production_path
             } else {
                 return Err(config::ConfigError::Message(format!(
-                    "配置文件不存在: {:?}。请从 local.yaml.example 复制创建 local.yaml 或确保 production.yaml 存在",
+                    "Configuration file not found: {:?}. Copy local.yaml.example to local.yaml, or make sure production.yaml exists",
                     active_config_path_buf
                 )));
             }
         } else {
             return Err(config::ConfigError::Message(format!(
-                "配置文件不存在: {:?}",
+                "Configuration file not found: {:?}",
                 active_config_path_buf
             )));
         }

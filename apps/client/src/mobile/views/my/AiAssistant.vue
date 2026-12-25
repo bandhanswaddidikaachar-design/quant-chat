@@ -6,7 +6,7 @@
         class="bg-white"
         style="border-bottom: 1px solid; border-color: #dfdfdf"
         :hidden-right="true"
-        room-name="AI助手" />
+        :room-name="t('ui-mobile.aiAssistant.title')"
     </template>
 
     <template #container>
@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 // AI 助手页面
 </script>
 

@@ -4,11 +4,11 @@
     <div class="language-switcher">
       <div v-if="canGoBack" class="back-btn flex-shrink-0" @click="goBack">
         <svg class="rotate-180"><use href="#right"></use></svg>
-        返回
+        {{ t('ui-components.bot.back') }}
       </div>
       <div v-if="showAssistantMinimalToolbar" class="assistant-compact-toolbar">
         <n-button v-if="canImportLocalModel" size="small" strong secondary class="import-btn" @click="openLocalModel">
-          导入模型
+          {{ t('ui-components.bot.import_model') }}
         </n-button>
         <n-dropdown
           v-if="isAssistantView"
@@ -38,10 +38,12 @@
               secondary
               class="import-btn"
               @click="openLocalModel">
-              导入模型
+              {{ t('ui-components.bot.import_model') }}
             </n-button>
             <n-badge class="mr-14px" value="Beta" :color="'var(--bate-color)'">
-              <div :class="['assistant-btn', { active: isAssistantView }]" @click="showAssistant()">3D预览</div>
+              <div :class="['assistant-btn', { active: isAssistantView }]" @click="showAssistant()">
+              {{ t('ui-components.bot.preview_3d') }}
+            </div>
             </n-badge>
             <n-dropdown
               v-if="isAssistantView"
@@ -62,7 +64,7 @@
         <div v-if="isViewingLink" class="page-title">{{ currentUrl }}</div>
         <div v-if="isViewingLink" class="open-in-browser-btn" @click="openInBrowser">
           <svg class="size-16px"><use href="#share"></use></svg>
-          在浏览器中打开
+          {{ t('ui-components.bot.open_in_browser') }}
         </div>
       </template>
     </div>
@@ -87,7 +89,7 @@
         <!-- 外部链接 Tauri Webview 容器 -->
         <div v-else ref="webviewContainer" class="external-webview">
           <div v-if="!canEmbedWebview" class="external-webview__fallback">
-            当前环境不支持内嵌浏览器, 已尝试在系统浏览器打开
+            {{ t('ui-components.bot.embed_not_supported') }}
           </div>
         </div>
       </n-loading-bar-provider>
@@ -109,6 +111,9 @@ import { isDesktop } from '@/utils/PlatformConstants'
 import { useBotStore } from '@/stores/bot'
 import { useAssistantModelPresets, type AssistantModelPreset } from '@/hooks/useAssistantModelPresets'
 import HuLaAssistant from './HuLaAssistant.vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 // 当前语言
 const currentLang = ref<'zh' | 'en'>('zh')
@@ -216,20 +221,20 @@ const assistantModelDropdownOptions = computed<DropdownOption[]>(() =>
   assistantModelPresets.value.map((preset) => ({
     key: preset.modelKey,
     label: formatPresetLabel(preset),
-    extra: preset.description ?? (preset.version ? `版本 ${preset.version}` : void 0)
+    extra: preset.description ?? (preset.version ? t('ui-components.bot.version', { version: preset.version }) : void 0)
   }))
 )
 
 const selectedModelLabel = computed(() => {
   if (selectedModelKey.value === 'local') {
-    return '本地模型'
+    return t('ui-components.bot.local_model')
   }
   const preset = findPresetByKey(selectedModelKey.value)
   if (preset) {
     return formatPresetLabel(preset)
   }
   const first = assistantModelPresets.value[0]
-  return first ? formatPresetLabel(first) : '选择模型'
+  return first ? formatPresetLabel(first) : t('ui-components.bot.select_model')
 })
 
 const applyFirstPreset = (options?: { force?: boolean }) => {
@@ -360,7 +365,7 @@ const handleAssistantError = async (error: unknown) => {
 const showAssistant = async (recordHistory = true, preserveCustomModel = false) => {
   await fetchAssistantModelPresets(assistantModelPresets.value.length <= 1)
   if (currentView.value.type === 'assistant') {
-    botStore.setAssistant('正在预览模型')
+    botStore.setAssistant(t('ui-components.bot.previewing_model'))
     if (preserveCustomModel) {
       await nextTick()
     }
@@ -378,7 +383,7 @@ const showAssistant = async (recordHistory = true, preserveCustomModel = false) 
   isViewingLink.value = false
   currentUrl.value = ''
   currentView.value = { type: 'assistant' }
-  botStore.setAssistant('正在预览模型')
+  botStore.setAssistant(t('ui-components.bot.previewing_model'))
   await nextTick()
 }
 
@@ -399,7 +404,7 @@ const openLocalModel = async () => {
     await showAssistant(true, true)
   } catch (error) {
     console.error('选择本地模型失败:', error)
-    window.$message?.error('选择模型文件失败，请重试')
+    window.$message?.error(t('ui-components.bot.select_model_file_failed'))
   }
 }
 
@@ -540,7 +545,7 @@ const loadReadme = async (recordHistory = false, resetHistory = false) => {
     botStore.setReadme(currentLang.value)
   } catch (error) {
     console.error('加载 README 失败:', error)
-    renderedMarkdown.value = '<p>加载失败,请稍后重试</p>'
+    renderedMarkdown.value = `<p>${t('ui-components.bot.load_failed_retry')}</p>`
     if (recordHistory) {
       historyStack.value.pop()
     }
@@ -576,7 +581,9 @@ const loadMarkdownFile = async (filePath: string, recordHistory = true) => {
     botStore.setMarkdown(filePath)
   } catch (error) {
     console.error('加载 markdown 文件失败:', error)
-    renderedMarkdown.value = sanitizeMarkdown(`<p>加载文件失败: ${filePath}</p><p>错误: ${error}</p>`)
+    renderedMarkdown.value = sanitizeMarkdown(
+      `<p>${t('ui-components.bot.load_file_failed')}: ${filePath}</p><p>${t('ui-components.bot.error_label')}: ${error}</p>`
+    )
     if (recordHistory) {
       historyStack.value.pop()
     }

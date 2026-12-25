@@ -63,7 +63,7 @@
           <!-- 加载状态 -->
           <div v-if="loading" class="flex-center h-200px">
             <n-spin size="small" />
-            <span class="ml-8px text-14px text-[--text-color] opacity-60">加载中</span>
+            <span class="ml-8px text-14px text-[--text-color] opacity-60">{{ t('fileManagerUser.loading') }}</span>
           </div>
         </div>
       </n-scrollbar>

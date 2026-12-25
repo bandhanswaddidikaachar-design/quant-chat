@@ -20,12 +20,14 @@
     </div>
 
     <n-drawer v-model:show="active" :width="502" placement="bottom">
-      <n-drawer-content header-class="text-center" title="分享至"></n-drawer-content>
+      <n-drawer-content header-class="text-center" :title="t('ui-mobile.settings.shareTo')"></n-drawer-content>
     </n-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import router from '@/router'
 import { useGlobalStore } from '@/stores/global.ts'
 

@@ -1,7 +1,7 @@
 <template>
   <MobileScaffold :show-footer="false">
     <template #header>
-      <HeaderBar :isOfficial="false" border :hidden-right="true" room-name="群公告" />
+      <HeaderBar :isOfficial="false" border :hidden-right="true" :room-name="t('ui-mobile.noticeList.title')" />
     </template>
 
     <template #container>
@@ -16,14 +16,14 @@
                     <!-- 时间/阅读人数 -->
                     <div class="flex items-center justify-between text-14px">
                       <span class="flex gap-5px">
-                        <span class="text-#717171">发布人:</span>
+                        <span class="text-#717171">{{ t('ui-mobile.noticeList.publisher') }}</span>
                         <span class="text-black dark:text-white/80">{{ groupStore.getUserInfo(item.uid)?.name }}</span>
                       </span>
                       <span
                         v-if="item.isTop"
                         class="text-#13987F rounded-15px px-7px py-5px text-12px"
                         style="border: 1px solid; border-color: #13987f">
-                        置顶
+                        {{ t('ui-mobile.noticeList.pinned') }}
                       </span>
                     </div>
                     <!-- 公告内容 -->
@@ -33,7 +33,7 @@
 
                     <div class="flex items-center justify-between text-12px">
                       <span class="flex gap-5px text-#717171">{{ formatTimestamp(item.createTime) }}</span>
-                      <span class="text-#13987F">128人已读</span>
+                      <span class="text-#13987F">{{ t('ui-mobile.noticeList.readCount', { count: 128 }) }}</span>
                     </div>
                   </div>
                 </div>
@@ -54,6 +54,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 import { RecycleScroller } from 'vue-virtual-scroller'
 import { useGroupStore } from '@/stores/group'
@@ -105,7 +107,7 @@ const loadAnnouncementList = async () => {
     const data = await cacheStore.getGroupAnnouncementList(roomId, 1, 10)
     if (data && data.records) {
       announList.value = data.records
-      // 处理置顶公告
+      // 处理{{ t('ui-mobile.noticeList.pinned') }}公告
       if (announList.value && announList.value.length > 0) {
         const topAnnouncement = announList.value.find((item: any) => item.top)
         if (topAnnouncement) {

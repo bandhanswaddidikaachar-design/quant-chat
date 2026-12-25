@@ -487,7 +487,7 @@ const saveSendMessageShortcut = async () => {
     window.$message.success(t('setting.shortcut.send_message_updated'))
   } catch (error) {
     console.error('Failed to save send message shortcut:', error)
-    window.$message.error('发送消息快捷键设置失败')
+    window.$message.error(t('ui-views.shortcut.send_message_error'))
     window.$message.success(t('setting.shortcut.send_message_failed'))
 
     // 恢复原来的值

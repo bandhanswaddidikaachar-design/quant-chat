@@ -1,0 +1,20 @@
+{
+  "welcome": {
+    "intro": "你可以尝试使用以下功能：",
+    "new_chat": "新建会话",
+    "create_role_first": "请先创建角色",
+    "default_title": "新的会话",
+    "create_success": "会话创建成功",
+    "create_failed": "创建会话失败",
+    "ai_search": "AI搜索",
+    "ai_search_msg1": "你好，我是机器人小助手，很高兴为你服务。",
+    "ai_search_msg2": "你最近怎么样？",
+    "pdf_reading": "PDF阅读",
+    "pdf_file_name": "全球经济金融展望报告.pdf",
+    "pdf_paragraph": "2023年全球经济增长动力持续回落，各国复苏 分化，发达经济体增速明显放缓，新兴经济体 整体表现稳定。",
+    "pdf_bullet": "展望2024年，预计全球经济复苏将依日疲软，主要经济体增长态势和货币政策走势将进一步分化。全球贸易环境的不确定性亦将上升，受保护主义和技术变革的双重影响，供应链重组趋势或将加速。",
+    "pdf_read_more": "前往阅读",
+    "image_generation": "图像生成",
+    "try_it": "试一试"
+  }
+}

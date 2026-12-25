@@ -186,5 +186,5 @@ pub async fn ai_message_cancel_stream(
         info!("AI 流式任务已取消: {}", request_id);
         return Ok(());
     }
-    Err(format!("未找到指定请求ID的任务: {}", request_id))
+    Err(format!("No task found for request ID: {}", request_id))
 }

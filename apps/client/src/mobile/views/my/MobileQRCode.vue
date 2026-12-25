@@ -16,6 +16,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { listen } from '@tauri-apps/api/event'
 import { cancel, Format, scan } from '@tauri-apps/plugin-barcode-scanner'
 import { MittEnum } from '@/enums'
@@ -45,7 +47,7 @@ const startScan = async () => {
 
     // 为空或已取消
     if (!res) {
-      result.value = '扫码已取消'
+      result.value = t('ui-mobile.mobileQRCode.cancelled')
       return
     }
 
@@ -74,19 +76,19 @@ const startScan = async () => {
       if (window.history.length > 1) window.history.back()
       else window.close()
     } else {
-      result.value = '扫码失败或已取消'
+      result.value = t('ui-mobile.mobileQRCode.failedOrCancelled')
     }
   } catch (err: any) {
     console.error('扫码异常:', err)
 
     if (err && typeof err === 'object' && 'message' in err && /permission/i.test(err.message)) {
-      alert('没有相机权限，请在系统设置中开启权限')
+      alert(t('ui-mobile.mobileQRCode.noCameraPermission'))
       router.back() // 用户点 OK 后会执行这里
-      result.value = '缺少权限'
+      result.value = t('ui-mobile.mobileQRCode.missingPermission')
     } else {
-      alert('扫码过程中发生错误')
+      alert(t('ui-mobile.mobileQRCode.scanError'))
       router.back() // 其他错误也返回上一页
-      result.value = '扫码过程中发生错误'
+      result.value = t('ui-mobile.mobileQRCode.scanError')
     }
   }
 }

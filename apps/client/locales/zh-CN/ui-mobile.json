@@ -1,0 +1,278 @@
+{
+  "addFriends": {
+    "account": "账号：{account}",
+    "add": "添加",
+    "copied": "复制成功 {account}",
+    "copyAccount": "复制账号",
+    "editProfile": "编辑资料",
+    "noResults": "未找到相关结果",
+    "placeholderGroup": "输入群号搜索群聊",
+    "placeholderRecommend": "输入推荐关键词",
+    "placeholderUser": "输入昵称搜索好友",
+    "searchFailed": "搜索失败",
+    "searchHint": "输入关键词搜索",
+    "sendMessage": "发消息",
+    "tabGroup": "找群聊",
+    "tabRecommend": "推荐",
+    "tabUser": "找好友",
+    "title": "添加好友/群"
+  },
+  "addGroupQRCode": {
+    "account": "账号:",
+    "scanHint": "扫我添加好友哦~",
+    "title": "群二维码"
+  },
+  "aiAssistant": {
+    "title": "AI助手"
+  },
+  "chatMorePanel": {
+    "cancel": "取消",
+    "file": "文件",
+    "history": "历史",
+    "image": "图片",
+    "onlyImages": "只能选择图片哦~",
+    "pendingNonImage": "待上传（非图片）",
+    "pendingUpload": "待上传",
+    "video": "视频",
+    "videoCall": "视频通话",
+    "voiceCall": "语音通话"
+  },
+  "chatSetting": {
+    "tip": "提示"
+  },
+  "communityContent": {
+    "daysAgo": "{n}天前",
+    "hoursAgo": "{n}小时前",
+    "imageAlt": "动态图片",
+    "justNow": "刚刚",
+    "minutesAgo": "{n}分钟前",
+    "unknownUser": "未知用户"
+  },
+  "communityIndex": {
+    "refreshFailed": "刷新失败，请重试"
+  },
+  "confirmAddFriend": {
+    "account": "账号: {account}",
+    "defaultRequest": "我是{name}",
+    "placeholder": "输入几句话，对TA说些什么吧",
+    "sent": "已发送好友申请",
+    "submit": "添加好友",
+    "title": "添加好友"
+  },
+  "confirmAddGroup": {
+    "account": "群号: {account}",
+    "defaultRequest": "我是{name}",
+    "placeholder": "输入验证消息",
+    "sent": "已发送群聊申请",
+    "submit": "申请加入",
+    "title": "加入群聊"
+  },
+  "confirmQRLogin": {
+    "brandSuffix": "\u00a0的HULA",
+    "confirmCountdown": "登录 ({s}s)",
+    "expired": "二维码已过期",
+    "ip": "登录IP",
+    "location": "登录地址",
+    "login": "登录",
+    "time": "登录时间"
+  },
+  "dynamicDetail": {
+    "title": "动态详情"
+  },
+  "editProfile": {
+    "nameRequired": "昵称不能为空",
+    "region": "地区",
+    "saved": "修改成功"
+  },
+  "friendInfo": {
+    "loadedAll": "已加载全部",
+    "loading": "加载中...",
+    "loadMore": "加载更多",
+    "noLikes": "暂无赞过的动态",
+    "noPosts": "暂无动态",
+    "tabLikes": "赞过",
+    "tabPosts": "动态",
+    "title": "用户资料"
+  },
+  "friendsIndex": {
+    "addGroup": "添加分组",
+    "assistant": "助手",
+    "deleteGroup": "删除分组",
+    "offline": "离线",
+    "online": "在线",
+    "refreshNoticeFailed": "刷新通知失败，请稍后再试",
+    "renameGroup": "重命名该组"
+  },
+  "groupChatMember": {
+    "empty": "无数据",
+    "search": "搜索",
+    "title": "群成员"
+  },
+  "imagePreview": {
+    "forward": "转发",
+    "forwardMissingId": "无法转发：消息ID缺失",
+    "forwardNotFound": "未找到可转发的消息",
+    "more": "更多",
+    "moreUnavailable": "更多功能暂未实现",
+    "save": "保存",
+    "saved": "图片已保存",
+    "saveFailed": "保存失败",
+    "saveMissingUrl": "无法保存：图片地址缺失"
+  },
+  "inviteGroupMember": {
+    "failed": "邀请失败，请重试",
+    "invite": "邀请",
+    "invited": "成功邀请 {count} 位好友",
+    "offline": "离线",
+    "online": "在线",
+    "search": "搜索",
+    "searchPlaceholder": "搜索联系人~",
+    "selected": "已选择 {count} 人",
+    "selectFirst": "请选择要邀请的好友",
+    "title": "邀请群友"
+  },
+  "mediaViewer": {
+    "image": "图片",
+    "imageAndVideo": "图片与视频",
+    "select": "选择",
+    "selectType": "选择类型",
+    "video": "视频"
+  },
+  "messageIndex": {
+    "welcome": "欢迎使用QuantChat"
+  },
+  "mobileApplyList": {
+    "handler": "处理人:",
+    "message": "留言:"
+  },
+  "mobileChatMain": {
+    "importModel": "导入模型",
+    "localModel": "本地模型",
+    "pickModelFailed": "选择模型文件失败，请重试",
+    "selectModel": "选择模型",
+    "version": "版本 {v}"
+  },
+  "mobileQRCode": {
+    "cancelled": "扫码已取消",
+    "failedOrCancelled": "扫码失败或已取消",
+    "missingPermission": "缺少权限",
+    "noCameraPermission": "没有相机权限，请在系统设置中开启权限",
+    "scanError": "扫码过程中发生错误"
+  },
+  "mobileSettings": {
+    "cancel": "取消",
+    "confirm": "确定",
+    "inputPlaceholder": "请输入",
+    "logoutCleanupFailed": "本地登出清理失败，请重启应用",
+    "logoutMessage": "确定要退出登录吗？",
+    "logoutSuccess": "登出成功",
+    "logoutTitle": "退出登录",
+    "selectPlaceholder": "请选择"
+  },
+  "myLayout": {
+    "addSelf": "不能添加自己为好友哦~",
+    "invalidQr": "识别不到正确的二维码",
+    "qrIdMissing": "登录二维码不存在qrId",
+    "roomIdMissing": "加群二维码不存在roomId",
+    "uidMissing": "登录二维码不存在uid"
+  },
+  "myMessageItem": {
+    "content": "消息内容：{text}",
+    "reply": "回复"
+  },
+  "noticeDetail": {
+    "edit": "编辑公告",
+    "loadFailed": "获取公告详情失败，请重试",
+    "notFound": "公告不存在或已被删除",
+    "readCount": "{count}人已读",
+    "title": "公告详情",
+    "unknownUser": "未知用户"
+  },
+  "noticeEdit": {
+    "cancel": "取消",
+    "contentPlaceholder": "请输入公告内容...",
+    "contentRequired": "请输入公告内容",
+    "pin": "设为置顶",
+    "pinHint": "公告将显示在群公告列表顶部",
+    "published": "公告发布成功",
+    "save": "保存",
+    "saveFailed": "保存公告失败，请重试",
+    "titleEdit": "编辑群公告",
+    "titleNew": "新增群公告",
+    "updated": "公告修改成功",
+    "upload": "点击上传"
+  },
+  "noticeList": {
+    "pinned": "置顶",
+    "publisher": "发布人:",
+    "readCount": "{count}人已读",
+    "title": "群公告"
+  },
+  "personalInfo": {
+    "cancel": "取消",
+    "confirm": "确定",
+    "deleteFriendMessage": "确定删除该好友吗？",
+    "deleteFriendTitle": "删除好友"
+  },
+  "privacyAgreement": {
+    "title": "隐私保护指引"
+  },
+  "pullToRefresh": {
+    "pullDown": "下拉可以刷新",
+    "refreshing": "正在刷新...",
+    "release": "释放立即刷新"
+  },
+  "rtcCallFloatCell": {
+    "inviteVideo": "邀请你视频通话...",
+    "inviteVoice": "邀请你语音通话...",
+    "unknownUser": "未知用户"
+  },
+  "searchChat": {
+    "cancel": "取消",
+    "date": "日期",
+    "file": "文件",
+    "groupMembers": "群成员",
+    "hint": "快速搜索聊天内容",
+    "imageAndVideo": "图片与视频",
+    "link": "链接",
+    "music": "音乐与音频",
+    "placeholder": "请输入聊天内容"
+  },
+  "serviceAgreement": {
+    "title": "服务协议"
+  },
+  "settings": {
+    "shareTo": "分享至"
+  },
+  "shareModal": {
+    "title": "分享模态框"
+  },
+  "startGroupChat": {
+    "create": "发起群聊",
+    "created": "创建群聊成功",
+    "createFailed": "创建群聊失败",
+    "offline": "离线",
+    "online": "在线",
+    "search": "搜索",
+    "searchPlaceholder": "搜索联系人~",
+    "selected": "已选择 {count} 人",
+    "title": "发起群聊",
+    "twoPersonLimit": "两个人无法建群哦"
+  },
+  "syncData": {
+    "autoLogin": "自动登录该设备",
+    "cancel": "取消登录",
+    "confirm": "确定登录",
+    "heading": "登录",
+    "syncRecent": "同步最近的消息",
+    "title": "登录确认"
+  },
+  "videoPreview": {
+    "back": "返回",
+    "more": "更多",
+    "moreUnavailable": "更多功能暂未实现",
+    "save": "保存",
+    "saveFailed": "保存失败",
+    "saved": "视频已保存"
+  }
+}

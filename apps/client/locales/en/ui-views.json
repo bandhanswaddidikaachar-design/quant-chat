@@ -1,0 +1,46 @@
+{
+  "check_update": {
+    "window_title": "Update"
+  },
+  "remote_login": {
+    "title": "Offline notice",
+    "device_prefix": "Your account signed in from another device",
+    "device_suffix": ". If this was not you, change your password as soon as possible and contact an administrator.",
+    "confirm": "Got it",
+    "unknown_ip": "Unknown IP"
+  },
+  "login": {
+    "register_window_title": "Register",
+    "forget_window_title": "Forgot password",
+    "remote_login_window_title": "Remote login alert",
+    "service_agreement_title": "Service Agreement",
+    "privacy_agreement_title": "Privacy Policy Guide"
+  },
+  "invite_modal": {
+    "success": "Invitation successful",
+    "failed": "Invitation failed. Please try again."
+  },
+  "mail": {
+    "notice_title": "Notice",
+    "coming_soon": "This feature is under development. Please contact the developer."
+  },
+  "manage_store": {
+    "pick_directory_title": "Select a directory to scan",
+    "pick_directory_failed": "Failed to select directory"
+  },
+  "notification": {
+    "no_matching_groups": "No matching group chats",
+    "no_groups": "No group chats",
+    "processing": "Processing:",
+    "set_failed": "Failed to update settings. Please try again."
+  },
+  "shortcut": {
+    "send_message_error": "Failed to save the send message shortcut"
+  },
+  "file_preview": {
+    "no_document": "No document to preview"
+  },
+  "message_list": {
+    "welcome": "Welcome to QuantChat"
+  }
+}

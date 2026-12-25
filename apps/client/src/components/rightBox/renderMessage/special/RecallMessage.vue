@@ -5,7 +5,7 @@
       <n-flex align="center" :size="6" v-if="fromUserUid === userUid">
         <p class="text-(12px #909090) select-none cursor-default">{{ message.body.content }}</p>
         <p v-if="canReEdit" class="text-(12px #13987f) select-none cursor-pointer" @click="handleReEdit(message.id)">
-          重新编辑
+          {{ t('renderRecall.re_edit') }}
         </p>
       </n-flex>
       <span v-else class="text-12px color-#909090 select-none">{{ recallText }}</span>
@@ -16,7 +16,7 @@
           {{ message.body.content }}
         </p>
         <p v-if="canReEdit" class="text-(12px #13987f) select-none cursor-pointer" @click="handleReEdit(message.id)">
-          重新编辑
+          {{ t('renderRecall.re_edit') }}
         </p>
       </n-flex>
     </template>
@@ -29,6 +29,7 @@ import { useMitt } from '@/hooks/useMitt.ts'
 import type { MessageBody, MsgType } from '@/services/types'
 import { useChatStore } from '@/stores/chat.ts'
 import { useUserStore } from '@/stores/user.ts'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
   message: MsgType
@@ -39,6 +40,7 @@ const props = defineProps<{
 
 const chatStore = useChatStore()
 const userStore = useUserStore()
+const { t } = useI18n()
 
 const userUid = computed(() => userStore.userInfo!.uid)
 
@@ -49,7 +51,7 @@ const recallText = computed(() => {
   } else if (props.body && typeof props.body === 'object' && 'content' in props.body) {
     return props.body.content
   }
-  return '撤回了一条消息'
+  return t('renderRecall.recalled')
 })
 
 // 直接访问 recalledMessages 以确保响应式依赖收集正常工作
@@ -60,7 +62,7 @@ const canReEdit = computed(() => {
   const message = chatStore.getMessage(msgId)
   if (!recalledMsg || !message) return false
 
-  // 只有文本类型的撤回消息才能重新编辑
+  // 只有文本类型的撤回消息才能{{ t('renderRecall.re_edit') }}
   if (recalledMsg.originalType !== MsgEnum.TEXT) return false
 
   // 只需要判断是否是当前用户的消息

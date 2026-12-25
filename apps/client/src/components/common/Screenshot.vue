@@ -344,7 +344,7 @@ const initCanvas = async () => {
   }
 
   const screenshotData = await invokeWithErrorHandler('screenshot', config, {
-    customErrorMessage: '截图失败',
+    customErrorMessage: t('ui-components.screenshot.capture_failed'),
     errorType: ErrorType.Client
   })
 

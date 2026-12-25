@@ -10,7 +10,7 @@
         </svg>
         <div class="flex flex-col gap-10px p-10px select-none">
           <n-flex vertical align="center" :size="30">
-            <span class="text-(14px [--text-color])">下线通知</span>
+            <span class="text-(14px [--text-color])">{{ t('ui-views.remote_login.title') }}</span>
             <div class="relative">
               <img class="rounded-full size-72px" :src="AvatarUtils.getAvatarUrl(userStore.userInfo?.avatar ?? '')" />
               <div
@@ -21,12 +21,12 @@
               </div>
             </div>
             <div class="text-(13px centent [--text-color]) px-12px leading-loose mb-20px">
-              您的账号在其他设备
+              {{ t('ui-views.remote_login.device_prefix') }}
               <span class="text-#13987f">{{ ip }}</span>
-              登录，如非本人登录，请尽快修改密码，建议联系管理员
+              {{ t('ui-views.remote_login.device_suffix') }}
             </div>
           </n-flex>
-          <n-button style="color: #fff" class="w-full" color="#13987f" @click="handleConfirm">知道了</n-button>
+          <n-button style="color: #fff" class="w-full" color="#13987f" @click="handleConfirm">{{ t('ui-views.remote_login.confirm') }}</n-button>
         </div>
       </div>
     </div>
@@ -42,8 +42,10 @@ import { AvatarUtils } from '@/utils/AvatarUtils'
 import { useSettingStore } from '@/stores/setting'
 import { useUserStore } from '@/stores/user.ts'
 import { isMac } from '@/utils/PlatformConstants'
+import { useI18n } from 'vue-i18n'
 
-const ip = ref('未知IP')
+const { t } = useI18n()
+const ip = ref(t('ui-views.remote_login.unknown_ip'))
 const showModal = ref(true)
 const settingStore = useSettingStore()
 const { themes } = storeToRefs(settingStore)

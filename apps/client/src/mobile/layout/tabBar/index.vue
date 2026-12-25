@@ -42,13 +42,13 @@ const { unreadCount: feedUnreadCount } = storeToRefs(feedStore)
 const globalStore = useGlobalStore()
 
 const getUnReadCount = (label: string) => {
-  if (label === '消息') {
+  if (label === t('mobile_tabbar.items.messages')) {
     return globalStore.unReadMark.newMsgUnreadCount
   }
   if (label === t('mobile_tabbar.items.contacts')) {
     return globalStore.unReadMark.newFriendUnreadCount + globalStore.unReadMark.newGroupUnreadCount
   }
-  if (label === '社区') {
+  if (label === t('mobile_tabbar.items.community')) {
     return feedUnreadCount.value
   }
   return 0

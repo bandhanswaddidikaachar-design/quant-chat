@@ -302,7 +302,7 @@ const sessionList = computed(() => {
           ...item,
           avatar: latestAvatar,
           name: displayName,
-          lastMsg: displayMsg || '欢迎使用QuantChat',
+          lastMsg: displayMsg || t('ui-views.message_list.welcome'),
           lastMsgTime: formatTimestamp(item?.activeTime),
           isAtMe
         }

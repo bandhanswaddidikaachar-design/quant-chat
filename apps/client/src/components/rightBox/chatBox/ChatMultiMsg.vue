@@ -10,7 +10,7 @@
 
     <p class="w-full h-1px bg-#e3e3e3 dark:bg-#80808050 my-6px select-none"></p>
 
-    <p class="text-(10px [--chat-text-color]) ml-4px select-none">查看 {{ msgIds.length }} 条转发消息</p>
+    <p class="text-(10px [--chat-text-color]) ml-4px select-none">{{ t('ui-components.chatMultiMsg.view_forwarded', { count: msgIds.length }) }}</p>
   </main>
 </template>
 
@@ -23,6 +23,9 @@ import { useGlobalStore } from '@/stores/global'
 import { useGroupStore } from '@/stores/group'
 import { useUserStore } from '@/stores/user'
 import type { MsgId } from '@/typings/global'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const { contentList, msgIds, msgId } = defineProps<{
   contentList: string[]
@@ -39,12 +42,12 @@ const groupStore = useGroupStore()
 // 计算聊天记录标题
 const chatRecordTitle = computed(() => {
   if (globalStore.currentSession?.type === RoomTypeEnum.GROUP) {
-    return '群聊的聊天记录'
+    return t('ui-components.chatMultiMsg.group_record_title')
   } else {
     // 单聊显示好友名称和自己名称的拼接
     const friendName = globalStore.currentSession?.name || ''
     const myName = userStore.userInfo?.name || ''
-    return `${friendName}和${myName}的聊天记录`
+    return t('ui-components.chatMultiMsg.private_record_title', { friend: friendName, me: myName })
   }
 })
 
@@ -91,15 +94,27 @@ const openMultiMsgWindow = async () => {
   const label = msgId ? `${EventEnum.MULTI_MSG}${msgId}` : EventEnum.MULTI_MSG
   try {
     // 创建窗口
-    await createWebviewWindow('聊天记录', label, 600, 600, undefined, true, 600, 400, undefined, undefined, {
-      key: label
-    })
+    await createWebviewWindow(
+      t('ui-components.chatMultiMsg.record_window_title'),
+      label,
+      600,
+      600,
+      undefined,
+      true,
+      600,
+      400,
+      undefined,
+      undefined,
+      {
+        key: label
+      }
+    )
 
     // 向窗口发送消息数据
     await sendWindowPayload(label, msgIds)
   } catch (e) {
     console.error('创建聊天记录窗口失败:', e)
-    window.$message?.error('打开聊天记录失败')
+    window.$message?.error(t('ui-components.chatMultiMsg.open_record_failed'))
   }
 }
 </script>

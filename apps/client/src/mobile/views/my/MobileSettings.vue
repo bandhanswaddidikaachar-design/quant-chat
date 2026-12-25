@@ -16,12 +16,12 @@
             <div>
               <!-- 根据 type 渲染对应组件 -->
               <n-switch v-if="item.type === 'switch'" v-model:value="item.value" />
-              <n-input v-else-if="item.type === 'input'" v-model:value="item.value" placeholder="请输入" class="w-40" />
+              <n-input v-else-if="item.type === 'input'" v-model:value="item.value" :placeholder="t('ui-mobile.mobileSettings.inputPlaceholder')" class="w-40" />
               <n-select
                 v-else-if="item.type === 'select'"
                 v-model:value="item.value"
                 :options="item.options"
-                placeholder="请选择"
+                :placeholder="t('ui-mobile.mobileSettings.selectPlaceholder')"
                 class="w-40" />
             </div>
           </div>
@@ -148,11 +148,11 @@ async function handleLogout() {
   let logoutSuccess = false
 
   showDialog({
-    title: '退出登录',
-    message: '确定要退出登录吗？',
+    title: t('ui-mobile.mobileSettings.logoutTitle'),
+    message: t('ui-mobile.mobileSettings.logoutMessage'),
     showCancelButton: true,
-    confirmButtonText: '确定',
-    cancelButtonText: '取消'
+    confirmButtonText: t('ui-mobile.mobileSettings.confirm'),
+    cancelButtonText: t('ui-mobile.mobileSettings.cancel')
   })
     .then(async () => {
       try {
@@ -174,12 +174,12 @@ async function handleLogout() {
         isTrayMenuShow.value = false
 
         if (logoutSuccess) {
-          window.$message.success('登出成功')
+          window.$message.success(t('ui-mobile.mobileSettings.logoutSuccess'))
         }
         await router.push('/mobile/login')
       } catch (localError) {
         console.error('本地登出清理失败：', localError)
-        window.$message.error('本地登出清理失败，请重启应用')
+        window.$message.error(t('ui-mobile.mobileSettings.logoutCleanupFailed'))
       }
     })
     .catch(() => {

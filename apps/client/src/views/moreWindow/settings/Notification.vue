@@ -61,7 +61,7 @@
 
       <n-flex class="item" :size="0" vertical>
         <div v-if="filteredGroupSessions.length === 0" class="text-(12px #909090) text-center py-20px">
-          {{ searchKeyword ? '未找到匹配的群聊' : '暂无群聊' }}
+          {{ searchKeyword ? t('ui-views.notification.no_matching_groups') : t('ui-views.notification.no_groups') }}
         </div>
 
         <!-- 批量操作栏 -->
@@ -102,7 +102,7 @@
         <!-- 进度条显示 -->
         <n-flex v-if="isProcessing" vertical :size="12" class="p-12px">
           <n-flex align="center" justify="space-between">
-            <span class="text-(12px #909090)">正在处理：{{ processedCount }}/{{ totalCount }}</span>
+            <span class="text-(12px #909090)">{{ t('ui-views.notification.processing') }} {{ processedCount }}/{{ totalCount }}</span>
             <span class="text-(12px #909090)">{{ progress }}%</span>
           </n-flex>
           <n-progress
@@ -455,7 +455,7 @@ const handleNotificationChange = async (
   } catch (error) {
     console.error('设置群消息通知失败:', error)
     if (!silent) {
-      window.$message?.error('设置失败，请重试')
+      window.$message?.error(t('ui-views.notification.set_failed'))
       return
     }
     throw error

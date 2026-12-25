@@ -1,0 +1,46 @@
+{
+  "renderFile": {
+    "unknown_error": "Unknown error"
+  },
+  "renderText": {
+    "copy_url": "Copy URL",
+    "copy_success": "Copied successfully",
+    "link": "Link"
+  },
+  "renderMsg": {
+    "copy_translation": "Copy translation",
+    "copy_success": "Copied successfully",
+    "unknown_user": "Unknown user",
+    "already_marked": "This reaction has already been added"
+  },
+  "renderLocation": {
+    "title": "Location",
+    "address_error": "Location error",
+    "cannot_display": "Unable to display"
+  },
+  "renderRecall": {
+    "re_edit": "Edit again",
+    "recalled": "A message was recalled"
+  },
+  "fileManagerUser": {
+    "loading": "Loading"
+  },
+  "huLaAssistant": {
+    "loading_start": "Loading model...",
+    "loading_progress": "Loading model {progress}%",
+    "warn_compressed": "Compressed glb models are not supported. Please select the original model file",
+    "warn_no_geometry": "The model has no geometry data or is corrupted. Please import it again"
+  },
+  "groupQrCode": {
+    "group_id_label": "Group ID: {id}"
+  },
+  "memoryMonitor": {
+    "minimize": "Minimize",
+    "restore": "Click to restore memory monitor"
+  },
+  "systemNotification": {
+    "title": "System notice",
+    "content": "The system is still under development. Do not store important information here.",
+    "read": "Read"
+  }
+}

@@ -637,7 +637,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
           })
 
           // 最后创建用于预览文件的 WebView 窗口
-          await createWebviewWindow('预览文件', path, 860, 720, '', true)
+          await createWebviewWindow('Preview file', path, 860, 720, '', true)
         })
       }
     },
@@ -856,7 +856,7 @@ export const useChatMain = (isHistoryMode = false, options: UseChatMainOptions =
       label: () => t('menu.add_friend'),
       icon: 'people-plus',
       click: async (item: any) => {
-        await createWebviewWindow('申请加好友', 'addFriendVerify', 380, 300, '', false, 380, 300)
+        await createWebviewWindow('Friend request', 'addFriendVerify', 380, 300, '', false, 380, 300)
         globalStore.addFriendModalInfo.show = true
         globalStore.addFriendModalInfo.uid = item.uid || item.fromUser.uid
       },

@@ -1,0 +1,18 @@
+{
+  "left_menu": {
+    "settings_window_title": "Settings",
+    "about_window_title": "About",
+    "sign_out_failed": "Sign-out failed. Please try again."
+  },
+  "left_hook": {
+    "nickname_required": "Nickname cannot be empty",
+    "no_rename_chances": "No nickname changes left",
+    "save_success": "Saved successfully",
+    "wear_success": "Badge equipped",
+    "wear_failed": "Failed to equip badge. Please try again later."
+  },
+  "layout": {
+    "drop_parse_failed": "Failed to read dragged files",
+    "drop_unrecognized": "Unrecognized dragged file"
+  }
+}

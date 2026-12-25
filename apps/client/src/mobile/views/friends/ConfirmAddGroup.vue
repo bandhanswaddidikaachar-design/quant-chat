@@ -7,7 +7,7 @@
           :hidden-right="true"
           :enable-default-background="false"
           :enable-shadow="false"
-          room-name="加入群聊" />
+          :room-name="t('ui-mobile.confirmAddGroup.title')" />
       </template>
 
       <template #container>
@@ -20,7 +20,7 @@
 
                 <n-flex vertical :size="10">
                   <p class="text-[--text-color]">{{ userInfo.name }}</p>
-                  <p class="text-(12px [--text-color])">群号: {{ userInfo.account }}</p>
+                  <p class="text-(12px [--text-color])">{{ t('ui-mobile.confirmAddGroup.account', { account: userInfo.account }) }}</p>
                 </n-flex>
               </n-flex>
 
@@ -36,9 +36,9 @@
                 autoCorrect="off"
                 autoCapitalize="off"
                 type="textarea"
-                placeholder="输入验证消息" />
+                :placeholder="t('ui-mobile.confirmAddGroup.placeholder')" />
 
-              <n-button class="mt-120px" color="#13987f" @click="addFriend">申请加入</n-button>
+              <n-button class="mt-120px" color="#13987f" @click="addFriend">{{ t('ui-mobile.confirmAddGroup.submit') }}</n-button>
             </n-flex>
           </div>
         </div>
@@ -48,6 +48,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { useCommon } from '@/hooks/useCommon.ts'
 import router from '@/router'
 import { useGlobalStore } from '@/stores/global.ts'
@@ -74,7 +76,7 @@ const addFriend = async () => {
     account: String(globalStore.addGroupModalInfo.account),
     type: 2
   })
-  window.$message.success('已发送群聊申请')
+  window.$message.success(t('ui-mobile.confirmAddGroup.sent'))
   setTimeout(() => {
     router.push('/mobile/message')
   }, 2000)
@@ -82,7 +84,7 @@ const addFriend = async () => {
 
 onMounted(async () => {
   console.log(userInfo.value)
-  requestMsg.value = `我是${userStore.userInfo!.name}`
+  requestMsg.value = t('ui-mobile.confirmAddGroup.defaultRequest', { name: userStore.userInfo!.name })
 })
 </script>
 

@@ -32,6 +32,8 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 import { CallTypeEnum, MittEnum } from '@/enums'
 import { useMitt } from '@/hooks/useMitt'
 import { useMobileStore } from '@/stores/mobile'
@@ -78,11 +80,11 @@ const isVisible = computed(() => currentCall.value !== null)
 
 const avatarUrl = computed(() => currentCall.value?.avatar ?? AvatarUtils.getAvatarUrl(''))
 
-const displayName = computed(() => currentCall.value?.displayName || '未知用户')
+const displayName = computed(() => currentCall.value?.displayName || t('ui-mobile.rtcCallFloatCell.unknownUser'))
 
 const callMessage = computed(() => {
   if (!currentCall.value) return ''
-  return currentCall.value.callType === CallTypeEnum.VIDEO ? '邀请你视频通话...' : '邀请你语音通话...'
+  return currentCall.value.callType === CallTypeEnum.VIDEO ? t('ui-mobile.rtcCallFloatCell.inviteVideo') : t('ui-mobile.rtcCallFloatCell.inviteVoice')
 })
 
 const toAvatarUrl = (raw?: unknown) => {
@@ -127,7 +129,7 @@ const handleCallRequest = (payload: CallPayload) => {
   const callType = payload.isVideo || payload.video ? CallTypeEnum.VIDEO : CallTypeEnum.AUDIO
   const remoteUserInfo = groupStore.getUserInfo(callerUid, roomId)
   const displayNameCandidate =
-    remoteUserInfo?.myName || remoteUserInfo?.name || payload.callerName || payload.name || '未知用户'
+    remoteUserInfo?.myName || remoteUserInfo?.name || payload.callerName || payload.name || t('ui-mobile.rtcCallFloatCell.unknownUser')
   const avatarCandidate = remoteUserInfo?.avatar ?? payload.avatar
 
   currentCall.value = {

@@ -110,7 +110,7 @@ pub async fn query_files(
             query_files_by_sessions(&*db, &login_uid, &param).await?
         }
         _ => {
-            return Err("不支持的导航类型".to_string());
+            return Err("Unsupported navigation type".to_string());
         }
     };
 
@@ -204,7 +204,7 @@ async fn query_files_by_senders(
             .filter(im_message::Column::Uid.eq(contact_uid))
             .all(db_conn)
             .await
-            .map_err(|e| format!("查询联系人消息失败: {}", e))?;
+            .map_err(|e| format!("Failed to query contact messages: {}", e))?;
 
         // 提取不重复的房间ID
         let mut room_ids: std::collections::HashSet<String> = std::collections::HashSet::new();
@@ -318,7 +318,7 @@ fn convert_message_to_file_info(
                         fallback_info
                             .and_then(|info| (!info.name.trim().is_empty()).then(|| info.name.clone()))
                     })
-                    .unwrap_or_else(|| "未知用户".to_string());
+                    .unwrap_or_else(|| "Unknown user".to_string());
 
                 let sender = UserInfo {
                     id: message.uid.clone(),
@@ -385,7 +385,7 @@ async fn build_user_info_map(
         .filter(entity::im_user::Column::Id.is_in(uids.iter().cloned()))
         .all(db)
         .await
-        .map_err(|e| format!("查询用户信息失败: {}", e))?;
+        .map_err(|e| format!("Failed to query user information: {}", e))?;
     for user in users {
         user_info_map.insert(
             user.id.clone(),
@@ -404,7 +404,7 @@ async fn build_user_info_map(
         .filter(entity::im_room_member::Column::Uid.is_in(uids.iter().cloned()))
         .all(db)
         .await
-        .map_err(|e| format!("查询房间成员信息失败: {}", e))?;
+        .map_err(|e| format!("Failed to query room member information: {}", e))?;
     for member in members {
         if let Some(uid) = member.uid.clone() {
             user_info_map
@@ -458,7 +458,7 @@ fn format_timestamp(timestamp: i64) -> String {
     if let Some(dt) = Local.timestamp_opt(timestamp / 1000, 0).single() {
         dt.format("%Y-%m-%d %H:%M:%S").to_string()
     } else {
-        "未知时间".to_string()
+        "Unknown time".to_string()
     }
 }
 
@@ -506,7 +506,7 @@ fn group_files_by_time(files: Vec<FileInfo>) -> Vec<TimeGroup> {
         unknown_files.sort_by(|a, b| b.upload_time.cmp(&a.upload_time));
         time_groups.push(TimeGroup {
             date: "unknown".to_string(),
-            display_date: "未知时间".to_string(),
+            display_date: "Unknown time".to_string(),
             files: unknown_files,
         });
     }
@@ -527,13 +527,13 @@ fn format_display_date(date: chrono::NaiveDate) -> String {
     let diff = today.signed_duration_since(date).num_days();
 
     if diff == 0 {
-        "今天".to_string()
+        "Today".to_string()
     } else if diff == 1 {
-        "昨天".to_string()
+        "Yesterday".to_string()
     } else if today.year() == date.year() {
-        date.format("%m月%d日").to_string()
+        date.format("%m/%d").to_string()
     } else {
-        date.format("%Y年%m月%d日").to_string()
+        date.format("%Y/%m/%d").to_string()
     }
 }
 
@@ -543,25 +543,25 @@ pub async fn get_navigation_items() -> Result<Vec<NavigationItem>, String> {
     let items = vec![
         NavigationItem {
             key: "myFiles".to_string(),
-            label: "我的文件".to_string(),
+            label: "My files".to_string(),
             icon: "file".to_string(),
             active: true,
         },
         NavigationItem {
             key: "senders".to_string(),
-            label: "发送人".to_string(),
+            label: "Senders".to_string(),
             icon: "avatar".to_string(),
             active: false,
         },
         NavigationItem {
             key: "sessions".to_string(),
-            label: "会话".to_string(),
+            label: "Chats".to_string(),
             icon: "message".to_string(),
             active: false,
         },
         NavigationItem {
             key: "groups".to_string(),
-            label: "群聊".to_string(),
+            label: "Group chats".to_string(),
             icon: "peoples".to_string(),
             active: false,
         },
@@ -585,7 +585,7 @@ pub async fn debug_message_stats(state: State<'_, AppData>) -> Result<serde_json
         .filter(im_message::Column::LoginUid.eq(&login_uid))
         .count(&*db)
         .await
-        .map_err(|e| format!("查询总消息数失败: {}", e))?;
+        .map_err(|e| format!("Failed to query total message count: {}", e))?;
 
     // 查询各种类型的消息数
     let mut stats = serde_json::Map::new();
@@ -601,7 +601,7 @@ pub async fn debug_message_stats(state: State<'_, AppData>) -> Result<serde_json
             .filter(im_message::Column::MessageType.eq(msg_type))
             .count(&*db)
             .await
-            .map_err(|e| format!("查询类型 {} 消息数失败: {}", msg_type, e))?;
+            .map_err(|e| format!("Failed to query message count for type {}: {}", msg_type, e))?;
 
         if count > 0 {
             stats.insert(
@@ -619,7 +619,7 @@ pub async fn debug_message_stats(state: State<'_, AppData>) -> Result<serde_json
         .limit(5)
         .all(&*db)
         .await
-        .map_err(|e| format!("查询样例消息失败: {}", e))?;
+        .map_err(|e| format!("Failed to query sample messages: {}", e))?;
 
     let samples: Vec<serde_json::Value> = sample_messages
         .into_iter()
