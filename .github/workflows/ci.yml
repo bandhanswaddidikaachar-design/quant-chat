@@ -14,6 +14,7 @@ concurrency:
   group: quant-chat-ci-${{ github.ref }}
   cancel-in-progress: true
 
+# No job may depend on a repository secret: PRs from forks must build.
 jobs:
   license-ee-firewall:
     uses: bandhanswaddidikaachar-design/quant-platform/.github/workflows/reusable-quant-ci.yml@e4444e21ad623bc03bc7f4ba3970d0c1bf56c7c6
@@ -32,10 +33,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout quant-chat
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
 
@@ -44,3 +47,267 @@ jobs:
 
       - name: Run QuantMini Security Sandbox Test Suite
         run: node --test services/mini-broker/tests/mini-broker.test.mjs
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (checksum verified)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan git history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .'
+
+  upstream-strings:
+    name: No upstream endpoints or brand strings in apps/
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fail on hulaspark / gitee / luohuo
+        run: |
+          # NOTICE and LICENSE files are excluded: Apache-2.0 attribution must stay.
+          status=0
+          git grep -niIE 'hulaspark|gitee|luohuo' -- apps ':(exclude,glob,icase)apps/**/NOTICE*' ':(exclude,glob,icase)apps/**/LICENSE*' || status=$?
+          paths=$(git ls-files apps | grep -iE 'hulaspark|gitee|luohuo' || true)
+          if [ -n "$paths" ]; then echo "Upstream names in file paths:"; echo "$paths"; fi
+          if [ "$status" -gt 1 ]; then echo "git grep failed"; exit "$status"; fi
+          if [ "$status" -eq 0 ] || [ -n "$paths" ]; then
+            echo "::error::Upstream strings found in apps/"
+            exit 1
+          fi
+
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      client: ${{ steps.filter.outputs.client }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # Without a usable base (manual run, new branch, force push) build everything.
+          if [ -n "$BASE_SHA" ] && git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "$BASE_SHA" HEAD)
+          else
+            files=$(printf 'apps/api/\napps/client/\n')
+          fi
+          for area in api client; do
+            run=false
+            if [ -f "apps/$area/package.json" ] && grep -qE "^(apps/$area/|\.github/workflows/)" <<<"$files"; then run=true; fi
+            echo "$area=$run" | tee -a "$GITHUB_OUTPUT"
+          done
+
+  api:
+    name: API typecheck and tests
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install
+        run: if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; else npm ci; fi
+      - run: npm run typecheck
+      - run: npm test
+
+  client-web:
+    name: Client web build and vue-tsc
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Vite first: it generates the component typings that vue-tsc reads.
+      - run: pnpm vite build
+      - run: pnpm exec vue-tsc --noEmit
+
+  android:
+    name: Android debug APK
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+      NDK_VERSION: 27.2.12479018
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Android SDK and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-linux-android
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/client/src-tauri -> target
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # local.yaml is compiled into the binary and is not tracked.
+      - run: test -f src-tauri/configuration/local.yaml || cp src-tauri/configuration/local.yaml.example src-tauri/configuration/local.yaml
+      - run: pnpm vite build
+        env:
+          TAURI_ENV_PLATFORM: android
+      - name: Build debug APK
+        run: |
+          chmod +x src-tauri/gen/android/gradlew
+          pnpm tauri android build --debug --apk --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quantchat-android-debug-apk
+          path: apps/client/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  desktop:
+    name: Desktop build (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libudev-dev libasound2-dev pkg-config libgtk-3-dev libayatana-appindicator3-dev
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/client/src-tauri -> target
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: test -f src-tauri/configuration/local.yaml || cp src-tauri/configuration/local.yaml.example src-tauri/configuration/local.yaml
+      - run: pnpm vite build
+      # Compile check only: bundling would need the updater signing key.
+      - run: pnpm tauri build --debug --no-bundle --config '{"build":{"beforeBuildCommand":""}}'
+
+  ios-simulator:
+    name: iOS simulator build
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/client/src-tauri -> target
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: test -f src-tauri/configuration/local.yaml || cp src-tauri/configuration/local.yaml.example src-tauri/configuration/local.yaml
+      - run: pnpm vite build
+        env:
+          TAURI_ENV_PLATFORM: ios
+      # Simulator target: no Apple account or signing certificate needed.
+      - run: pnpm tauri ios build --debug --target aarch64-sim --config '{"build":{"beforeBuildCommand":""}}'
