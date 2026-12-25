@@ -1,6 +1,7 @@
 /** Block, report, operator takedown and account deletion. */
 import { limit, type AuthedCtx, type Ctx } from "./context";
 import { guardStub, roomStub, userStub, type Env } from "./env";
+import { channelSnapshot } from "./channels";
 import { feedSnapshot } from "./feeds";
 import { broadcast, memberChange, memberIds, memberList } from "./groups";
 import { ApiError, bad, id, str } from "./http";
@@ -76,6 +77,7 @@ async function snapshot(c: AuthedCtx, type: string, targetId: number): Promise<u
       .first();
   }
   if (type === "feed" || type === "comment") return feedSnapshot(c, type, targetId);
+  if (type === "channel" || type === "channelPost") return channelSnapshot(c, type, targetId);
   return bad("Invalid targetType");
 }
 
@@ -114,7 +116,7 @@ export async function adminResolveReport(c: Ctx) {
 }
 
 /** Keeps a copy for the record, but takes the public URL down. */
-async function withdrawFile(env: Env, origin: string, url: unknown): Promise<void> {
+export async function withdrawFile(env: Env, origin: string, url: unknown): Promise<void> {
   if (typeof url !== "string" || !url.startsWith(`${origin}/files/`)) return;
   const key = url.slice(`${origin}/files/`.length);
   if (key.startsWith("_removed/")) return;
@@ -246,6 +248,9 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     run("DELETE FROM feed_audience WHERE user_id = ?1 OR feed_id IN (SELECT id FROM feeds WHERE user_id = ?1)", uid),
     run("DELETE FROM feed_likes WHERE user_id = ?", uid),
     run("DELETE FROM feed_comments WHERE user_id = ?", uid),
+    run("UPDATE channel_posts SET content = '', media = '[]', deleted_at = ?1 WHERE channel_id IN (SELECT id FROM channels WHERE owner_id = ?2)", Date.now(), uid),
+    run("DELETE FROM channel_follows WHERE user_id = ?1 OR channel_id IN (SELECT id FROM channels WHERE owner_id = ?1)", uid),
+    run("UPDATE channels SET name = 'Deleted channel', about = '', avatar = '001', verified = 0, deleted_at = ?1 WHERE owner_id = ?2", Date.now(), uid),
     run("UPDATE members SET my_name = '', remark = '' WHERE user_id = ?", uid),
   ]);
   const avatars = await env.MEDIA.list({ prefix: `avatar/${uid}/` });
