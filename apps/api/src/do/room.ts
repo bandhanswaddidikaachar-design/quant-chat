@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { callFrame, callTimeout } from "../calls";
 import { userStub, type Env } from "../env";
 import { blockedBetween } from "../safety";
 import { marksFor, MESSAGE_SELECT, TYPE, wire, type MessageRow } from "../messages";
@@ -176,6 +177,14 @@ export class RoomDO extends DurableObject<Env> {
       await this.fanOut(room.list, (m) => userStub(this.env, m.user_id).notify("msgMarkItem", data));
       return { ok: true, data: null };
     });
+  }
+
+  call(roomId: number, uid: number, type: number, data: Record<string, unknown>): Promise<void> {
+    return this.serialise(() => callFrame(this.ctx.storage, this.env, roomId, uid, type, data));
+  }
+
+  async alarm(): Promise<void> {
+    await this.serialise(() => callTimeout(this.ctx.storage, this.env));
   }
 
   private async fanOut(members: Member[], call: (m: Member) => Promise<unknown>): Promise<void> {

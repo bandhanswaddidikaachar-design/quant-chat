@@ -54,8 +54,8 @@ The user types it as the "email code" on HuLa's signup screen. No mail is sent. 
 - Media URLs are unguessable capability URLs: anyone holding a URL can read that file.
 - Recall removes the text from the message and from replies quoting it. It does not delete an uploaded file. Forwarded copies stay, including the text preview inside a forwarded "chat history" message.
 - Announcements are not pushed live; they appear when the screen loads.
-- Calls get a STUN server only. There is no TURN and no call signalling.
-- Not implemented yet: Moment tags, joining a group by search, location map tiles, QR login, calls, push notifications, online/offline events.
+- 1:1 calls have signalling and a STUN server, but no TURN, so they can fail between strict NATs. An offline callee is not woken.
+- Not implemented yet: Moment tags, joining a group by search, location map tiles, QR login, group calls, push notifications, online/offline events.
 
 ## Safety routes
 
