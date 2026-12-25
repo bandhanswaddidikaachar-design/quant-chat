@@ -8,12 +8,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "dev": "wrangler dev",
-    "migrate": "wrangler d1 migrations apply quantchat --remote",
-    "deploy": "wrangler deploy",
+    "migrate": "cf d1 migrations apply 9a2eb167-07cd-48eb-b95f-c76372c1f90e --dir migrations",
+    "deploy": "cf deploy",
     "smoke": "node scripts/smoke.mjs"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "workerd"]
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.23.0",
@@ -21,6 +24,7 @@
     "@types/node": "^22.15.0",
     "@vitest/runner": "~4.1.0",
     "@vitest/snapshot": "~4.1.0",
+    "cf": "^1.4.0",
     "typescript": "~5.9.0",
     "vitest": "~4.1.0",
     "wrangler": "4.177.0"

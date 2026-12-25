@@ -21,15 +21,20 @@ npm test
 
 ## Deploy
 
+Live at https://quantchat-api.quantrinity.workers.dev (D1 `quantchat`, R2 `quantchat-media`).
+
 ```
-wrangler d1 create quantchat          # put the id into wrangler.jsonc
-wrangler r2 bucket create quantchat-media
-npm run migrate
-npm run deploy
-wrangler secret put TOKEN_SECRET      # long random string
-wrangler secret put ADMIN_TOKEN       # long random string
+cf auth login
+npm run migrate                       # applies migrations/ to the remote D1
+npm run deploy                        # reads cloudflare.config.ts
 QC_URL=https://... QC_ADMIN_TOKEN=... npm run smoke
 ```
+
+First deploy only: `cf deploy --secrets-file <file>` with `TOKEN_SECRET` and `ADMIN_TOKEN` (long random strings).
+Keep that file outside the repository.
+
+`cloudflare.config.ts` is what gets deployed. `wrangler.jsonc` is used by tests and `wrangler dev`.
+Change bindings in both.
 
 ## Signup
 
