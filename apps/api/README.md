@@ -40,6 +40,7 @@ Logs, backup, restore, report review and load testing: [docs/operations.md](docs
 Assistant access (Quanti AI): [docs/agent-api.md](docs/agent-api.md).
 Channels and Official Accounts: [docs/channels-api.md](docs/channels-api.md).
 Stories: [docs/stories-api.md](docs/stories-api.md).
+QR codes: [docs/qr-api.md](docs/qr-api.md).
 
 ## Signup
 
