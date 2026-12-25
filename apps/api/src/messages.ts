@@ -1,7 +1,7 @@
 /** Message body validation and the wire shape HuLa's Rust layer parses. */
 import { bad, id, idList, str, type Input } from "./http";
 
-export const TYPE = { text: 1, recalled: 2, image: 3, file: 4, voice: 5, video: 6, emoji: 7, location: 18 } as const;
+export const TYPE = { text: 1, recalled: 2, image: 3, file: 4, voice: 5, video: 6, emoji: 7, location: 18, payLink: 19 } as const;
 
 export interface MessageRow {
   id: number;
@@ -70,8 +70,27 @@ export function preview(type: number, body: string, recalled: boolean): string {
     7: "[Sticker]",
     9: "[Chat history]",
     18: "[Location]",
+    19: "[Payment link]",
   };
   return labels[type] ?? "[Message]";
+}
+
+/** Exact host names of payment pages. QuantChat only carries the link: it never sees or moves money. */
+const PAYMENT_HOSTS = new Set(["razorpay.me", "rzp.io", "pages.razorpay.com", "buy.stripe.com", "paypal.me"]);
+
+function paymentUrl(value: unknown): string {
+  const raw = str(value, "url", 512, 1);
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return bad("Invalid url");
+  }
+  if (url.protocol !== "https:" || url.username || url.password || url.port || !PAYMENT_HOSTS.has(url.hostname)) {
+    return bad("Only https links from supported payment providers can be sent");
+  }
+  // The parsed form, so what people see is what opens.
+  return url.href;
 }
 
 const num = (value: unknown, field: string, max: number): number => {
@@ -128,6 +147,9 @@ export function validateBody(type: number, raw: unknown, origin: string): Input 
         precision: str(input.precision === undefined ? "" : String(input.precision), "precision", 32),
         timestamp: String(num(input.timestamp, "timestamp", Number.MAX_SAFE_INTEGER)),
       };
+      break;
+    case TYPE.payLink:
+      body = { url: paymentUrl(input.url), note: str(input.note, "note", 100) };
       break;
     default:
       return bad("Unsupported message type");
