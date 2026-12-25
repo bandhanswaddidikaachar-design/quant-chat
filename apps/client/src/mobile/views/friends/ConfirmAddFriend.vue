@@ -38,7 +38,9 @@
                 type="textarea"
                 :placeholder="t('ui-mobile.confirmAddFriend.placeholder')" />
 
-              <n-button class="mt-30px" color="#0f766e" @click="addFriend">{{ t('ui-mobile.confirmAddFriend.submit') }}</n-button>
+              <n-button class="mt-30px" color="#0f766e" :loading="sending" :disabled="sending" @click="addFriend">
+                {{ t('ui-mobile.confirmAddFriend.submit') }}
+              </n-button>
             </n-flex>
           </div>
         </div>
@@ -57,6 +59,8 @@ import { useUserStore } from '@/stores/user.ts'
 import { AvatarUtils } from '@/utils/AvatarUtils'
 import { sendAddFriendRequest } from '@/utils/ImRequestUtils'
 import router from '@/router'
+import { showToast } from 'vant'
+import 'vant/lib/index.css'
 
 const globalStore = useGlobalStore()
 const userStore = useUserStore()
@@ -70,12 +74,21 @@ const userInfo = computed(
 const avatarSrc = computed(() => AvatarUtils.getAvatarUrl(userInfo.value!.avatar as string))
 const requestMsg = ref()
 
+const sending = ref(false)
+
 const addFriend = async () => {
-  await sendAddFriendRequest({
-    msg: requestMsg.value,
-    targetUid: globalStore.addFriendModalInfo.uid as string
-  })
-  window.$message.success(t('ui-mobile.confirmAddFriend.sent'))
+  // stays disabled after success until the page leaves
+  sending.value = true
+  try {
+    await sendAddFriendRequest({
+      msg: requestMsg.value,
+      targetUid: globalStore.addFriendModalInfo.uid as string
+    })
+  } catch (error) {
+    sending.value = false
+    throw error
+  }
+  showToast(t('ui-mobile.confirmAddFriend.sent'))
   setTimeout(() => {
     router.push('/mobile/message')
   }, 2000)
