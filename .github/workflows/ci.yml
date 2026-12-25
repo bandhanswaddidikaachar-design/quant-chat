@@ -399,21 +399,22 @@ jobs:
           done
           curl -fsS -X POST "$QC_API_URL/admin/invite" -H "x-admin-token: $admin" \
             -H 'content-type: application/json' -d '{"email":"harness@example.test"}' | grep -q '"success":true'
-      - name: Look for the web test
-        id: web
-        working-directory: apps/client
-        run: |
-          has=$(node -p "Boolean(require('./package.json').scripts['test:e2e:web'])")
-          echo "present=$has" >> "$GITHUB_OUTPUT"
-          if [ "$has" != true ]; then echo "::notice::No test:e2e:web script yet; only the local API was checked"; fi
-      - name: Build the web bundle and run the test
-        if: steps.web.outputs.present == 'true'
+      - name: Build the web bundle and run the two-user test
         working-directory: apps/client
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
           pnpm run build:web
           pnpm run test:e2e:web
+      # Screenshots only: traces record the typed test passwords and tokens.
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-e2e-screenshots
+          path: apps/client/test-results/**/*.png
+          if-no-files-found: warn
+          retention-days: 7
       - name: API log
         if: failure()
         run: cat "$RUNNER_TEMP/api.log" || true
