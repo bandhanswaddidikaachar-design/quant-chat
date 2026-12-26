@@ -24,13 +24,23 @@ export function preflight(request: Request): Response {
   });
 }
 
+const EXPOSED = "etag, content-range, content-length, content-disposition";
+
 export function withCors(request: Request, response: Response): Response {
+  // Files are capability URLs with no cookies, and browsers cache them. An <img> load sends no Origin, so the
+  // header must not depend on it, or a later fetch() of the same cached URL is refused.
+  if (/^\/+files\//.test(new URL(request.url).pathname)) {
+    const file = new Response(response.body, response);
+    file.headers.set("access-control-allow-origin", "*");
+    file.headers.set("access-control-expose-headers", EXPOSED);
+    return file;
+  }
   const origin = allowedOrigin(request);
   // A WebSocket upgrade cannot be copied into a new Response.
   if (!origin || response.status === 101) return response;
   const copy = new Response(response.body, response);
   copy.headers.set("access-control-allow-origin", origin);
-  copy.headers.set("access-control-expose-headers", "etag, content-range, content-length, content-disposition");
+  copy.headers.set("access-control-expose-headers", EXPOSED);
   copy.headers.append("vary", "origin");
   return copy;
 }

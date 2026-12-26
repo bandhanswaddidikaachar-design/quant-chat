@@ -72,7 +72,9 @@ export async function publishStory(c: AuthedCtx) {
 
 /** Everyone's live stories, grouped by author: yourself first, then unseen ones, then the most recent. */
 export async function storyFeed(c: AuthedCtx) {
-  const { results } = await c.env.DB.prepare(`${SELECT} ORDER BY s.id LIMIT 1000`).bind(c.session.uid, Date.now()).all<StoryRow>();
+  // Newest first so the limit drops the oldest, then back to reading order.
+  const { results } = await c.env.DB.prepare(`${SELECT} ORDER BY s.id DESC LIMIT 1000`).bind(c.session.uid, Date.now()).all<StoryRow>();
+  results.reverse();
   const authors = new Map<number, { uid: string; userName: string; userAvatar: string; stories: ReturnType<typeof present>[] }>();
   for (const s of results) {
     let author = authors.get(s.user_id);

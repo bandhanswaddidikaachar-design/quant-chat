@@ -19,6 +19,7 @@ expireTime, viewed, viewCount}]}`. Stories are oldest first. `viewCount` is null
 20 stories per 24 hours. Nothing is pushed over the socket; refresh the feed when the screen opens.
 
 At expiry or deletion the row is emptied and the file deleted. A reported story's file is kept privately for review.
-A client that downloaded the file keeps its copy.
+A client that downloaded the file keeps its copy. Story files are served with a 5 minute cache, so clients must
+not save them for longer.
 
 `POST im/report` accepts `targetType: "story"`. Operator: `admin/story/remove {storyId}`.

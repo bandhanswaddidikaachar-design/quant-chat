@@ -59,7 +59,8 @@ export async function handleDownload(env: Env, request: Request, key: string): P
     "content-disposition": inline ? "inline" : "attachment",
     "x-content-type-options": "nosniff",
     "content-security-policy": "default-src 'none'; sandbox",
-    "cache-control": "private, max-age=31536000, immutable",
+    // Stories are deleted after 24 hours, so a viewer's cache must not keep them for a year.
+    "cache-control": key.startsWith("story/") ? "private, max-age=300" : "private, max-age=31536000, immutable",
     "accept-ranges": "bytes",
     etag: object.httpEtag,
   });

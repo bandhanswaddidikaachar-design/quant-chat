@@ -53,7 +53,9 @@ describe("stories", () => {
     const t = await friends();
     const url = await upload(t.author);
     expect((await post(t.author, { mediaType: 1, url })).code).toBe(200);
-    expect(await status(url)).toBe(200);
+    const served = await SELF.fetch(url);
+    await served.arrayBuffer();
+    expect(served.headers.get("cache-control")).toBe("private, max-age=300");
     await expire(t.author);
     expect(await feed(t.a)).toEqual([]);
     expect(await runDurableObjectAlarm(userDO(t.author))).toBe(true);
