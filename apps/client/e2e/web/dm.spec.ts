@@ -193,6 +193,9 @@ test('friend request and group chat through the UI', async ({ browser, request }
   await visible(d, '.n-card-header__extra > div').last().click()
   await button(d, 'Accept').click()
   await shot(d, '5-request-accepted')
+  // Back in the app, without a reload, so the group message below has to arrive over the socket.
+  await d.goBack()
+  await tab(d, 'Chats')
   await tab(c, 'Contacts')
   await sees(c, dan.name)
   await shot(c, '6-contacts')
@@ -216,7 +219,6 @@ test('friend request and group chat through the UI', async ({ browser, request }
   const hello = `group hello ${run}`
   await sendText(c, hello)
   await sees(c, hello)
-  await tab(d, 'Chats').catch(async () => d.goto('/'))
   await sees(d, hello)
   await shot(c, '8-group-chat')
   await shot(d, '9-group-in-chat-list')
