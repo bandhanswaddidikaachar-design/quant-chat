@@ -194,7 +194,6 @@ const initialLoading = ref(true)
 const getCachedUsers = () => {
   // 从缓存中获取所有用户
   const users = groupStore.allUserInfo
-  console.log(users)
 
   // Only real users loaded into the store; no hard-coded ID ranges.
   return sortSearchResults(
