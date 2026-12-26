@@ -114,10 +114,13 @@ export default defineConfig((env: ConfigEnv) => {
 
   return mergeConfig(base, {
     resolve: {
-      alias: Object.entries(SHIMS).map(([id, name]) => ({
-        find: new RegExp(`^${id}$`),
-        replacement: file(`./src/platform/web/tauri/${name}.ts`)
-      }))
+      alias: [
+        ...Object.entries(SHIMS).map(([id, name]) => ({
+          find: new RegExp(`^${id}$`),
+          replacement: file(`./src/platform/web/tauri/${name}.ts`)
+        })),
+        { find: /^@\/stores\/thumbnailCache$/, replacement: file('./src/platform/web/stores/thumbnailCache.ts') }
+      ]
     },
     define: { 'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl) },
     plugins: [webPlugin(apiUrl)],

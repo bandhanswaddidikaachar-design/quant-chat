@@ -46,7 +46,7 @@ const openPage = async (browser: Browser, label: string): Promise<Page> => {
   page.on('console', (message) => {
     if (message.type() !== 'error' && message.type() !== 'warning') return
     console.log(`[${label}] ${message.type()}: ${message.text()}`)
-    if (message.text().includes('Content Security Policy')) problems.push(`${label}: ${message.text()}`)
+    if (/Content Security Policy|CORS policy/.test(message.text())) problems.push(`${label}: ${message.text()}`)
   })
   page.on('pageerror', (error) => console.log(`[${label}] pageerror: ${error.message}`))
   await page.goto('/')
