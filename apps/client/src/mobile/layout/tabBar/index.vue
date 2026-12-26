@@ -5,7 +5,8 @@
       v-for="item in navItems"
       :key="item.path"
       :to="item.path"
-      class="tab-item flex flex-col flex-1 items-center no-underline relative"
+      class="tab-item flex flex-col flex-1 items-center no-underline relative min-h-[44px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[--tab-bar-icon-color] rounded-8px"
+      :aria-current="route.path === item.path ? 'page' : undefined"
       :class="route.path === item.path ? 'color-[--tab-bar-icon-color]' : 'text-#000 dark:text-white/80'">
       <n-badge
         class="flex flex-col w-55% flex-1 relative items-center"
