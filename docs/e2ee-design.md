@@ -9,7 +9,7 @@ Scope: direct messages and groups in the QuantChat client (`apps/client`) and AP
 | Item | Where | Fact |
 |---|---|---|
 | Message body storage | `apps/api/migrations/0001_init.sql`, table `messages` | `body TEXT NOT NULL`, plaintext |
-| Server reads bodies | `apps/api/src/room.ts` | Reads `body.content` for replies and quotes, and for recall scrubbing |
+| Server reads bodies | `apps/api/src/do/room.ts` (lines 79 to 88) | Reads `body.content` to build reply quotes; recall scrubs them |
 | Forwarded history | `apps/api/README.md` | Forwarded copies keep the original text in `body.content` |
 | Attachments | R2 bucket `quantchat-media` | Stored as uploaded. Not encrypted at rest by the app. |
 | Auth | `apps/api/src/auth.ts` (password hash, session token) | Account login. Not a key for message encryption. |
@@ -98,7 +98,7 @@ These fields must be listed in the privacy text (which is a placeholder until th
 - ADR-002, ADR-023 (licence rules), ADR-032 (superseded), ADR-033 (current base): `C:\antigravity\quant-os\.brain\DECISIONS.md`
 - Plan milestone 10 (E2EE) and the plaintext-first decision: `quantchat_plan.md` in the QuantChat planning folder
 - Feature matrix, E2EE rows: `scratch\reports\feature-matrix.md` in the same folder
-- Schema and message storage: `apps/api/migrations/0001_init.sql` (`messages.body`), `apps/api/src/room.ts`
+- Schema and message storage: `apps/api/migrations/0001_init.sql` (`messages.body`), `apps/api/src/do/room.ts`
 - Forwarded copies and recall: `apps/api/README.md`
 - Licence data: GitHub repository API on 2026-12-26 (`openmls/openmls` MIT, `matrix-org/vodozemac` Apache-2.0, `matrix-org/matrix-rust-sdk` Apache-2.0, `signalapp/libsignal` AGPL-3.0)
 - Not verified against source: the WASM package licence and maintenance, and the Olm/Megolm web path.
