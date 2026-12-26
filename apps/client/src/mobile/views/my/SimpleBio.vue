@@ -74,6 +74,13 @@ const { t } = useI18n()
 
 const options = ref([
   {
+    icon: 'Loudspeaker',
+    label: t('channels.title'),
+    onClick: () => {
+      router.push('/mobile/channels')
+    }
+  },
+  {
     icon: 'xiangce',
     label: t('mobile_my.photos'),
     onClick: () => {

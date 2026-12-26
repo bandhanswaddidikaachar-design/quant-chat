@@ -762,6 +762,19 @@ export enum ImUrlEnum {
   REPORT = 'report',
   DELETE_ACCOUNT = 'deleteAccount',
 
+  // Channels and Official Accounts
+  CHANNEL_CREATE = 'channelCreate',
+  CHANNEL_DELETE = 'channelDelete',
+  CHANNEL_DETAIL = 'channelDetail',
+  CHANNEL_FOLLOWING = 'channelFollowing',
+  CHANNEL_SEARCH = 'channelSearch',
+  CHANNEL_FOLLOW = 'channelFollow',
+  CHANNEL_UNFOLLOW = 'channelUnfollow',
+  CHANNEL_READ = 'channelRead',
+  CHANNEL_POSTS = 'channelPosts',
+  CHANNEL_POST_CREATE = 'channelPostCreate',
+  CHANNEL_POST_DELETE = 'channelPostDelete',
+
   // 消息相关
   /** 撤回消息 */
   RECALL_MSG = 'recallMsg',
