@@ -627,11 +627,39 @@ const getCommonRoutes = (): Array<RouteRecordRaw> => [
 const getAllRoutes = (): Array<RouteRecordRaw> => {
   const commonRoutes = getCommonRoutes()
   if (isMobile) {
-    return [...commonRoutes, ...getMobileRoutes()]
+    return [...commonRoutes, ...getMobileRoutes(), ...(useWebSplit() ? webSplitRoutes() : [])]
   } else {
     return [...commonRoutes, ...getDesktopRoutes()]
   }
 }
+
+/**
+ * Web only: a wide browser window shows the chat list and the open chat side by side at /web/split.
+ * The phone routes stay as they are; the split is chosen once at load and is never entered from native builds.
+ */
+export const WEB_SPLIT_MIN_WIDTH = 1024
+export const useWebSplit = (): boolean =>
+  import.meta.env.VITE_QC_WEB === 'true' &&
+  typeof window !== 'undefined' &&
+  window.matchMedia(`(min-width: ${WEB_SPLIT_MIN_WIDTH}px)`).matches
+
+const webSplitRoutes = (): Array<RouteRecordRaw> => [
+  {
+    path: '/web/split',
+    name: 'webSplit',
+    component: () => import('#/layout/web-split/index.vue'),
+    children: [
+      { path: '', name: 'webSplitDefault', redirect: '/web/split/message' },
+      { path: 'message', name: 'webSplitMessage', component: MobileMessagePage },
+      {
+        path: 'chatRoom/chatMain/:uid?',
+        name: 'webSplitChatMain',
+        component: MobileChatMain,
+        props: true
+      }
+    ]
+  }
+]
 
 // 创建路由
 const router: any = createRouter({

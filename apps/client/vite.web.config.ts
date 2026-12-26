@@ -122,7 +122,10 @@ export default defineConfig((env: ConfigEnv) => {
         { find: /^@\/stores\/thumbnailCache$/, replacement: file('./src/platform/web/stores/thumbnailCache.ts') }
       ]
     },
-    define: { 'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl) },
+    define: {
+      'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl),
+      'import.meta.env.VITE_QC_WEB': JSON.stringify('true')
+    },
     plugins: [webPlugin(apiUrl)],
     build: { outDir: 'dist-web' }
   })
