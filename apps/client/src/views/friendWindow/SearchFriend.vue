@@ -396,12 +396,8 @@ const handleSendGroupMessage = async (item: any) => {
 onMounted(async () => {
   await getCurrentWebviewWindow().show()
 
-  try {
-    // 初始化联系人列表
-    await contactStore.getContactList(true)
-  } finally {
-    // Nothing to show until the user searches.
-  }
+  // 初始化联系人列表
+  await contactStore.getContactList(true)
 })
 </script>
 
