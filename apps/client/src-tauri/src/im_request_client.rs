@@ -391,6 +391,11 @@ pub enum ImUrl {
     ChannelPosts,
     ChannelPostCreate,
     ChannelPostDelete,
+    StoryCreate,
+    StoryDelete,
+    StoryFeed,
+    StoryView,
+    StoryViewers,
     MarkMsg,
     SetUserBadge,
     ModifyUserInfo,
@@ -673,6 +678,11 @@ impl ImUrl {
             ImUrl::ChannelPosts => (http::Method::GET, "im/channel/posts"),
             ImUrl::ChannelPostCreate => (http::Method::POST, "im/channel/post"),
             ImUrl::ChannelPostDelete => (http::Method::DELETE, "im/channel/post"),
+            ImUrl::StoryCreate => (http::Method::POST, "im/story"),
+            ImUrl::StoryDelete => (http::Method::DELETE, "im/story"),
+            ImUrl::StoryFeed => (http::Method::GET, "im/story/feed"),
+            ImUrl::StoryView => (http::Method::PUT, "im/story/view"),
+            ImUrl::StoryViewers => (http::Method::GET, "im/story/viewers"),
 
             // 扫码登录相关
             ImUrl::GenerateQRCode => (http::Method::GET, "oauth/anyTenant/qr/generate"),
@@ -991,6 +1001,11 @@ impl ImUrl {
             "channelPosts" => Ok(ImUrl::ChannelPosts),
             "channelPostCreate" => Ok(ImUrl::ChannelPostCreate),
             "channelPostDelete" => Ok(ImUrl::ChannelPostDelete),
+            "storyCreate" => Ok(ImUrl::StoryCreate),
+            "storyDelete" => Ok(ImUrl::StoryDelete),
+            "storyFeed" => Ok(ImUrl::StoryFeed),
+            "storyView" => Ok(ImUrl::StoryView),
+            "storyViewers" => Ok(ImUrl::StoryViewers),
 
             // 消息相关
             "recallMsg" => Ok(ImUrl::RecallMsg),

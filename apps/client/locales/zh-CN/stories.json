@@ -1,0 +1,13 @@
+{
+  "title": "动态故事",
+  "placeholder": "分享一条 24 小时后消失的内容",
+  "add_media": "照片或视频",
+  "post": "发布",
+  "empty": "朋友们还没有发布故事",
+  "close": "关闭",
+  "next": "下一条",
+  "views": "{count} 次浏览",
+  "delete": "删除",
+  "too_large": "单个文件不能超过 25 MB",
+  "upload_failed": "上传失败"
+}
