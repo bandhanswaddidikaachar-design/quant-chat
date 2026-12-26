@@ -196,13 +196,9 @@ const getCachedUsers = () => {
   const users = groupStore.allUserInfo
   console.log(users)
 
-  // 筛选出需要显示的用户（ID在20016-20030之间的用户）
+  // Only real users loaded into the store; no hard-coded ID ranges.
   return sortSearchResults(
     users
-      .filter((user) => {
-        const uid = user.uid as string
-        return uid >= '20016' && uid <= '20030'
-      })
       .map((user) => ({
         uid: user.uid,
         account: user.account,
