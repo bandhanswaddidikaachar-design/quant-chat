@@ -46,7 +46,7 @@ const openPage = async (browser: Browser, label: string): Promise<Page> => {
   page.on('console', (message) => {
     if (message.type() !== 'error' && message.type() !== 'warning') return
     console.log(`[${label}] ${message.type()}: ${message.text()}`)
-    if (message.text().includes('Content Security Policy')) problems.push(`${label}: ${message.text()}`)
+    if (/Content Security Policy|CORS policy/.test(message.text())) problems.push(`${label}: ${message.text()}`)
   })
   page.on('pageerror', (error) => console.log(`[${label}] pageerror: ${error.message}`))
   await page.goto('/')
@@ -152,6 +152,76 @@ test('two users sign up, chat both ways and keep history', async ({ browser, req
   await sees(again, first)
   await sees(again, reply)
   await shot(again, '4-history-new-browser')
+
+  expect(problems).toEqual([])
+})
+
+const visible = (page: Page, selector: string) => page.locator(selector).filter({ visible: true })
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first()
+const tab = (page: Page, name: string) => page.getByRole('link', { name: new RegExp(name) }).click()
+
+const chooseFromPlusMenu = async (page: Page, option: string) => {
+  await visible(page, 'button:has(use[href="#plus"])').first().click()
+  await onScreen(page, option, true).click()
+}
+
+test('friend request and group chat through the UI', async ({ browser, request }) => {
+  const carol = { name: `C${run}`, email: `c-${run}@example.test` }
+  const dan = { name: `D${run}`, email: `d-${run}@example.test` }
+  const erin = { name: `E${run}`, email: `e-${run}@example.test` }
+
+  const c = await openPage(browser, 'carol')
+  const d = await openPage(browser, 'dan')
+  await signUp(c, carol, await invite(request, carol))
+  await signUp(d, dan, await invite(request, dan))
+  await signUp(await openPage(browser, 'erin'), erin, await invite(request, erin))
+  await signIn(c, carol)
+  await signIn(d, dan)
+
+  // Carol asks Dan.
+  await chooseFromPlusMenu(c, 'Add Contact')
+  await onScreen(c, 'Find friends', true).click()
+  const search = c.getByPlaceholder('Enter an exact email or account ID')
+  await search.fill(dan.email)
+  await search.press('Enter')
+  await button(c, 'Add').click()
+  await button(c, 'Add friend').click()
+  await expect(c).toHaveURL(/\/mobile\/message/)
+
+  // Dan accepts from the contacts tab.
+  await tab(d, 'Contacts')
+  await visible(d, '.n-card-header__extra > div').last().click()
+  await button(d, 'Accept').click()
+  await shot(d, '5-request-accepted')
+  // Back in the app, without a reload, so the group message below has to arrive over the socket.
+  await d.goBack()
+  await tab(d, 'Chats')
+  await tab(c, 'Contacts')
+  await sees(c, dan.name)
+  await shot(c, '6-contacts')
+
+  // A group needs two friends. The second friendship is made through the API.
+  const a = await apiLogin(request, carol)
+  const e = await apiLogin(request, erin)
+  const found = await call(request, 'GET', `im/user/friend/search?key=${encodeURIComponent(erin.email)}`, undefined, a)
+  await call(request, 'POST', 'im/room/apply/apply', { targetUid: found[0].uid, msg: 'hi' }, a)
+  const notices = await call(request, 'GET', 'im/room/notice/page?pageNo=1&pageSize=10&applyType=friend', undefined, e)
+  await call(request, 'POST', 'im/room/apply/handler/apply', { applyId: notices.list[0].applyId, state: 1 }, e)
+
+  await c.reload()
+  await expect(c).toHaveURL(/\/mobile\/message/)
+  await chooseFromPlusMenu(c, 'New Chat')
+  await onScreen(c, dan.name, true).click()
+  await onScreen(c, erin.name, true).click()
+  await shot(c, '7-group-members')
+  await button(c, 'Start group chat').click()
+  await expect(c).toHaveURL(/\/mobile\/chatRoom/)
+  const hello = `group hello ${run}`
+  await sendText(c, hello)
+  await sees(c, hello)
+  await sees(d, hello)
+  await shot(c, '8-group-chat')
+  await shot(d, '9-group-in-chat-list')
 
   expect(problems).toEqual([])
 })

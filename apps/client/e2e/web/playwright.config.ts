@@ -14,6 +14,7 @@ export default defineConfig({
   use: {
     ...devices['Pixel 7'],
     baseURL: 'http://127.0.0.1:4173',
+    actionTimeout: 30_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },

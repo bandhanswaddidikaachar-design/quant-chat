@@ -8,7 +8,7 @@
                        "noResults":  "No results found",
                        "placeholderGroup":  "Enter a group number to search",
                        "placeholderRecommend":  "Enter a keyword for recommendations",
-                       "placeholderUser":  "Enter a nickname to search friends",
+                       "placeholderUser":  "Enter an exact email or account ID",
                        "searchFailed":  "Search failed",
                        "searchHint":  "Enter a keyword to search",
                        "sendMessage":  "Message",
