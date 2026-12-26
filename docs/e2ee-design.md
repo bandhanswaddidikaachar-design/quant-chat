@@ -87,7 +87,7 @@ These fields must be listed in the privacy text (which is a placeholder until th
 ## 8. Things this note does not decide
 
 - Which library to use (section 3 lists the candidates; the owner decides after comparing).
-- Group size limit under E2EE. The API currently limits the member count per group to a value I did not confirm in this pass. Key rotation cost grows with group size, and a test is needed at the chosen cap.
+- Group size limit under E2EE. The API caps groups at 100 members (`GROUP_MAX = 100` in `apps/api/src/groups.ts:9`, stated in `apps/api/README.md`). Key rotation cost grows with group size, and a test is needed at that cap before E2EE ships.
 - Key backup: where the encrypted backup lives and who can restore it.
 - Push notifications under E2EE: the push payload must not contain plaintext, and the push provider must not receive message content. This depends on the push design.
 - Reporting an encrypted message: the reporter can share a copy. The server cannot scan it.
