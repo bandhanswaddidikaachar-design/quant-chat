@@ -4,7 +4,7 @@ import { useI18nGlobal } from '@/services/i18n'
 import { useSettingStore } from '@/stores/setting'
 import * as ImRequestUtils from '@/utils/ImRequestUtils'
 
-export type ReportTarget = 'user' | 'message' | 'group' | 'feed' | 'comment'
+export type ReportTarget = 'user' | 'message' | 'group' | 'feed' | 'comment' | 'channel' | 'channelPost'
 
 /** People this account has blocked, shared by every profile view in this window */
 const blocked = reactive(new Set<string>())

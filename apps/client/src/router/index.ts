@@ -326,6 +326,16 @@ const getMobileRoutes = (): Array<RouteRecordRaw> => [
     ]
   },
   {
+    path: '/mobile/channels',
+    name: 'mobileChannels',
+    component: () => import('../mobile/views/channels/ChannelList.vue')
+  },
+  {
+    path: '/mobile/channels/:channelId',
+    name: 'mobileChannelDetail',
+    component: () => import('../mobile/views/channels/ChannelDetail.vue')
+  },
+  {
     path: '/mobile/rtcCall',
     name: 'rtcCall',
     component: () => import('../mobile/views/rtcCall/index.vue')
