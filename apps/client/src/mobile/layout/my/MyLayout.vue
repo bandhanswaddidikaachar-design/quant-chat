@@ -45,7 +45,7 @@ const handleScanLogin = async (data: ScanData) => {
       ip: result.ip,
       expireTime: result.expireTime,
       deviceType: result.deviceType,
-      locPlace: Object.hasOwn(result, 'locPlace') ? (result.locPlace ? result.locPlace : '深圳') : '深圳',
+      locPlace: result.locPlace || undefined,
       qrId
     }
   })
