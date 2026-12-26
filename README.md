@@ -50,11 +50,11 @@ pnpm test:e2e:web        # Playwright, needs a running backend
 Backend, from `apps/api`:
 
 ```sh
-npm ci
-npm run typecheck
-npm test                 # vitest, config check, deploy dry run
-npm run dev              # wrangler dev, local Worker
-npm run smoke            # needs QC_URL and an admin token; see apps/api/README.md
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test                 # vitest, config check, deploy dry run
+pnpm dev              # wrangler dev, local Worker
+pnpm smoke            # needs QC_URL and an admin token; see apps/api/README.md
 ```
 
 Do not put real admin tokens, passwords or account IDs in commits, issues or logs. The backend README explains the first deploy, secrets and the admin tools.
