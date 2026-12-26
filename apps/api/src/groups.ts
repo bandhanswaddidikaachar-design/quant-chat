@@ -91,6 +91,17 @@ const addMembers = (env: Env, roomId: number, uids: number[]) =>
        (SELECT COALESCE(MAX(id), 0) FROM messages WHERE room_id = ?1), ?3 FROM json_each(?2)`,
   ).bind(roomId, JSON.stringify(uids), Date.now());
 
+export async function requireGroupModerator(c: AuthedCtx, roomId: number): Promise<void> {
+  if ((await membership(c, roomId)).role > 2) throw new ApiError(403, "Only the owner or an admin can do this");
+}
+
+/** Adds the caller. The caller of this function has already checked that they were invited. */
+export async function joinGroup(c: AuthedCtx, roomId: number): Promise<void> {
+  if ((await memberIds(c.env, roomId)).length >= GROUP_MAX) bad(`Groups are limited to ${GROUP_MAX} members`);
+  await addMembers(c.env, roomId, [c.session.uid]).run();
+  await memberChange(c.env, roomId, 1, await memberList(c.env, roomId, [c.session.uid]));
+}
+
 export async function createGroup(c: AuthedCtx) {
   await limit(c.env, c.session.uid, "group", 10, 3600_000);
   const me = c.session.uid;
@@ -142,6 +153,8 @@ export async function removeMembers(c: AuthedCtx) {
   await c.env.DB.prepare("DELETE FROM members WHERE room_id = ? AND user_id IN (SELECT value FROM json_each(?))")
     .bind(roomId, JSON.stringify(ids))
     .run();
+  // Someone just removed must not walk back in with a code they saved.
+  await c.env.DB.prepare("DELETE FROM qr_codes WHERE kind = 'group' AND target_id = ?").bind(roomId).run();
   await memberChange(c.env, roomId, 2, targets, ids);
   return null;
 }

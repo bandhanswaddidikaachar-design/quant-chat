@@ -12,6 +12,7 @@ import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { describeError, logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
+import * as qr from "./qr";
 import * as safety from "./safety";
 import * as stories from "./stories";
 import * as users from "./users";
@@ -92,6 +93,13 @@ const authed: Record<string, Authed> = {
   "GET im/user/black/list": safety.blockList,
   "POST im/report": safety.report,
   "POST im/user/deleteAccount": safety.deleteAccount,
+
+  "GET im/qr/user": qr.userCode,
+  "DELETE im/qr/user": qr.revokeUserCodes,
+  "GET im/qr/group": qr.groupCode,
+  "DELETE im/qr/group": qr.revokeGroupCodes,
+  "POST im/qr/resolve": qr.resolve,
+  "POST im/qr/join": qr.join,
 
   "POST im/story": stories.publishStory,
   "DELETE im/story": stories.deleteStory,

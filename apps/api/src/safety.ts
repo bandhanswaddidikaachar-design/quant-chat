@@ -248,6 +248,7 @@ export async function eraseAccount(env: Env, uid: number): Promise<void> {
     run("DELETE FROM applies WHERE from_id = ?1 OR to_id = ?1", uid),
     run("DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1", uid),
     run("DELETE FROM emojis WHERE user_id = ?", uid),
+    run("DELETE FROM qr_codes WHERE created_by = ?", uid),
     run("DELETE FROM marks WHERE user_id = ?", uid),
     run("UPDATE feeds SET content = '', media = '[]', deleted_at = ?1 WHERE user_id = ?2", Date.now(), uid),
     run("DELETE FROM feed_audience WHERE user_id = ?1 OR feed_id IN (SELECT id FROM feeds WHERE user_id = ?1)", uid),
