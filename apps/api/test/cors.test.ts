@@ -1,6 +1,6 @@
 import { SELF } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { connect, ORIGIN, signup } from "./helpers";
+import { call, connect, ORIGIN, signup } from "./helpers";
 
 const WEB = "https://quantchat-web.quantrinity.workers.dev";
 
@@ -30,6 +30,17 @@ describe("CORS", () => {
     expect(await get(WEB, user.token)).toBe(WEB);
     expect(await get(WEB, "bad")).toBe(WEB);
     expect(await get("https://evil.example", user.token)).toBeNull();
+  });
+
+  it("allows any origin on files, whether or not the request names one", async () => {
+    const user = await signup("files");
+    const { data } = await call("GET", "system/anyTenant/ossToken?scene=chat&fileName=a.png", { token: user.token });
+    await SELF.fetch(data.uploadUrl, { method: "PUT", headers: { "content-type": "image/png", "content-length": "4" }, body: "abcd" });
+    for (const headers of [{}, { origin: WEB }] as Record<string, string>[]) {
+      const reply = await SELF.fetch(data.downloadUrl, { headers });
+      await reply.arrayBuffer();
+      expect(reply.headers.get("access-control-allow-origin")).toBe("*");
+    }
   });
 
   it("does not disturb the WebSocket upgrade", async () => {

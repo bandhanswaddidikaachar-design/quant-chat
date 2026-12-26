@@ -13,6 +13,7 @@ import { ApiError, fail, ok, type Input } from "./http";
 import { describeError, logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
 import * as safety from "./safety";
+import * as stories from "./stories";
 import * as users from "./users";
 
 export { GuardDO } from "./do/guard";
@@ -47,6 +48,7 @@ const admin: Record<string, Public> = {
   "POST admin/group/remove": safety.adminRemoveGroup,
   "POST admin/feed/remove": safety.adminRemoveFeed,
   "POST admin/comment/remove": safety.adminRemoveComment,
+  "POST admin/story/remove": stories.adminRemoveStory,
   "POST admin/channel/verify": channels.adminVerifyChannel,
   "POST admin/channel/remove": channels.adminRemoveChannel,
   "POST admin/channel/post/remove": channels.adminRemovePost,
@@ -90,6 +92,12 @@ const authed: Record<string, Authed> = {
   "GET im/user/black/list": safety.blockList,
   "POST im/report": safety.report,
   "POST im/user/deleteAccount": safety.deleteAccount,
+
+  "POST im/story": stories.publishStory,
+  "DELETE im/story": stories.deleteStory,
+  "GET im/story/feed": stories.storyFeed,
+  "PUT im/story/view": stories.viewStory,
+  "GET im/story/viewers": stories.storyViewers,
 
   "POST im/channel": channels.createChannel,
   "DELETE im/channel": channels.deleteChannel,
