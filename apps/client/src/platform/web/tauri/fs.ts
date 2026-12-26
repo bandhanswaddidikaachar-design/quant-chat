@@ -1,4 +1,7 @@
-/** A browser has no file system: nothing exists and writes are dropped, so callers use the remote URL. */
+/**
+ * A browser has no file system. Only the app's temporary upload files are kept, in memory. Other writes fail,
+ * so callers such as the thumbnail cache keep using the remote URL instead of a local path that cannot load.
+ */
 export enum BaseDirectory {
   Audio = 1,
   Cache,
@@ -25,16 +28,38 @@ export enum BaseDirectory {
   Template
 }
 
+const files = new Map<string, Blob>()
+
+const isTemporary = (path: string) => path.startsWith('temp-')
+
 const missing = async (path: string): Promise<never> => {
   throw new Error(`No local file in the web app: ${path}`)
 }
 
-export const exists = async (_path: string, _options?: unknown) => false
+export const tempFile = (path: string) => files.get(path)
+
+export const exists = async (path: string, _options?: unknown) => files.has(path)
 export const mkdir = async (_path: string, _options?: unknown) => {}
-export const writeFile = async (_path: string, _data: unknown, _options?: unknown) => {}
-export const remove = async (_path: string, _options?: unknown) => {}
-export const copyFile = async (_from: string, _to: string, _options?: unknown) => {}
-export const readDir = async (_path: string, _options?: unknown) => [] as never[]
-export const readFile = (path: string, _options?: unknown): Promise<Uint8Array<ArrayBuffer>> => missing(path)
-export const stat = (path: string, _options?: unknown) => missing(path)
+
+export const writeFile = async (path: string, data: Uint8Array | ReadableStream<Uint8Array>, _options?: unknown) => {
+  if (!isTemporary(path)) return missing(path)
+  files.set(path, await new Response(data as BodyInit).blob())
+}
+
+export const remove = async (path: string, _options?: unknown) => {
+  files.delete(path)
+}
+
+export const readFile = async (path: string, _options?: unknown) => {
+  const file = files.get(path)
+  return file ? new Uint8Array(await file.arrayBuffer()) : missing(path)
+}
+
+export const stat = async (path: string, _options?: unknown) => {
+  const file = files.get(path)
+  return file ? { size: file.size, isFile: true, isDirectory: false } : missing(path)
+}
+
+export const copyFile = (from: string, _to: string, _options?: unknown) => missing(from)
 export const create = (path: string, _options?: unknown) => missing(path)
+export const readDir = async (_path: string, _options?: unknown) => [] as never[]
