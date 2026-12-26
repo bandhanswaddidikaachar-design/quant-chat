@@ -80,8 +80,8 @@ const handleScanQrCode = async (code: string) => {
  * 监听事件扫码
  */
 useMitt.on(MittEnum.QR_SCAN_EVENT, async (data: ScanData) => {
-  // Friend and group codes are JSON with a type; the server reads the whole code
-  if (data.type === 'addFriend' || data.type === 'scanEnterGroup' || data.type === undefined) {
+  // Only HuLa's own friend and group codes go to the server. Anything else is not ours to resolve.
+  if (data.type === 'addFriend' || data.type === 'scanEnterGroup') {
     if (typeof data.raw !== 'string' || !data.raw) {
       window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
       return
