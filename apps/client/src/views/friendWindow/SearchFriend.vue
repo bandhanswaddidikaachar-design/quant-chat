@@ -50,13 +50,8 @@
             <span>{{ tab.label }}</span>
           </template>
 
-          <!-- 初始加载状态 -->
-          <template v-if="initialLoading">
-            <n-spin class="flex-center" style="height: calc(100vh / var(--page-scale, 1) - 200px)" size="large" />
-          </template>
-
           <!-- 搜索结果 -->
-          <template v-else-if="searchResults.length">
+          <template v-if="searchResults.length">
             <FloatBlockList
               :data-source="searchResults"
               item-key="id"
@@ -173,15 +168,13 @@ const { themes } = storeToRefs(settingStore)
 // 定义标签页
 const { t } = useI18n()
 const tabs = computed(() => [
-  { name: 'recommend', label: t('home.search_window.tabs.recommend') },
   { name: 'user', label: t('home.search_window.tabs.user') },
   { name: 'group', label: t('home.search_window.tabs.group') }
 ])
 // 搜索类型
-const searchType = ref<'recommend' | 'user' | 'group'>('recommend')
+const searchType = ref<'user' | 'group'>('user')
 // 搜索类型对应的placeholder映射
 const searchPlaceholder = computed(() => ({
-  recommend: t('home.search_window.placeholder.recommend'),
   user: t('home.search_window.placeholder.user'),
   group: t('home.search_window.placeholder.group')
 }))
@@ -193,27 +186,6 @@ const searchResults = ref<any[]>([])
 const hasSearched = ref(false)
 // 加载状态
 const loading = ref(false)
-// 初始加载状态
-const initialLoading = ref(true)
-
-// 从缓存存储中获取用户数据
-const getCachedUsers = () => {
-  // 从缓存中获取所有用户
-  const users = groupStore.allUserInfo
-
-  // Only real users loaded into the store; no hard-coded ID ranges.
-  return sortSearchResults(
-    users
-      .map((user) => ({
-        uid: user.uid,
-        account: user.account,
-        name: user.name,
-        avatar: user.avatar,
-        itemIds: user.itemIds || null
-      })),
-    'recommend'
-  )
-}
 
 // 清空搜索结果
 const clearSearchResults = () => {
@@ -231,20 +203,12 @@ const handleCopy = (account: string) => {
 // 处理清空按钮点击
 const handleClear = () => {
   clearSearchResults()
-
-  // 如果是推荐标签，重新加载推荐用户
-  if (searchType.value === 'recommend') {
-    searchResults.value = getCachedUsers()
-  }
 }
 
 // 处理搜索
 const handleSearch = useDebounceFn(async () => {
   if (!searchValue.value.trim()) {
-    // 如果搜索框为空且是推荐标签，显示所有推荐用户
-    if (searchType.value === 'recommend') {
-      searchResults.value = getCachedUsers()
-    }
+    searchResults.value = []
     return
   }
 
@@ -273,13 +237,6 @@ const handleSearch = useDebounceFn(async () => {
         account: user.account
       }))
       groupStore.cacheProfiles(searchResults.value)
-    } else {
-      // 推荐标签搜索结果
-      const cachedUsers = getCachedUsers()
-      searchResults.value = cachedUsers.filter(
-        (user) =>
-          user?.name?.includes(searchValue.value) || (user.uid && user.uid.toString().includes(searchValue.value))
-      )
     }
     // 通用排序函数
     searchResults.value = sortSearchResults(searchResults.value, searchType.value)
@@ -294,10 +251,6 @@ const handleSearch = useDebounceFn(async () => {
 // 处理选项卡切换
 const handleTypeChange = () => {
   clearSearchResults()
-
-  if (searchType.value === 'recommend') {
-    searchResults.value = getCachedUsers()
-  }
 }
 const groupStore = useGroupStore()
 // 判断是否已加入群聊
@@ -306,7 +259,7 @@ const isInGroup = (roomId: string) => {
 }
 
 // 通用排序函数
-const sortSearchResults = (items: any[], type: 'user' | 'group' | 'recommend') => {
+const sortSearchResults = (items: any[], type: 'user' | 'group') => {
   if (type === 'group') {
     // 群聊排序逻辑：已加入的群聊排在前面
     return items.sort((a, b) => {
@@ -395,7 +348,7 @@ const handleButtonClick = (item: any) => {
 
 // 处理添加好友或群聊
 const handleAddFriend = async (item: any) => {
-  if (searchType.value === 'user' || searchType.value === 'recommend') {
+  if (searchType.value === 'user') {
     await createWebviewWindow(
       t('home.search_window.modal.add_friend'),
       'addFriendVerify',
@@ -446,16 +399,8 @@ onMounted(async () => {
   try {
     // 初始化联系人列表
     await contactStore.getContactList(true)
-
-    // 从缓存中获取推荐用户
-    const cachedUsers = getCachedUsers()
-
-    // 默认展示推荐用户
-    if (searchType.value === 'recommend') {
-      searchResults.value = cachedUsers
-    }
   } finally {
-    initialLoading.value = false
+    // Nothing to show until the user searches.
   }
 })
 </script>
