@@ -38,11 +38,14 @@ const stopScan = () => {
 
 const handleResult = (content: string) => {
   stopScan()
+  // Login codes need their parsed fields; QR codes for friends and groups go to the server as text
+  let parsed: Record<string, unknown> | null = null
   try {
-    useMitt.emit(MittEnum.QR_SCAN_EVENT, JSON.parse(content))
+    parsed = JSON.parse(content)
   } catch {
-    useMitt.emit(MittEnum.QR_SCAN_EVENT, { raw: content })
+    parsed = null
   }
+  useMitt.emit(MittEnum.QR_SCAN_EVENT, { ...(parsed ?? {}), raw: content })
   if (window.history.length > 1) window.history.back()
   else window.close()
 }

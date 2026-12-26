@@ -22,7 +22,8 @@ import { useMitt } from '@/hooks/useMitt'
 import router from '@/router'
 import { useGlobalStore } from '@/stores/global'
 import { useUserStore } from '@/stores/user'
-import { getGroupDetail, scanQRCodeAPI } from '@/utils/ImRequestUtils'
+import { scanQRCodeAPI } from '@/utils/ImRequestUtils'
+import { resolveQr } from '@/services/qrApi'
 
 interface ScanData {
   type: string // 必须有
@@ -54,91 +55,55 @@ const handleScanLogin = async (data: ScanData) => {
 const globalStore = useGlobalStore()
 const userStore = useUserStore()
 
-const handleScanAddFriend = async (data: ScanData) => {
-  console.log('尝试扫码添加好友')
-  if (!Object.hasOwn(data, 'uid')) {
-    window.$message.warning(t('ui-mobile.myLayout.uidMissing'))
-    throw new Error('登录二维码不存在uid:', data as any)
-  }
-
-  const uidStr = data.uid as string
-  const uid = uidStr.split('&')[0]
-
-  // 判断uid是不是自己的
-
-  const selfUid = userStore.userInfo?.uid as string
-
-  if (selfUid === uid) {
-    window.$message.warning(t('ui-mobile.myLayout.addSelf'), { duration: 4000 })
-    throw new Error('用户尝试扫自己二维码添加好友但被拒绝:', data as any)
-  }
-
-  globalStore.addFriendModalInfo.uid = uid
-
-  setTimeout(() => {
-    router.push({ name: 'mobileConfirmAddFriend' })
-  }, 100)
-}
-
 /**
- * 扫码进群
+ * A scanned user or group code. The server decides what the code means: the payload's uid or
+ * roomId is never trusted, and an expired, revoked or blocked code is refused with a message.
  */
-const handleScanEnterGroup = async (data: ScanData) => {
-  console.log('尝试扫码加群', data, Object.hasOwn(data, 'roomId'))
-  if (!Object.hasOwn(data, 'roomId')) {
-    window.$message.warning(t('ui-mobile.myLayout.roomIdMissing'))
-    throw new Error('加群二维码不存在roomId:', data as any)
+const handleScanQrCode = async (code: string) => {
+  const resolved = await resolveQr(code)
+  if (resolved.kind === 'user') {
+    if (resolved.uid === userStore.userInfo?.uid) {
+      window.$message.warning(t('ui-mobile.myLayout.addSelf'), { duration: 4000 })
+      return
+    }
+    globalStore.addFriendModalInfo.uid = resolved.uid
+    router.push({ name: 'mobileConfirmAddFriend' })
+    return
   }
-
-  const roomId = data.roomId as string
-
-  // 可能是扫码出来的
-  const groupDetail = await getGroupDetail(roomId)
-
-  globalStore.addGroupModalInfo.account = groupDetail.account
-  globalStore.addGroupModalInfo.name = groupDetail.groupName
-  globalStore.addGroupModalInfo.avatar = groupDetail.avatar
-
-  setTimeout(() => {
-    router.push({ name: 'mobileConfirmAddGroup' })
-  }, 100)
+  globalStore.addGroupModalInfo.account = resolved.roomId
+  globalStore.addGroupModalInfo.name = resolved.name
+  globalStore.addGroupModalInfo.avatar = resolved.avatar
+  router.push({ name: 'mobileConfirmJoinGroupQr', params: { code } })
 }
 
 /**
  * 监听事件扫码
  */
 useMitt.on(MittEnum.QR_SCAN_EVENT, async (data: ScanData) => {
-  if (!Object.hasOwn(data, 'type')) {
-    window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
-    throw new Error('二维码缺少type字段:', data as any)
+  // Friend and group codes are JSON with a type; the server reads the whole code
+  if (data.type === 'addFriend' || data.type === 'scanEnterGroup' || data.type === undefined) {
+    if (typeof data.raw !== 'string' || !data.raw) {
+      window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
+      return
+    }
+    try {
+      await handleScanQrCode(data.raw)
+    } catch (error) {
+      console.log('扫码失败:', error)
+    }
+    return
   }
 
-  switch (data.type) {
-    case 'login':
-      try {
-        await handleScanLogin(data)
-      } catch (error) {
-        console.log('扫码尝试获取Token失败:', error)
-      }
-      break
-    case 'addFriend':
-      try {
-        await handleScanAddFriend(data)
-      } catch (error) {
-        console.log('扫码添加好友失败:', error)
-      }
-      break
-    case 'scanEnterGroup':
-      try {
-        await handleScanEnterGroup(data)
-      } catch (error) {
-        console.log('扫码加入群失败:', error)
-      }
-      break
-    default:
-      window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
-      throw new Error('二维码缺少type字段:', data as any)
+  if (data.type === 'login') {
+    try {
+      await handleScanLogin(data)
+    } catch (error) {
+      console.log('扫码尝试获取Token失败:', error)
+    }
+    return
   }
+
+  window.$message.warning(t('ui-mobile.myLayout.invalidQr'))
 })
 
 const route = useRoute()

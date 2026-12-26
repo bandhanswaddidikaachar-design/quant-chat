@@ -141,6 +141,13 @@
                 </div>
               </div>
             </template>
+            <!-- 群二维码（仅群主和管理员） -->
+            <div
+              v-if="isGroup && groupStore.isAdminOrLord()"
+              @click="goToGroupQr"
+              class="flex justify-between py-15px items-center text-14px cursor-pointer">
+              <span>{{ t('qr.group.entry') }}</span>
+            </div>
             <!-- 公告内容 -->
             <div @click="goToNotice" v-if="isGroup" class="flex flex-col text-14px gap-10px">
               <div>{{ t('mobile_chat_setting.group_notice.title') }}</div>
@@ -357,6 +364,10 @@ const toInviteGroupMember = () => {
 
 const toManageGroupMember = () => {
   router.push({ name: 'manageGroupMember' })
+}
+
+const goToGroupQr = () => {
+  router.push({ name: 'mobileGroupQr' })
 }
 
 const goToNotice = () => {
