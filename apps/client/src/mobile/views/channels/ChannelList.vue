@@ -5,8 +5,8 @@
     </template>
 
     <template #container>
-      <div class="flex flex-col gap-12px h-full overflow-auto p-16px">
-        <div class="flex gap-8px">
+      <div class="flex flex-col h-full min-h-0 p-16px gap-12px">
+        <div class="flex gap-8px shrink-0">
           <n-input
             v-model:value="keyword"
             clearable
@@ -16,30 +16,34 @@
           <n-button :disabled="keyword.trim().length < 2" @click="search">{{ t('channels.search') }}</n-button>
         </div>
 
-        <n-spin v-if="loading" />
-        <p v-else-if="shown.length === 0" class="text-center text-13px color-#909090 py-32px">
-          {{ results ? t('channels.no_results') : t('channels.empty') }}
-        </p>
+        <div class="flex-1 min-h-0 overflow-auto flex flex-col gap-12px" data-testid="channel-list">
+          <n-spin v-if="loading" />
+          <p v-else-if="shown.length === 0" class="text-center text-13px color-#909090 py-32px">
+            {{ results ? t('channels.no_results') : t('channels.empty') }}
+          </p>
 
-        <div
-          v-for="channel in shown"
-          :key="channel.channelId"
-          class="flex items-center gap-12px py-8px cursor-pointer"
-          @click="openChannel(channel.channelId)">
-          <n-avatar round :size="44" :src="AvatarUtils.getAvatarUrl(channel.avatar)" />
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-6px">
-              <span class="text-15px truncate">{{ channel.name }}</span>
-              <n-tag v-if="channel.verified === true" size="small" type="success" :bordered="false">
-                {{ t('channels.verified') }}
-              </n-tag>
+          <div
+            v-for="channel in shown"
+            :key="channel.channelId"
+            class="flex items-center gap-12px py-8px cursor-pointer"
+            @click="openChannel(channel.channelId)">
+            <n-avatar round :size="44" :src="AvatarUtils.getAvatarUrl(channel.avatar)" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-6px">
+                <span class="text-15px truncate">{{ channel.name }}</span>
+                <n-tag v-if="channel.verified === true" size="small" type="success" :bordered="false">
+                  {{ t('channels.verified') }}
+                </n-tag>
+              </div>
+              <div class="text-12px color-#909090 truncate">@{{ channel.handle }}</div>
             </div>
-            <div class="text-12px color-#909090 truncate">@{{ channel.handle }}</div>
+            <n-badge v-if="channel.unreadCount > 0" :value="channel.unreadCount" :max="99" />
           </div>
-          <n-badge v-if="channel.unreadCount > 0" :value="channel.unreadCount" :max="99" />
         </div>
 
-        <n-button class="mt-auto" secondary @click="showCreate = true">{{ t('channels.create') }}</n-button>
+        <div class="shrink-0 pb-[var(--safe-area-inset-bottom)]" data-testid="channel-create-footer">
+          <n-button block secondary size="large" class="h-44px!" @click="showCreate = true">{{ t('channels.create') }}</n-button>
+        </div>
       </div>
 
       <n-modal v-model:show="showCreate" preset="card" class="w-90%" :title="t('channels.create')">
