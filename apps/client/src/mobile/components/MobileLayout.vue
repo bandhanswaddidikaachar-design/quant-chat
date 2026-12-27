@@ -101,7 +101,7 @@ const addFileToStore = (data: MessageType) => {
 }
 
 /** 处理收到的消息 */
-useMitt.on(WsResponseMessageType.RECEIVE_MESSAGE, async (data: MessageType) => {
+const onReceiveMessage = async (data: MessageType) => {
   if (chatStore.checkMsgExist(data.message.roomId, data.message.id)) {
     return
   }
@@ -173,6 +173,10 @@ useMitt.on(WsResponseMessageType.RECEIVE_MESSAGE, async (data: MessageType) => {
   }
 
   await globalStore.updateGlobalUnreadCount()
+}
+useMitt.on(WsResponseMessageType.RECEIVE_MESSAGE, onReceiveMessage)
+onBeforeUnmount(() => {
+  useMitt.off(WsResponseMessageType.RECEIVE_MESSAGE, onReceiveMessage)
 })
 </script>
 
