@@ -2,7 +2,12 @@
 
 A chat message that carries a link to a payment page. QuantChat does not take, hold, confirm or record payments.
 
-**Status: needs the owner's legal go-ahead.** The plan review advised holding payment links until then.
+**Status: refused on every new send and forward.** The plan review advised holding payment links until the
+owner's legal go-ahead, so admission rejects `msgType: 19` with code 400 "Unsupported message type" on
+`POST im/chat/msg` and on forwarding (`im/room/mergeMessage`). There is no flag, switch or config to enable it.
+Messages already stored as type 19 still read back and show the "[Payment link]" preview.
+
+The type and wire shape below are kept for stored history and for validation when a hold is lifted:
 
 Send with `POST im/chat/msg`, `msgType: 19`, `body: {url, note?}` (`note` max 100). It arrives as `message.type` 19
 with the same body; the conversation preview reads "[Payment link]".
