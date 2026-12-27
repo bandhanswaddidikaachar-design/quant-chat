@@ -599,10 +599,7 @@ const intoRoom = (item: any) => {
       // The room id in the URL is the stable key, so a reload reopens this conversation
       router.push({
         name: chatName,
-        params: {
-          uid: foundedUser && foundedUser.uid !== '1' ? item.detailId : undefined,
-          roomId: item.roomId
-        }
+        params: { roomId: item.roomId }
       })
     } else if (foundedUser && foundedUser.uid !== '1') {
       router.push({
