@@ -20,6 +20,7 @@ const COOKIE_PATH = "/auth/quantid";
 const SCOPE = "openid profile email phone";
 const NO_STORE = "no-store";
 const FETCH_TIMEOUT_MS = 5000;
+const MAX_BODY_BYTES = 64 * 1024;
 
 export interface QuantIdConfig {
   issuer: string;
@@ -126,7 +127,29 @@ interface Discovery {
   jwks_uri: string;
 }
 
-/** Loads discovery and checks that the document names this issuer and HTTPS endpoints. Null on any mismatch. */
+/** Reads a JSON body with a hard byte cap. Anything larger, or not JSON, is refused. */
+async function readJsonCapped(res: Response): Promise<unknown | null> {
+  const declared = Number(res.headers.get("content-length") ?? "0");
+  if (declared > MAX_BODY_BYTES) return null;
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > MAX_BODY_BYTES) return null;
+  try {
+    return JSON.parse(new TextDecoder().decode(buf));
+  } catch {
+    return null;
+  }
+}
+
+/** Same origin as the configured issuer. A discovery document cannot move the code exchange or JWKS to another host. */
+const sameOrigin = (value: string, issuer: string): boolean => {
+  try {
+    return new URL(value).origin === new URL(issuer).origin;
+  } catch {
+    return false;
+  }
+};
+
+/** Loads discovery and checks the issuer, then pins token and JWKS endpoints to the issuer origin. Null on any mismatch. */
 async function discover(cfg: QuantIdConfig, doFetch: typeof fetch): Promise<Discovery | null> {
   const res = await doFetch(`${cfg.issuer}/.well-known/openid-configuration`, {
     headers: { accept: "application/json" },
@@ -134,10 +157,10 @@ async function discover(cfg: QuantIdConfig, doFetch: typeof fetch): Promise<Disc
     redirect: "error",
   });
   if (!res.ok) return null;
-  const doc = (await res.json()) as Partial<Discovery>;
-  if (doc.issuer !== cfg.issuer) return null;
-  if (typeof doc.token_endpoint !== "string" || !httpsUrl(doc.token_endpoint)) return null;
-  if (typeof doc.jwks_uri !== "string" || !httpsUrl(doc.jwks_uri)) return null;
+  const doc = (await readJsonCapped(res)) as Partial<Discovery> | null;
+  if (!doc || doc.issuer !== cfg.issuer) return null;
+  if (typeof doc.token_endpoint !== "string" || !httpsUrl(doc.token_endpoint) || !sameOrigin(doc.token_endpoint, cfg.issuer)) return null;
+  if (typeof doc.jwks_uri !== "string" || !httpsUrl(doc.jwks_uri) || !sameOrigin(doc.jwks_uri, cfg.issuer)) return null;
   return { issuer: doc.issuer, token_endpoint: doc.token_endpoint, jwks_uri: doc.jwks_uri };
 }
 
@@ -163,8 +186,8 @@ async function exchangeCode(
     redirect: "error",
   });
   if (!res.ok) return null;
-  const body = (await res.json()) as { id_token?: unknown };
-  return typeof body.id_token === "string" ? body.id_token : null;
+  const body = (await readJsonCapped(res)) as { id_token?: unknown } | null;
+  return body && typeof body.id_token === "string" ? body.id_token : null;
 }
 
 export async function callback(env: Env, request: Request, deps: QuantIdDeps = {}): Promise<Response> {

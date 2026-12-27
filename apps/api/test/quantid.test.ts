@@ -342,6 +342,30 @@ describe("QuantID callback, token exchange and ID-token verification", () => {
     expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
   });
 
+  it("refuses when the token endpoint is on another host, before any code exchange", async () => {
+    const { state, cookie } = await startFlow();
+    const provider = providerFetch(null, { token_endpoint: "https://evil.example/token" });
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+    expect(provider.calls.some((u) => u.startsWith("https://evil.example"))).toBe(false);
+  });
+
+  it("refuses when jwks_uri is on another host", async () => {
+    const { state, cookie } = await startFlow();
+    const provider = providerFetch(null, { jwks_uri: "https://evil.example/jwks" });
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+  });
+
+  it("refuses an oversized discovery body", async () => {
+    const { state, cookie } = await startFlow();
+    const big = (async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/.well-known/openid-configuration")) {
+        return new Response("x".repeat(70 * 1024), { headers: { "content-type": "application/json" } });
+      }
+      return new Response("unexpected", { status: 500 });
+    }) as typeof fetch;
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: big, keys: localKeys })).status).toBe(400);
+  });
+
   it("never issues a session, user, or invite on any callback path", async () => {
     const tables = ["users", "sessions", "invites"];
     const before = await Promise.all(tables.map(count));
