@@ -77,9 +77,11 @@ test('the Contacts request row is labelled for what it opens and leads to the re
   await page.getByText('Contacts', { exact: true }).filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/\/mobile\/friends$/)
 
-  // Populated status line: the friend is listed with a real Online or Offline state.
-  await expect(onScreen(page, peer.name, true)).toBeVisible()
-  await expect(page.getByText(/^(Online|Offline)$/).filter({ visible: true }).first()).toBeVisible()
+  // Populated status line: the friend row shows a real Online or Offline state. The status is text next to
+  // a badge dot inside the row's detail line, so match the row's detail text rather than an exact-only node.
+  const friendRow = page.locator('.item-box').filter({ hasText: peer.name }).filter({ visible: true }).first()
+  await expect(friendRow).toBeVisible()
+  await expect(friendRow).toContainText(/Online|Offline/)
 
   // The title and the request row are labelled for what they open.
   await expect(onScreen(page, 'Friend and group requests', true)).toBeVisible()
