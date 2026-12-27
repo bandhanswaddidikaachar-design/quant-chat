@@ -60,7 +60,16 @@ test('owner publishes, a follower reads and follows, a non-owner cannot write', 
   // The modal has no ARIA role, so it is scoped by its own fields.
   await o.getByPlaceholder('Name', { exact: true }).fill(channelName)
   await o.getByPlaceholder('Handle (a-z, 0-9, _; 3 or more)', { exact: true }).fill(handle)
-  await o.getByRole('button', { name: 'Create channel', exact: true }).last().click()
+  const submit = o.getByRole('button', { name: 'Create channel', exact: true }).last()
+  const created = o.waitForResponse((r) => r.url().includes('/im/channel') && r.request().method() === 'POST')
+  console.log(`[diag] submit disabled=${await submit.isDisabled()} count=${await o.getByRole('button', { name: 'Create channel', exact: true }).count()}`)
+  await submit.click()
+  const createdResponse = await created.catch((error) => `no response: ${error.message}`)
+  const createdStatus = typeof createdResponse === 'string' ? createdResponse : `${createdResponse.status()} ${(await createdResponse.text()).replace(/"token"\s*:\s*"[^"]*"/g, '"token":"<redacted>"').slice(0, 300)}`
+  console.log(`[diag] create response: ${createdStatus}`)
+  await o.waitForTimeout(2000)
+  const toasts = await o.locator('.n-message, .n-notification, [role="alert"]').allInnerTexts().catch(() => [])
+  console.log(`[diag] url after create=${new URL(o.url()).pathname} toasts=${JSON.stringify(toasts)} modalVisible=${await o.locator('.n-card').filter({ visible: true }).count()}`)
   // Creating a channel opens it directly.
   await expect(o).toHaveURL(/\/mobile\/channels\/\d+$/)
   const channelId = new URL(o.url()).pathname.split('/').pop()!
