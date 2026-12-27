@@ -56,8 +56,9 @@ export async function exportAccount(c: AuthedCtx): Promise<Response> {
   } catch {
     return reply(400, "Invalid cursor", null);
   }
-  // Only the first page of an export is charged (3 exports an hour); continuations of one export are not.
-  if (!c.input.cursor) await limit(c.env, c.session.uid, "export", 3, 3600_000);
+  // Every section read is charged, whatever cursor the client sends. A cursor is just base64, so it cannot
+  // be trusted to mean "this is a continuation". A full export reads two sections, so the budget is per read.
+  await limit(c.env, c.session.uid, "export", 6, 3600_000);
   const me = c.session.uid;
   const db = c.env.DB;
 

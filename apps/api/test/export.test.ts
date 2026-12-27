@@ -122,10 +122,14 @@ describe("account export", () => {
     expect(bad.headers.get("cache-control")).toBe("no-store, private");
   });
 
-  it("is rate limited per export: three exports an hour, paging inside one is not charged", async () => {
+  it("is rate limited per section read, and a crafted cursor does not skip the charge", async () => {
     const alice = await signup("busy");
+    // Budget is 6 reads an hour: one full export is 2 reads (profile + messages), so 3 full exports fit.
     for (let i = 0; i < 3; i++) expect((await everything(alice)).profile).toBeDefined();
-    expect((await exportPage(alice)).code).toBe(429);
+    expect((await exportPage(alice)).data.code).toBe(429);
+    // A hand-built "messages:0" is a cursor like any other: it is charged, so it cannot page for free.
+    const crafted = Buffer.from("messages:0").toString("base64url");
+    expect((await exportPage(alice, crafted)).data.code).toBe(429);
   });
 });
 
