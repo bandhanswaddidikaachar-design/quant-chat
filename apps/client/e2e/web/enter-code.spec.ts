@@ -141,7 +141,11 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   await button(o, 'Start group chat').click()
   await expect(o).toHaveURL(/\/mobile\/chatRoom/)
 
-  // Owner opens group settings and the admin-only Group QR code row.
+  // Owner opens group settings from the chat header's more icon (HeaderBar.vue: #more -> /mobile/chatRoom/setting).
+  await o.locator('svg use[href="#more"]').locator('xpath=..').filter({ visible: true }).first().click()
+  await expect(o).toHaveURL(/\/mobile\/chatRoom\/setting/)
+  // The Group QR row is shown only to owners and admins (ChatSetting.vue: isAdminOrLord). Assert it before clicking.
+  await expect(onScreen(o, 'Group QR code', true)).toBeVisible()
   await onScreen(o, 'Group QR code', true).click()
   await expect(o).toHaveURL(/\/mobile\/chatRoom\/groupQr/)
   const code = await readRenderedQr(o)
