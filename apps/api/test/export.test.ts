@@ -20,6 +20,25 @@ async function everything(user: TestUser) {
   throw new Error("export did not finish");
 }
 
+describe("account export gate", () => {
+  it("answers 404 with no-store when the flag is absent, and touches no rows", async () => {
+    // The Workers test pool gives this suite EXPORT_ENABLED=1, so the off path is checked by calling the
+    // handler with an env that lacks the flag. exportAccount must return before any database call.
+    const alice = await signup("gate-off");
+    const touched: string[] = [];
+    const env = new Proxy({}, { get: (_t, key) => { touched.push(String(key)); return undefined; } }) as any;
+    const { exportAccount } = await import("../src/export");
+    const reply = await exportAccount({ env, input: {}, origin: "https://api.test", ip: "test", session: { uid: Number(alice.uid), sid: 1, clientId: "x" } } as any);
+    expect(reply.status).toBe(200);
+    const body = (await reply.json()) as { code: number; data: unknown };
+    expect(body.code).toBe(404);
+    expect(body.data).toBeNull();
+    expect(reply.headers.get("cache-control")).toBe("no-store, private");
+    // Only the flag was read; no DB or rate-limit binding was touched.
+    expect(touched.filter((k) => k !== "EXPORT_ENABLED")).toEqual([]);
+  });
+});
+
 describe("account export", () => {
   it("needs a signed-in session", async () => {
     expect((await call("POST", "im/user/export", { body: {} })).code).toBe(401);

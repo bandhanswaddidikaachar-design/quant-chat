@@ -46,6 +46,10 @@ function reply(status: number, msg: string, data: unknown): Response {
 }
 
 export async function exportAccount(c: AuthedCtx): Promise<Response> {
+  // Off unless EXPORT_ENABLED is exactly "1". Checked before any database work, so a disabled export touches nothing.
+  if ((c.env as { EXPORT_ENABLED?: string }).EXPORT_ENABLED !== "1") {
+    return reply(404, "Not found", null);
+  }
   let cursor: Cursor;
   try {
     cursor = decodeCursor(c.input.cursor);
