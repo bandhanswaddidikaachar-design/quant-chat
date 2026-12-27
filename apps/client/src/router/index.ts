@@ -627,7 +627,10 @@ const getCommonRoutes = (): Array<RouteRecordRaw> => [
 const getAllRoutes = (): Array<RouteRecordRaw> => {
   const commonRoutes = getCommonRoutes()
   if (isMobile) {
-    return [...commonRoutes, ...getMobileRoutes(), ...(useWebSplit() ? webSplitRoutes() : [])]
+    if (useWebSplit()) {
+      return [...commonRoutes, ...webSplitHome(), ...getMobileRoutes(), ...webSplitRoutes()]
+    }
+    return [...commonRoutes, ...getMobileRoutes()]
   } else {
     return [...commonRoutes, ...getDesktopRoutes()]
   }
@@ -642,6 +645,11 @@ export const useWebSplit = (): boolean =>
   import.meta.env.VITE_QC_WEB === 'true' &&
   typeof window !== 'undefined' &&
   window.matchMedia(`(min-width: ${WEB_SPLIT_MIN_WIDTH}px)`).matches
+
+// Web only: login and the root redirect go to /mobile/message; on a wide window that opens the split view instead.
+const webSplitHome = (): Array<RouteRecordRaw> => [
+  { path: '/mobile/message', name: 'mobileMessageWebSplit', redirect: '/web/split/message' }
+]
 
 const webSplitRoutes = (): Array<RouteRecordRaw> => [
   {
