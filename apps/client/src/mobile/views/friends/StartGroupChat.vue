@@ -197,7 +197,6 @@ const createGroup = async () => {
     }
 
     resetCreateGroupState()
-    window.$message.success(t('ui-mobile.startGroupChat.created'))
     if (matchedSession?.roomId) await router.replace('/mobile/chatRoom/chatMain')
   } catch (error) {
     window.$message.error(t('ui-mobile.startGroupChat.createFailed'))
