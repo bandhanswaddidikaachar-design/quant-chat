@@ -69,7 +69,9 @@ export async function verifyIdToken(input: VerifyInput): Promise<VerifyResult> {
     return { ok: false, reason: "bad_signature" };
   }
 
-  // Only the client's own azp is accepted. A foreign or missing azp fails when the token has more than one audience.
+  // OIDC Core: azp must equal our client id when the token names more than one audience. A single-audience token may omit it.
+  const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (audiences.length > 1 && payload["azp"] !== input.clientId) return { ok: false, reason: "bad_claims" };
   if (payload["azp"] !== undefined && payload["azp"] !== input.clientId) return { ok: false, reason: "bad_claims" };
   if (typeof payload.nonce !== "string" || payload.nonce !== input.nonce) return { ok: false, reason: "nonce_mismatch" };
   if (typeof payload.sub !== "string" || payload.sub.length === 0) return { ok: false, reason: "missing_sub" };

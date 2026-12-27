@@ -293,6 +293,55 @@ describe("QuantID callback, token exchange and ID-token verification", () => {
     expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
   });
 
+  it("refuses a multi-audience token that omits azp", async () => {
+    const { state, cookie } = await startFlow();
+    const flowNonce = (await env.DB.prepare("SELECT nonce FROM quantid_flows WHERE state_hash = ?").bind(sha256Hex(state)).first<{ nonce: string }>())!.nonce;
+    const multi = await new SignJWT({ sub: "x", nonce: flowNonce, phone_number_verified: true })
+      .setProtectedHeader({ alg: "ES256", kid: "test-kid" })
+      .setIssuer(ISSUER)
+      .setAudience(["quantchat", "other-client"])
+      .setIssuedAt()
+      .setExpirationTime("2 min")
+      .sign(privateKey);
+    const provider = providerFetch(multi);
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+  });
+
+  it("refuses a token whose single audience is another client", async () => {
+    const { state, cookie } = await startFlow();
+    const flowNonce = (await env.DB.prepare("SELECT nonce FROM quantid_flows WHERE state_hash = ?").bind(sha256Hex(state)).first<{ nonce: string }>())!.nonce;
+    const provider = providerFetch(await signIdToken({}, flowNonce, "other-client"));
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+  });
+
+  it("refuses a token with iat in the future", async () => {
+    const { state, cookie } = await startFlow();
+    const flowNonce = (await env.DB.prepare("SELECT nonce FROM quantid_flows WHERE state_hash = ?").bind(sha256Hex(state)).first<{ nonce: string }>())!.nonce;
+    const future = await new SignJWT({ sub: "x", nonce: flowNonce, azp: "quantchat", phone_number_verified: true })
+      .setProtectedHeader({ alg: "ES256", kid: "test-kid" })
+      .setIssuer(ISSUER)
+      .setAudience("quantchat")
+      .setIssuedAt(Math.floor(Date.now() / 1000) + 3600)
+      .setExpirationTime(Math.floor(Date.now() / 1000) + 7200)
+      .sign(privateKey);
+    const provider = providerFetch(future);
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+  });
+
+  it("refuses a token whose aud is a string other than the client id", async () => {
+    const { state, cookie } = await startFlow();
+    const flowNonce = (await env.DB.prepare("SELECT nonce FROM quantid_flows WHERE state_hash = ?").bind(sha256Hex(state)).first<{ nonce: string }>())!.nonce;
+    const wrongAud = await new SignJWT({ sub: "x", nonce: flowNonce, azp: "quantchat", phone_number_verified: true })
+      .setProtectedHeader({ alg: "ES256", kid: "test-kid" })
+      .setIssuer(ISSUER)
+      .setAudience("some-api")
+      .setIssuedAt()
+      .setExpirationTime("2 min")
+      .sign(privateKey);
+    const provider = providerFetch(wrongAud);
+    expect((await cb(on(), { state, code: "c", iss: ISSUER }, cookie, { fetch: provider.fetch, keys: localKeys })).status).toBe(400);
+  });
+
   it("never issues a session, user, or invite on any callback path", async () => {
     const tables = ["users", "sessions", "invites"];
     const before = await Promise.all(tables.map(count));
