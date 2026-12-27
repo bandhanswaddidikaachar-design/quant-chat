@@ -42,6 +42,8 @@ Channels and Official Accounts: [docs/channels-api.md](docs/channels-api.md).
 Stories: [docs/stories-api.md](docs/stories-api.md).
 QR codes: [docs/qr-api.md](docs/qr-api.md).
 
+Payment links: [docs/payment-link.md](docs/payment-link.md).
+
 ## Signup
 
 Invite-only. The operator creates a six-character code for an email address:

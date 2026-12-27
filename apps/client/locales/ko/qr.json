@@ -1,0 +1,29 @@
+{
+  "qr": {
+    "cancel": "Cancel",
+    "enter": {
+      "title": "Enter a code",
+      "hint": "Paste a code from a QR image, or type it here. Nothing is added until you confirm.",
+      "placeholder": "Paste the code",
+      "check": "Check code",
+      "failed": "This code is invalid, expired or no longer works."
+    },
+    "join": {
+      "title": "Join group",
+      "members": "{count} members",
+      "already_member": "You are already in this group",
+      "confirm": "Join group",
+      "open": "Open group",
+      "not_a_group": "This code is not for a group",
+      "unavailable": "This code is invalid, expired or no longer works.",
+      "failed": "Could not join the group. Try again."
+    },
+    "group": {
+      "title": "Group QR code",
+      "entry": "Group QR code",
+      "hint": "Anyone who scans this can join until {time}.",
+      "refresh": "Create a new code",
+      "unavailable": "You cannot create a group code, or the code could not be loaded."
+    }
+  }
+}

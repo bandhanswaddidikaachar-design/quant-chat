@@ -1,0 +1,13 @@
+{
+  "title": "Stories",
+  "placeholder": "Share something for 24 hours",
+  "add_media": "Photo or video",
+  "post": "Post",
+  "empty": "No stories from your friends yet",
+  "close": "Close",
+  "next": "Next",
+  "views": "{count} views",
+  "delete": "Delete",
+  "too_large": "Each file must be 25 MB or smaller",
+  "upload_failed": "Upload failed"
+}

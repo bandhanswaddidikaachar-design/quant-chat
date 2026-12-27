@@ -488,6 +488,8 @@ export enum ConnectionState {
 
 /** 上传scene值状态 */
 export enum UploadSceneEnum {
+  /** Stories: the API only accepts files uploaded with this scene */
+  STORY = 'story',
   /** 聊天 */
   CHAT = 'chat',
   /** 表情 */
@@ -762,6 +764,14 @@ export enum ImUrlEnum {
   REPORT = 'report',
   DELETE_ACCOUNT = 'deleteAccount',
 
+  // QR codes (apps/api/docs/qr-api.md)
+  QR_USER = 'qrUser',
+  QR_USER_REVOKE = 'qrUserRevoke',
+  QR_GROUP = 'qrGroup',
+  QR_GROUP_REVOKE = 'qrGroupRevoke',
+  QR_RESOLVE = 'qrResolve',
+  QR_JOIN = 'qrJoin',
+
   // Channels and Official Accounts
   CHANNEL_CREATE = 'channelCreate',
   CHANNEL_DELETE = 'channelDelete',
@@ -774,6 +784,13 @@ export enum ImUrlEnum {
   CHANNEL_POSTS = 'channelPosts',
   CHANNEL_POST_CREATE = 'channelPostCreate',
   CHANNEL_POST_DELETE = 'channelPostDelete',
+
+  // Stories
+  STORY_CREATE = 'storyCreate',
+  STORY_DELETE = 'storyDelete',
+  STORY_FEED = 'storyFeed',
+  STORY_VIEW = 'storyView',
+  STORY_VIEWERS = 'storyViewers',
 
   // 消息相关
   /** 撤回消息 */

@@ -120,6 +120,47 @@ jobs:
             echo "$area=$run" | tee -a "$GITHUB_OUTPUT"
           done
 
+  # Client unit tests (vitest). Spec files live under apps/client/src; the Playwright
+  # specs in e2e/ are outside that include pattern (vitest.config.ts). Fails if no
+  # suite is found, so an empty discovery cannot pass. Runs once per platform branch
+  # the vitest config switches on (TAURI_ENV_PLATFORM).
+  client-unit:
+    name: Client unit tests (${{ matrix.platform }})
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [web, android]
+    defaults:
+      run:
+        working-directory: apps/client
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/client/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Fail if no unit suites are discovered
+        run: |
+          count=$(git ls-files 'src/**/*.spec.ts' 'src/**/*.test.ts' | wc -l)
+          echo "unit suites tracked: $count"
+          test "$count" -gt 0
+      - name: Run vitest (${{ matrix.platform }} branch)
+        env:
+          TAURI_ENV_PLATFORM: ${{ matrix.platform == 'android' && 'android' || '' }}
+        run: pnpm exec vitest run --reporter=verbose
   api:
     name: API typecheck and tests
     needs: changes
@@ -220,8 +261,21 @@ jobs:
           TAURI_ENV_PLATFORM: android
       - name: Build debug APK
         run: |
+          set -o pipefail
           chmod +x src-tauri/gen/android/gradlew
-          pnpm tauri android build --debug --apk true --target aarch64 --config '{"build":{"beforeBuildCommand":""}}'
+          # Gradle fetches plugins from Maven Central, which rate-limits shared runners (HTTP 429)
+          # or fails transiently (5xx). Retry only on those; any other failure stops at once.
+          build_cmd=(pnpm tauri android build --debug --apk true --target aarch64 --config '{"build":{"beforeBuildCommand":""}}')
+          for attempt in 1 2 3; do
+            log="$RUNNER_TEMP/apk-$attempt.log"
+            if "${build_cmd[@]}" 2>&1 | tee "$log"; then exit 0; fi
+            if grep -qE 'status code (429|5[0-9][0-9])|Too Many Requests' "$log" && [ "$attempt" -lt 3 ]; then
+              echo "::warning::Maven rate limit or server error on attempt $attempt; retrying in $((attempt * 60))s"
+              sleep $((attempt * 60))
+              continue
+            fi
+            exit 1
+          done
       # Artifacts of a public repo can be downloaded by others, so an APK that
       # still bundles the proprietary ML Kit scanner is built but not uploaded.
       - name: Check for non-redistributable components
