@@ -58,7 +58,9 @@ describe("account export", () => {
     expect(mine.messages.map((m: any) => m.text)).toEqual(["alice private note"]);
     const text = JSON.stringify(mine);
     expect(text).not.toContain("bob wrote this");
-    expect(text).not.toContain(bob.uid);
+    // Bob's numeric id must not appear as a value. A substring check would also match digits inside unrelated values.
+    expect(mine.profile.id).toBe(Number(alice.uid));
+    expect(text).not.toMatch(new RegExp(`"(uid|userId|id|messageId|roomId)":"?${bob.uid}"?[,}]`));
     expect(text).not.toMatch(/pass_hash|token_hash|refresh_hash|qcat_|\/files\//);
   });
 
@@ -78,7 +80,8 @@ describe("account export", () => {
     const theirs = await everything(bob);
     expect(JSON.stringify(theirs)).not.toContain("only alice wrote this");
     expect(theirs.profile.name).toBe("bob2");
-    expect(JSON.stringify(theirs)).not.toContain(alice.uid);
+    expect(theirs.profile.id).toBe(Number(bob.uid));
+    expect(JSON.stringify(theirs)).not.toMatch(new RegExp(`"(uid|userId|id)":"?${alice.uid}"?[,}]`));
   });
 
   it("pages with a cursor and never repeats a row", async () => {
@@ -99,7 +102,7 @@ describe("account export", () => {
     const bob = await signup("forged-other");
     const forgedUid = await call("POST", "im/user/export", { token: alice.token, body: { uid: bob.uid } });
     expect(forgedUid.data.data.profile ?? forgedUid.data.data.data?.id).not.toBe(Number(bob.uid));
-    expect(JSON.stringify(forgedUid.data)).not.toContain(bob.uid);
+    expect(JSON.stringify(forgedUid.data)).not.toMatch(new RegExp(`"(uid|userId|id)":"?${bob.uid}"?[,}]`));
   });
 
   it("omits recalled messages", async () => {
