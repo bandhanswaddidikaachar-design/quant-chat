@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { type ConfigEnv, defineConfig, mergeConfig, type Plugin, type UserConfig } from 'vite'
 import { parseRoutes } from './build/config/web-routes'
+import { DEEP_LINK_RULE } from './src/utils/DeepLinkRestore'
 import baseConfig from './vite.config'
 
 const file = (path: string) => fileURLToPath(new URL(path, import.meta.url))
@@ -39,17 +40,18 @@ const SHIMS: Record<string, string> = {
 
 // Runs before the app so a reload restores the session through the splash screen, as the native app does.
 // It also keeps the page the user asked for, because the splash rewrite would otherwise hide it from the router.
-// The path check is a copy of isSafeInternalPath in src/utils/DeepLinkRestore.ts (this script cannot import it).
-const BOOT_SCRIPT = `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+// The rule is DEEP_LINK_RULE in src/utils/DeepLinkRestore.ts, serialized here as plain data. No code is evaluated.
+const bootScript = (rule: Record<string, unknown>) => `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+  var rule = ${JSON.stringify(rule)}
   var p = location.pathname + location.search + location.hash
-  var pathOnly = location.pathname
-  var safe = pathOnly.indexOf('/mobile/') === 0 && pathOnly.indexOf('//') === -1 &&
-    !/[\\u0000-\\u001f\\u007f]/.test(p) && p.indexOf(String.fromCharCode(92)) === -1 && !/%(2f|5c)/i.test(p) &&
-    ['/mobile/login', '/mobile/splashscreen', '/mobile/MobileForgetPassword'].indexOf(pathOnly) === -1
-  if (safe) sessionStorage.setItem('qc.deepLinkRestore', p)
+  var safe = location.pathname.indexOf(rule.prefix) === 0 && p.indexOf('//') === -1 &&
+    p.indexOf(String.fromCharCode(92)) === -1 && !new RegExp(rule.controlPattern).test(p) &&
+    !new RegExp(rule.encodedSeparatorPattern, 'i').test(p) && rule.notRestorable.indexOf(location.pathname) === -1
+  try { if (safe) sessionStorage.setItem('qc.deepLinkRestore', p) } catch (e) { /* best effort */ }
   history.replaceState(null, '', '/mobile/splashscreen')
 }
 `
+
 
 // Vant lists a CDN copy of its icon font after the inlined one. The CSP refuses it, so it is removed.
 const CDN_FONT = /,\s*url\(["']?(?:https?:)?\/\/at\.alicdn\.com\/[^)]*\)\s*format\(["']?woff["']?\)/g
@@ -107,7 +109,7 @@ const webPlugin = (apiUrl: string): Plugin => {
           if (asset.type !== 'asset' || !asset.fileName.endsWith('.css')) continue
           asset.source = String(asset.source).replace(CDN_FONT, '')
         }
-        this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: BOOT_SCRIPT })
+        this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: bootScript(DEEP_LINK_RULE) })
         this.emitFile({ type: 'asset', fileName: '_headers', source: headers })
       }
     }
