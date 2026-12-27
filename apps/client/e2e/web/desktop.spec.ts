@@ -80,8 +80,8 @@ const signIn = async (page: Page, user: User) => {
   await page.getByPlaceholder('Enter QuantChat account').fill(user.email)
   await page.getByPlaceholder('Enter password').fill(password)
   await page.getByRole('button', { name: 'Login', exact: true }).click()
-  // Phone login lands on the phone list; the split route is opened directly below.
-  await page.waitForURL(/\/mobile\/(message|splashscreen)/)
+  // The web build sends a wide window from /mobile/message to the split view; wait for it here.
+  await page.waitForURL(/\/web\/split\/message/)
 }
 
 const visibleText = (page: Page, text: string) => page.getByText(text, { exact: true }).filter({ visible: true }).first()
@@ -99,9 +99,7 @@ test('wide window: list and chat side by side, two-way DM, reload and back', asy
   await signIn(a, alice)
   await signIn(b, bob)
 
-  // Open the split view on a wide window.
-  await a.goto('/web/split')
-  await b.goto('/web/split')
+  // Login alone must land both users in the split view (no direct navigation).
   await expect(a.locator('.web-split')).toBeVisible()
   await expect(a.locator('.web-split__list')).toContainText(bob.name)
   await expect(a.locator('.web-split__list')).toHaveCount(1)
