@@ -8,6 +8,7 @@ import { preflight, withCors } from "./cors";
 import { userStub, type Env } from "./env";
 import * as extras from "./extras";
 import * as feeds from "./feeds";
+import * as exportData from "./export";
 import * as groups from "./groups";
 import { ApiError, fail, ok, type Input } from "./http";
 import { describeError, logRequest, routeName } from "./log";
@@ -92,6 +93,7 @@ const authed: Record<string, Authed> = {
   "DELETE im/user/black": safety.unblock,
   "GET im/user/black/list": safety.blockList,
   "POST im/report": safety.report,
+  "POST im/user/export": exportData.exportAccount,
   "POST im/user/deleteAccount": safety.deleteAccount,
 
   "GET im/qr/user": qr.userCode,
@@ -262,7 +264,9 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
     if (Object.hasOwn(authed, route)) {
       const session = await auth.authenticate(env, request.headers.get("token") ?? "");
-      return ok(await authed[route]({ ...(await base()), session }));
+      const result = await authed[route]({ ...(await base()), session });
+      // A handler that builds its own response (the account export, for no-store) is passed through unchanged.
+      return result instanceof Response ? result : ok(result);
     }
     return fail(404, "Not implemented");
   } catch (error) {
