@@ -683,6 +683,9 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
     const tokens = await invoke<{ token: string | null; refreshToken: string | null }>(TauriCommand.GET_USER_TOKENS)
     const isLoggedIn = !!(tokens.token && tokens.refreshToken)
 
+    // The requested page is recorded by the web boot script (vite.web.config.ts), which runs only when a
+    // logged-in session loads a deep link. The guard does not write it, so a plain login cannot save its own route.
+
     // 未登录且不是登录页 → 跳转登录
     if (!isLoggedIn && !isLoginPage) {
       console.warn('[守卫] 未登录，强制跳转到 /mobile/login')

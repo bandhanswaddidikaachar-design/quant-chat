@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { type ConfigEnv, defineConfig, mergeConfig, type Plugin, type UserConfig } from 'vite'
 import { parseRoutes } from './build/config/web-routes'
+import { DEEP_LINK_RULE } from './src/utils/DeepLinkRestore'
 import baseConfig from './vite.config'
 
 const file = (path: string) => fileURLToPath(new URL(path, import.meta.url))
@@ -38,10 +39,20 @@ const SHIMS: Record<string, string> = {
 }
 
 // Runs before the app so a reload restores the session through the splash screen, as the native app does.
-const BOOT_SCRIPT = `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+// It also keeps the page the user asked for, because the splash rewrite would otherwise hide it from the router.
+// The rule is DEEP_LINK_RULE in src/utils/DeepLinkRestore.ts, serialized here as plain data. No code is evaluated.
+const bootScript = (rule: Record<string, unknown>) => `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+  var rule = ${JSON.stringify(rule)}
+  var p = location.pathname + location.search + location.hash
+  var only = location.pathname
+  var allowed = rule.exact.indexOf(only) !== -1 || new RegExp(rule.channelDetailPattern).test(only)
+  var safe = allowed && p.indexOf('//') === -1 && p.indexOf(String.fromCharCode(92)) === -1 &&
+    !new RegExp(rule.controlPattern).test(p) && !new RegExp(rule.encodedSeparatorPattern, 'i').test(p)
+  try { if (safe) sessionStorage.setItem('qc.deepLinkRestore', p) } catch (e) { /* best effort */ }
   history.replaceState(null, '', '/mobile/splashscreen')
 }
 `
+
 
 // Vant lists a CDN copy of its icon font after the inlined one. The CSP refuses it, so it is removed.
 const CDN_FONT = /,\s*url\(["']?(?:https?:)?\/\/at\.alicdn\.com\/[^)]*\)\s*format\(["']?woff["']?\)/g
@@ -99,7 +110,7 @@ const webPlugin = (apiUrl: string): Plugin => {
           if (asset.type !== 'asset' || !asset.fileName.endsWith('.css')) continue
           asset.source = String(asset.source).replace(CDN_FONT, '')
         }
-        this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: BOOT_SCRIPT })
+        this.emitFile({ type: 'asset', fileName: 'web-boot.js', source: bootScript(DEEP_LINK_RULE) })
         this.emitFile({ type: 'asset', fileName: '_headers', source: headers })
       }
     }
@@ -122,7 +133,11 @@ export default defineConfig((env: ConfigEnv) => {
         { find: /^@\/stores\/thumbnailCache$/, replacement: file('./src/platform/web/stores/thumbnailCache.ts') }
       ]
     },
-    define: { 'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl) },
+    // Turns on the web-only deep-link restore (src/utils/DeepLinkRestore.ts). Native never loads this file.
+    define: {
+      'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl),
+      'import.meta.env.VITE_QC_WEB': JSON.stringify('true')
+    },
     plugins: [webPlugin(apiUrl)],
     build: { outDir: 'dist-web' }
   })
