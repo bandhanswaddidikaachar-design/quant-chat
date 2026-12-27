@@ -2,7 +2,7 @@
  * CORS for the web client. Auth is a header token, never a cookie, so this only decides which web pages
  * may read replies. Native apps and the WebSocket upgrade are unaffected.
  */
-const ALLOWED = /^(https:\/\/quantchat-web\.quantrinity\.workers\.dev|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
+const ALLOWED = /^(https:\/\/quantchat-web\.quantrinity\.workers\.dev|https:\/\/quantchat\.quantrinity\.in|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
 const allowedOrigin = (request: Request): string | null => {
   const origin = request.headers.get("origin");
