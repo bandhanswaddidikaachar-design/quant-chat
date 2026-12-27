@@ -56,7 +56,6 @@ import MobileForgetPassword from '#/views/MobileForgetPassword.vue'
 import MobileServiceAgreement from '#/views/MobileServiceAgreement.vue'
 import MobilePrivacyAgreement from '#/views/MobilePrivacyAgreement.vue'
 import SyncData from '#/views/SyncData.vue'
-import { rememberDeepLink } from '@/utils/DeepLinkRestore'
 
 /**! 创建窗口后再跳转页面就会导致样式没有生效所以不能使用懒加载路由的方式，有些页面需要快速响应的就不需要懒加载 */
 const { BASE_URL } = import.meta.env
@@ -684,11 +683,8 @@ router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormali
     const tokens = await invoke<{ token: string | null; refreshToken: string | null }>(TauriCommand.GET_USER_TOKENS)
     const isLoggedIn = !!(tokens.token && tokens.refreshToken)
 
-    // Remember a deep link opened on page load (a reload) or while logged out, so login can return to it.
-    // The first navigation has no matched route yet, which is how a page load is recognised.
-    // Record the requested page only on the first navigation of a page load (no matched route yet).
-    // Later navigations must not overwrite the saved target with /mobile/home or the login page.
-    if (from.matched.length === 0) rememberDeepLink(to.fullPath)
+    // The requested page is recorded by the web boot script (vite.web.config.ts), which runs only when a
+    // logged-in session loads a deep link. The guard does not write it, so a plain login cannot save its own route.
 
     // 未登录且不是登录页 → 跳转登录
     if (!isLoggedIn && !isLoginPage) {
