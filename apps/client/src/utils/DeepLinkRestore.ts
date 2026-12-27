@@ -17,7 +17,7 @@ export const isSafeInternalPath = (path: unknown): path is string => {
   if (typeof path !== 'string') return false
   if (!path.startsWith(SAFE_PREFIX)) return false
   // Reject backslashes, control characters and protocol-relative tricks.
-  if (/[\\\u0000-\u001f\u007f]/.test(path)) return false
+  if (/[\u0000-\u001f\u007f\\]/.test(path)) return false
   if (path.includes('//')) return false
   // Reject encoded slashes or backslashes, which a browser may decode later.
   if (/%(2f|5c)/i.test(path)) return false
