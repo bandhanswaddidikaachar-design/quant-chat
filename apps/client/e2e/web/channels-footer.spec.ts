@@ -103,7 +103,7 @@ test.describe('Channels: Create channel is always reachable', () => {
 
       // A real click opens the create form, identified by its own title.
       await create.click()
-      await expect(page.getByRole('dialog').getByText('Create channel', { exact: true })).toBeVisible()
+      await expect(page.getByRole('dialog').locator('.n-card-header').getByText('Create channel', { exact: true })).toBeVisible()
 
       expect(problems).toEqual([])
       await context.close()
