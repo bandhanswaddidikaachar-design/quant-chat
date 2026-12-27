@@ -96,9 +96,9 @@ describe("account export", () => {
 
   it("refuses forged and cross-user cursors and ignores a body uid", async () => {
     const alice = await signup("forged");
-    expect((await exportPage(alice, "not-base64-@@")).data.code).toBe(400);
+    expect((await exportPage(alice, "not-base64-@@")).code).toBe(400);
     const badSection = Buffer.from("friends:0").toString("base64url");
-    expect((await exportPage(alice, badSection)).data.code).toBe(400);
+    expect((await exportPage(alice, badSection)).code).toBe(400);
     const bob = await signup("forged-other");
     const forgedUid = await call("POST", "im/user/export", { token: alice.token, body: { uid: bob.uid } });
     expect(forgedUid.data.data.profile ?? forgedUid.data.data.data?.id).not.toBe(Number(bob.uid));
@@ -126,10 +126,17 @@ describe("account export", () => {
     const alice = await signup("busy");
     // Budget is 6 reads an hour: one full export is 2 reads (profile + messages), so 3 full exports fit.
     for (let i = 0; i < 3; i++) expect((await everything(alice)).profile).toBeDefined();
-    expect((await exportPage(alice)).data.code).toBe(429);
+    expect((await exportPage(alice)).code).toBe(429);
     // A hand-built "messages:0" is a cursor like any other: it is charged, so it cannot page for free.
     const crafted = Buffer.from("messages:0").toString("base64url");
-    expect((await exportPage(alice, crafted)).data.code).toBe(429);
+    expect((await exportPage(alice, crafted)).code).toBe(429);
+  });
+
+  it("charges a crafted cursor sent as the first request, so it cannot start a free export", async () => {
+    const alice = await signup("crafted-first");
+    const crafted = Buffer.from("messages:0").toString("base64url");
+    for (let i = 0; i < 6; i++) expect((await exportPage(alice, crafted)).code).toBe(200);
+    expect((await exportPage(alice, crafted)).code).toBe(429);
   });
 });
 
