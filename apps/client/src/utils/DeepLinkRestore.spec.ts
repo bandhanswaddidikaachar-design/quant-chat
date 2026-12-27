@@ -28,6 +28,8 @@ describe('isSafeInternalPath', () => {
     ['backslash', '/mobile/my\\x'],
     ['login page', '/mobile/login'],
     ['splash page', '/mobile/splashscreen'],
+    ['context-only chat (no room id)', '/mobile/chatRoom/chatMain'],
+    ['context-only message list', '/mobile/message'],
     ['not a string', 42],
     ['null', null],
     ['empty', '']

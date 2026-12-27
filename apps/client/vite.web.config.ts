@@ -46,7 +46,8 @@ const bootScript = (rule: Record<string, unknown>) => `if (localStorage.getItem(
   var p = location.pathname + location.search + location.hash
   var safe = location.pathname.indexOf(rule.prefix) === 0 && p.indexOf('//') === -1 &&
     p.indexOf(String.fromCharCode(92)) === -1 && !new RegExp(rule.controlPattern).test(p) &&
-    !new RegExp(rule.encodedSeparatorPattern, 'i').test(p) && rule.notRestorable.indexOf(location.pathname) === -1
+    !new RegExp(rule.encodedSeparatorPattern, 'i').test(p) && rule.notRestorable.indexOf(location.pathname) === -1 &&
+    rule.contextOnly.indexOf(location.pathname) === -1
   try { if (safe) sessionStorage.setItem('qc.deepLinkRestore', p) } catch (e) { /* best effort */ }
   history.replaceState(null, '', '/mobile/splashscreen')
 }
