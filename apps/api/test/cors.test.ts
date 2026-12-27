@@ -3,18 +3,29 @@ import { describe, expect, it } from "vitest";
 import { call, connect, ORIGIN, signup } from "./helpers";
 
 const WEB = "https://quantchat-web.quantrinity.workers.dev";
+const CUSTOM = "https://chat.quantrinity.in";
 
 describe("CORS", () => {
   it("answers preflights for the web app and local development only", async () => {
     const preflight = (origin: string) =>
       SELF.fetch(`${ORIGIN}/im/chat/msg`, { method: "OPTIONS", headers: { origin, "access-control-request-method": "POST" } });
-    for (const origin of [WEB, "http://localhost:5173", "http://127.0.0.1:8787"]) {
+    for (const origin of [WEB, CUSTOM, "http://localhost:5173", "http://127.0.0.1:8787"]) {
       const reply = await preflight(origin);
       expect(reply.status).toBe(204);
       expect(reply.headers.get("access-control-allow-origin")).toBe(origin);
       expect(reply.headers.get("access-control-allow-headers")).toContain("token");
     }
-    for (const origin of ["https://evil.example", `${WEB}.evil.example`, "http://localhost.evil.example"]) {
+    const lookalikes = [
+      "https://evil.example",
+      `${WEB}.evil.example`,
+      "http://localhost.evil.example",
+      `${CUSTOM}.evil.example`,
+      "http://chat.quantrinity.in",
+      "https://chat.quantrinity.in:8443",
+      "https://evilchat.quantrinity.in",
+      "https://chat.quantrinity.in.evil.example",
+    ];
+    for (const origin of lookalikes) {
       const reply = await preflight(origin);
       expect(reply.headers.get("access-control-allow-origin")).toBeNull();
     }
@@ -29,6 +40,7 @@ describe("CORS", () => {
     };
     expect(await get(WEB, user.token)).toBe(WEB);
     expect(await get(WEB, "bad")).toBe(WEB);
+    expect(await get(CUSTOM, user.token)).toBe(CUSTOM);
     expect(await get("https://evil.example", user.token)).toBeNull();
   });
 
