@@ -39,10 +39,14 @@ const SHIMS: Record<string, string> = {
 
 // Runs before the app so a reload restores the session through the splash screen, as the native app does.
 // It also keeps the page the user asked for, because the splash rewrite would otherwise hide it from the router.
+// The path check is a copy of isSafeInternalPath in src/utils/DeepLinkRestore.ts (this script cannot import it).
 const BOOT_SCRIPT = `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
-  if (location.pathname.indexOf('/mobile/') === 0) {
-    sessionStorage.setItem('qc.deepLinkRestore', location.pathname + location.search + location.hash)
-  }
+  var p = location.pathname + location.search + location.hash
+  var pathOnly = location.pathname
+  var safe = pathOnly.indexOf('/mobile/') === 0 && pathOnly.indexOf('//') === -1 &&
+    !/[\\u0000-\\u001f\\u007f]/.test(p) && p.indexOf(String.fromCharCode(92)) === -1 && !/%(2f|5c)/i.test(p) &&
+    ['/mobile/login', '/mobile/splashscreen', '/mobile/MobileForgetPassword'].indexOf(pathOnly) === -1
+  if (safe) sessionStorage.setItem('qc.deepLinkRestore', p)
   history.replaceState(null, '', '/mobile/splashscreen')
 }
 `
