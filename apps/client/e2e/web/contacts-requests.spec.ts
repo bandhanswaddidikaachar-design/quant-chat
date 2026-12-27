@@ -7,6 +7,7 @@ const run = Date.now().toString(36).slice(-5)
 // Built at run time: these accounts only exist in the throwaway local database.
 const password = `Qc1!${crypto.randomUUID().slice(0, 12)}`
 const user = { name: `C${run}`, email: `c-${run}@example.test` }
+const peer = { name: `P${run}`, email: `p-${run}@example.test` }
 
 const call = async (request: APIRequestContext, method: string, path: string, data?: object, headers = {}) => {
   const response = await request.fetch(`${API}/${path}`, { method, data, headers })
@@ -15,17 +16,37 @@ const call = async (request: APIRequestContext, method: string, path: string, da
   return body.data
 }
 
-const invite = async (request: APIRequestContext): Promise<string> =>
-  (await call(request, 'POST', 'admin/invite', { email: user.email }, { 'x-admin-token': ADMIN })).code
+const invite = async (request: APIRequestContext, email: string): Promise<string> =>
+  (await call(request, 'POST', 'admin/invite', { email }, { 'x-admin-token': ADMIN })).code
 
-const signUp = async (page: Page, code: string) => {
+const apiLogin = async (request: APIRequestContext, email: string) => {
+  const data = await call(request, 'POST', 'oauth/anyTenant/login', {
+    account: email,
+    password,
+    clientId: `e2e-setup-${run}`
+  })
+  return { token: data.token as string }
+}
+
+// Same friendship setup as dm.spec.ts (befriend). The contact list must have a real friend
+// so the status line renders; the UI under test starts only after this.
+const befriend = async (request: APIRequestContext) => {
+  const a = await apiLogin(request, user.email)
+  const b = await apiLogin(request, peer.email)
+  const found = await call(request, 'GET', `im/user/friend/search?key=${encodeURIComponent(peer.email)}`, undefined, a)
+  await call(request, 'POST', 'im/room/apply/apply', { targetUid: found[0].uid, msg: 'hi' }, a)
+  const notices = await call(request, 'GET', 'im/room/notice/page?pageNo=1&pageSize=10&applyType=friend', undefined, b)
+  await call(request, 'POST', 'im/room/apply/handler/apply', { applyId: notices.list[0].applyId, state: 1 }, b)
+}
+
+const signUp = async (page: Page, email: string, name: string, code: string) => {
   await page.goto('/')
   await page.getByText('Register', { exact: true }).first().click()
-  await page.getByPlaceholder('Nickname').fill(user.name)
+  await page.getByPlaceholder('Nickname').fill(name)
   await page.getByPlaceholder('Password', { exact: true }).fill(password)
   await page.getByPlaceholder('Confirm Password').fill(password)
   await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByPlaceholder('Email', { exact: true }).fill(user.email)
+  await page.getByPlaceholder('Email', { exact: true }).fill(email)
   await page.getByPlaceholder('Enter email verification code').fill(code)
   await page.getByRole('button', { name: 'Register', exact: true }).click()
   await expect(page.getByPlaceholder('Enter QuantChat account')).toBeVisible()
@@ -43,24 +64,33 @@ const onScreen = (page: Page, text: string, exact = false) =>
   page.getByText(text, { exact }).filter({ visible: true }).first()
 
 test('the Contacts request row is labelled for what it opens and leads to the request tabs', async ({ browser, request }) => {
+  const peerPage = await (await browser.newContext()).newPage()
+  await signUp(peerPage, peer.email, peer.name, await invite(request, peer.email))
+  await signUp(await (await browser.newContext()).newPage(), user.email, user.name, await invite(request, user.email))
+  await befriend(request)
+
   const context = await browser.newContext()
   const page = await context.newPage()
-  await signUp(page, await invite(request))
+  await page.goto('/')
   await signIn(page)
 
   await page.getByText('Contacts', { exact: true }).filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/\/mobile\/mobileFriends/)
 
-  // The title is the card title; the English label is the one changed in mobile_contact.json.
+  // Populated status line: the friend is listed with a real Online or Offline state.
+  await expect(onScreen(page, peer.name, true)).toBeVisible()
+  await expect(page.getByText(/^(Online|Offline)$/).filter({ visible: true }).first()).toBeVisible()
+
+  // The title and the request row are labelled for what they open.
   await expect(onScreen(page, 'Friend and group requests', true)).toBeVisible()
   await expect(onScreen(page, 'My Chat', true)).toBeHidden()
 
-  // Online status has no literal brackets around it. The contact list is empty here, so this is checked
-  // against a populated status line below only when a contact exists; with no contact the check is vacuous.
-  await expect(page.getByText('[', { exact: false }).filter({ visible: true })).toHaveCount(0)
+  // No literal brackets around the populated status line.
+  const status = page.getByText(/^(Online|Offline)$/).filter({ visible: true }).first()
+  await expect(status.locator('xpath=..')).not.toContainText('[')
 
-  // Only the header-extra region opens the request page (friends/index.vue toMessage), not the title.
-  await page.locator('.n-card-header__extra').filter({ visible: true }).first().click()
+  // Role-based click on the request row; it opens the request tabs.
+  await page.getByRole('button', { name: 'Friend and group requests' }).filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/\/mobile\/mobileMy\/myMessages/)
   await expect(onScreen(page, 'Friend Messages', true)).toBeVisible()
   await expect(onScreen(page, 'Group Messages', true)).toBeVisible()

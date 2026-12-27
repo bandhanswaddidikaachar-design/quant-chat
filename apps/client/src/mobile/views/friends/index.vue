@@ -64,7 +64,13 @@
                 {{ contactUnreadCount > 99 ? '99+' : contactUnreadCount }}
               </span>
             </div>
-            <div @click="toMessage" class="h-full flex justify-end items-center">
+            <div
+              @click="toMessage"
+              @keydown.enter="toMessage"
+              role="button"
+              tabindex="0"
+              :aria-label="t('mobile_contact.my_chat')"
+              class="h-full flex justify-end items-center">
               <img src="@/assets/mobile/friend/right-arrow.webp" class="block h-20px dark:invert" alt="" />
             </div>
           </template>
