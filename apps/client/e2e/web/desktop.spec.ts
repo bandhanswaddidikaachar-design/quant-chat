@@ -118,6 +118,8 @@ test('wide window: list and chat side by side, two-way DM, reload and back', asy
   console.log('[diag] bob split list text:', JSON.stringify(await b.locator('.web-split__list').innerText()))
   console.log('[diag] bob url:', b.url())
   // Bob sees it live in his list preview, opens the chat and replies.
+  await b.waitForTimeout(1000)
+  console.log('[diag2] bob row after 1s:', JSON.stringify(await b.locator('.web-split__list').innerText()))
   await expect(b.locator('.web-split__list')).toContainText(hello)
   await b.locator('.web-split__list').getByText(alice.name, { exact: true }).first().click()
   await b.locator('#message-input').click()
