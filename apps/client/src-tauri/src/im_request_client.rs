@@ -396,6 +396,12 @@ pub enum ImUrl {
     StoryFeed,
     StoryView,
     StoryViewers,
+    QrUser,
+    QrUserRevoke,
+    QrGroup,
+    QrGroupRevoke,
+    QrResolve,
+    QrJoin,
     MarkMsg,
     SetUserBadge,
     ModifyUserInfo,
@@ -683,6 +689,12 @@ impl ImUrl {
             ImUrl::StoryFeed => (http::Method::GET, "im/story/feed"),
             ImUrl::StoryView => (http::Method::PUT, "im/story/view"),
             ImUrl::StoryViewers => (http::Method::GET, "im/story/viewers"),
+            ImUrl::QrUser => (http::Method::GET, "im/qr/user"),
+            ImUrl::QrUserRevoke => (http::Method::DELETE, "im/qr/user"),
+            ImUrl::QrGroup => (http::Method::GET, "im/qr/group"),
+            ImUrl::QrGroupRevoke => (http::Method::DELETE, "im/qr/group"),
+            ImUrl::QrResolve => (http::Method::POST, "im/qr/resolve"),
+            ImUrl::QrJoin => (http::Method::POST, "im/qr/join"),
 
             // 扫码登录相关
             ImUrl::GenerateQRCode => (http::Method::GET, "oauth/anyTenant/qr/generate"),
@@ -1006,6 +1018,12 @@ impl ImUrl {
             "storyFeed" => Ok(ImUrl::StoryFeed),
             "storyView" => Ok(ImUrl::StoryView),
             "storyViewers" => Ok(ImUrl::StoryViewers),
+            "qrUser" => Ok(ImUrl::QrUser),
+            "qrUserRevoke" => Ok(ImUrl::QrUserRevoke),
+            "qrGroup" => Ok(ImUrl::QrGroup),
+            "qrGroupRevoke" => Ok(ImUrl::QrGroupRevoke),
+            "qrResolve" => Ok(ImUrl::QrResolve),
+            "qrJoin" => Ok(ImUrl::QrJoin),
 
             // 消息相关
             "recallMsg" => Ok(ImUrl::RecallMsg),

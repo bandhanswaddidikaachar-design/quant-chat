@@ -764,6 +764,14 @@ export enum ImUrlEnum {
   REPORT = 'report',
   DELETE_ACCOUNT = 'deleteAccount',
 
+  // QR codes (apps/api/docs/qr-api.md)
+  QR_USER = 'qrUser',
+  QR_USER_REVOKE = 'qrUserRevoke',
+  QR_GROUP = 'qrGroup',
+  QR_GROUP_REVOKE = 'qrGroupRevoke',
+  QR_RESOLVE = 'qrResolve',
+  QR_JOIN = 'qrJoin',
+
   // Channels and Official Accounts
   CHANNEL_CREATE = 'channelCreate',
   CHANNEL_DELETE = 'channelDelete',
