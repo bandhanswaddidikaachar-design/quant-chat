@@ -106,7 +106,8 @@ test('wide window: list and chat side by side, two-way DM, reload and back', asy
 
   // Opening a chat from the list fills the right pane, not a full screen.
   await a.locator('.web-split__list').getByText(bob.name, { exact: true }).first().click()
-  await expect(a).toHaveURL(/\/web\/split\/chatRoom\/chatMain/)
+  // The chat route now carries the stable room key: /web/split/chatRoom/room/<roomId>
+  await expect(a).toHaveURL(/\/web\/split\/chatRoom\/room\/\d+$/)
   await expect(a.locator('.web-split__chat')).toBeVisible()
   await a.locator('#message-input').click()
   await a.keyboard.type(hello)
