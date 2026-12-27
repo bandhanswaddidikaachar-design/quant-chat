@@ -13,7 +13,7 @@
       <!-- 主要内容 -->
       <n-flex vertical :size="14">
         <!-- 搜索框 -->
-        <div class="px-16px">
+        <div class="px-16px flex items-center gap-10px">
           <n-input
             v-model:value="searchValue"
             type="text"
@@ -35,6 +35,9 @@
               </n-icon>
             </template>
           </n-input>
+          <n-button class="min-h-[44px] shrink-0" secondary @click="openEnterCode">
+            {{ t('qr.enter.title') }}
+          </n-button>
         </div>
 
         <!-- 搜索类型切换 -->
@@ -189,6 +192,11 @@ const clearSearchResults = () => {
 }
 
 // 处理复制账号
+// Opens the existing Enter a code screen. The screen resolves a code only after the user types or pastes one.
+const openEnterCode = () => {
+  router.push({ name: 'mobileEnterQrCode' })
+}
+
 const handleCopy = (account: string) => {
   navigator.clipboard.writeText(account)
   window.$message.success(t('ui-mobile.addFriends.copied', { account }))
