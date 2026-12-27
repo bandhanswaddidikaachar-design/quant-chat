@@ -42,7 +42,7 @@
         </div>
 
         <div class="shrink-0 pb-[var(--safe-area-inset-bottom)]" data-testid="channel-create-footer">
-          <n-button block secondary @click="showCreate = true">{{ t('channels.create') }}</n-button>
+          <n-button block secondary size="large" @click="showCreate = true">{{ t('channels.create') }}</n-button>
         </div>
       </div>
 
