@@ -4,7 +4,7 @@ import { DEFAULT_HOME, DEEP_LINK_KEY, isSafeInternalPath, takeDeepLinkDestinatio
 // The web build sets VITE_QC_WEB; vitest runs without it, so the restore is checked as a no-op here.
 // isSafeInternalPath is pure, so it is tested directly.
 describe('isSafeInternalPath', () => {
-  it.each(['/mobile/channels/12', '/mobile/my', '/mobile/message?x=1', '/mobile/chatRoom/chatMain#top'])(
+  it.each(['/mobile/channels/12', '/mobile/my', '/mobile/Foo', '/mobile/message?x=1', '/mobile/chatRoom/chatMain#top'])(
     'accepts %s',
     (path) => expect(isSafeInternalPath(path)).toBe(true)
   )
