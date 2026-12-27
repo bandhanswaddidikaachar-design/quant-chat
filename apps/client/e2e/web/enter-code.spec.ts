@@ -10,6 +10,7 @@ const password = `Qc1!${crypto.randomUUID().slice(0, 12)}`
 const owner = { name: `O${run}`, email: `o-${run}@example.test` }
 const dan = { name: `D${run}`, email: `d-${run}@example.test` }
 const erin = { name: `E${run}`, email: `e-${run}@example.test` }
+const frank = { name: `F${run}`, email: `f-${run}@example.test` }
 type User = typeof owner
 
 const call = async (request: APIRequestContext, method: string, path: string, data?: object, headers = {}) => {
@@ -87,6 +88,12 @@ const chooseFromPlusMenu = async (page: Page, option: string) => {
 }
 
 const shot = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) })
+const sendText = async (page: Page, text: string) => {
+  await page.locator('#message-input').click()
+  await page.keyboard.type(text)
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+}
+const sees = (page: Page, text: string) => expect(onScreen(page, text)).toBeVisible()
 
 /**
  * Reads the owner's group QR from the rendered canvas, in memory.
@@ -117,6 +124,8 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   await signUp(o, owner, await invite(request, owner))
   await signUp(d, dan, await invite(request, dan))
   await signUp(await openPage(browser, 'erin'), erin, await invite(request, erin))
+  const f = await openPage(browser, 'frank')
+  await signUp(f, frank, await invite(request, frank))
 
   // Fixture: the owner's friendships with two people, needed before a group can be created.
   await befriend(request, owner, dan)
@@ -137,24 +146,33 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   await expect(o).toHaveURL(/\/mobile\/chatRoom\/groupQr/)
   const code = await readRenderedQr(o)
   // The decoded value is used once below and never printed or saved.
-  await shot(o, 'owner-group-qr')
 
-  // Second user enters the code on the Enter a code screen, reached from Add friends.
-  await d.goto('/mobile/mobileFriends/addFriends')
-  await button(d, 'Enter a code').click()
-  await expect(d).toHaveURL(/\/mobile\/mobileFriends\/enterQrCode/)
-  await d.getByPlaceholder('Paste the code').fill(code)
-  await button(d, 'Check code').click()
+  // The joiner is frank: a fourth account, not a member and not a friend of the owner.
+  // Reach Add friends through app navigation, not a deep link.
+  await signIn(f, frank)
+  await onScreen(f, 'Add friends or groups', true).click()
+  await expect(f).toHaveURL(/\/mobile\/mobileFriends\/addFriends/)
+  await button(f, 'Enter a code').click()
+  await expect(f).toHaveURL(/\/mobile\/mobileFriends\/enterQrCode/)
+  await f.getByPlaceholder('Paste the code').fill(code)
+  await button(f, 'Check code').click()
 
   // Preview only: the join happens only on the explicit confirm step.
-  await expect(d).toHaveURL(/\/mobile\/mobileFriends\/joinGroupQr\//)
-  await expect(onScreen(d, 'Join group', true)).toBeVisible()
-  await expect(onScreen(d, 'You are already in this group')).toHaveCount(0)
-  await shot(d, 'dan-join-preview')
+  await expect(f).toHaveURL(/\/mobile\/mobileFriends\/joinGroupQr\//)
+  await expect(onScreen(f, 'Join group', true)).toBeVisible()
+  await expect(onScreen(f, 'You are already in this group')).toHaveCount(0)
+  await shot(f, 'frank-join-preview')
 
-  await button(d, 'Join group').click()
-  await expect(button(d, 'Open group')).toBeVisible()
-  await shot(d, 'dan-joined')
+  // Joining happens only on this explicit click.
+  await button(f, 'Join group').click()
+  await expect(button(f, 'Open group')).toBeVisible()
+  await button(f, 'Open group').click()
+  await expect(f).toHaveURL(/\/mobile\/chatRoom/)
+  const hello = `joined hello ${run}`
+  await sendText(f, hello)
+  await sees(f, hello)
+  await sees(o, hello)
+  await shot(f, 'frank-joined')
 
   expect(problems).toEqual([])
 })
