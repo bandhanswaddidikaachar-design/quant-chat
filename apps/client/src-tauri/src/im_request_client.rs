@@ -391,6 +391,12 @@ pub enum ImUrl {
     ChannelPosts,
     ChannelPostCreate,
     ChannelPostDelete,
+    QrUser,
+    QrUserRevoke,
+    QrGroup,
+    QrGroupRevoke,
+    QrResolve,
+    QrJoin,
     MarkMsg,
     SetUserBadge,
     ModifyUserInfo,
@@ -673,6 +679,12 @@ impl ImUrl {
             ImUrl::ChannelPosts => (http::Method::GET, "im/channel/posts"),
             ImUrl::ChannelPostCreate => (http::Method::POST, "im/channel/post"),
             ImUrl::ChannelPostDelete => (http::Method::DELETE, "im/channel/post"),
+            ImUrl::QrUser => (http::Method::GET, "im/qr/user"),
+            ImUrl::QrUserRevoke => (http::Method::DELETE, "im/qr/user"),
+            ImUrl::QrGroup => (http::Method::GET, "im/qr/group"),
+            ImUrl::QrGroupRevoke => (http::Method::DELETE, "im/qr/group"),
+            ImUrl::QrResolve => (http::Method::POST, "im/qr/resolve"),
+            ImUrl::QrJoin => (http::Method::POST, "im/qr/join"),
 
             // 扫码登录相关
             ImUrl::GenerateQRCode => (http::Method::GET, "oauth/anyTenant/qr/generate"),
@@ -991,6 +1003,12 @@ impl ImUrl {
             "channelPosts" => Ok(ImUrl::ChannelPosts),
             "channelPostCreate" => Ok(ImUrl::ChannelPostCreate),
             "channelPostDelete" => Ok(ImUrl::ChannelPostDelete),
+            "qrUser" => Ok(ImUrl::QrUser),
+            "qrUserRevoke" => Ok(ImUrl::QrUserRevoke),
+            "qrGroup" => Ok(ImUrl::QrGroup),
+            "qrGroupRevoke" => Ok(ImUrl::QrGroupRevoke),
+            "qrResolve" => Ok(ImUrl::QrResolve),
+            "qrJoin" => Ok(ImUrl::QrJoin),
 
             // 消息相关
             "recallMsg" => Ok(ImUrl::RecallMsg),

@@ -1,0 +1,29 @@
+{
+  "qr": {
+    "cancel": "取消",
+    "enter": {
+      "title": "输入二维码内容",
+      "hint": "粘贴二维码图片中的内容，或在此输入。确认前不会添加任何内容。",
+      "placeholder": "粘贴内容",
+      "check": "检查",
+      "failed": "此内容无效、已过期或已失效。"
+    },
+    "join": {
+      "title": "加入群聊",
+      "members": "{count} 位成员",
+      "already_member": "你已在该群中",
+      "confirm": "加入群聊",
+      "open": "打开群聊",
+      "not_a_group": "此内容不是群聊二维码",
+      "unavailable": "此内容无效、已过期或已失效。",
+      "failed": "无法加入群聊，请重试。"
+    },
+    "group": {
+      "title": "群二维码",
+      "entry": "群二维码",
+      "hint": "扫码的人可加入此群，有效至 {time}。",
+      "refresh": "生成新的二维码",
+      "unavailable": "你无法生成群二维码，或二维码加载失败。"
+    }
+  }
+}

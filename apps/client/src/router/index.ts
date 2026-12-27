@@ -296,6 +296,21 @@ const getMobileRoutes = (): Array<RouteRecordRaw> => [
         component: ConfirmAddFriend
       },
       {
+        path: 'groupQr',
+        name: 'mobileGroupQr',
+        component: () => import('../mobile/views/qr/GroupQr.vue')
+      },
+      {
+        path: 'joinGroupQr/:code',
+        name: 'mobileConfirmJoinGroupQr',
+        component: () => import('../mobile/views/qr/ConfirmJoinGroupQr.vue')
+      },
+      {
+        path: 'enterQrCode',
+        name: 'mobileEnterQrCode',
+        component: () => import('../mobile/views/qr/EnterQrCode.vue')
+      },
+      {
         path: 'confirmAddGroup',
         name: 'mobileConfirmAddGroup',
         component: ConfirmAddGroup

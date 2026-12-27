@@ -29,7 +29,11 @@
                 </div>
               </div>
 
-              <div class="flex w-auto justify-center">
+              <div v-if="loadError || expired" class="flex flex-col items-center gap-8px py-30px">
+                <span class="text-14px">{{ expired ? t('mobile_personal_info_qr.expired') : t('mobile_personal_info_qr.load_failed') }}</span>
+                <n-button size="small" @click="loadQr">{{ t('mobile_personal_info_qr.refresh') }}</n-button>
+              </div>
+              <div v-else class="flex w-auto justify-center">
                 <n-qr-code
                   :size="250"
                   class="rounded-12px"
@@ -53,9 +57,11 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { AvatarUtils } from '@/utils/AvatarUtils'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
+import { getMyQr } from '@/services/qrApi'
 
 const { t } = useI18n()
 const qrCodeBgColor = ref('#FFFFFF')
@@ -68,15 +74,25 @@ const userInfo = computed(() => {
   return userStore.userInfo
 })
 
-// 取随机字符
-const randomStr = crypto.randomUUID().split('-')[0]
+/** The server issues the payload and its expiry; a code the user revokes stops working */
+const loadError = ref(false)
+const qrCodeValue = ref('')
+const expireTime = ref<number | null>(null)
+const expired = computed(() => expireTime.value !== null && Date.now() >= expireTime.value)
 
-const qrCodeValue = ref(
-  JSON.stringify({
-    type: 'addFriend',
-    uid: `${userStore.userInfo?.uid}&${randomStr}`
-  })
-)
+const loadQr = async () => {
+  loadError.value = false
+  try {
+    const qr = await getMyQr()
+    qrCodeValue.value = qr.payload
+    expireTime.value = qr.expireTime
+  } catch {
+    // imRequest already showed the server message
+    loadError.value = true
+  }
+}
+
+onMounted(loadQr)
 </script>
 
 <style lang="scss" scoped></style>
