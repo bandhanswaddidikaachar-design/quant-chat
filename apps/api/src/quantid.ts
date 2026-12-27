@@ -1,27 +1,36 @@
 /**
  * QuantID sign-in, web only, server-initiated (contract v4). Disabled by default.
  *
- * This slice covers start and callback validation only. It does not exchange the code, verify an ID token,
- * create a session, link an account, or accept a return route. Those steps need the QuantID client row, the
- * phone claim, and the host decision, none of which exist yet.
+ * Start issues a PKCE/state/nonce flow. Callback checks the flow, exchanges the code server-side, and verifies
+ * the ID token. It issues no session, creates or links no account, and returns a 503 on success because
+ * account issuance is not part of this slice. The phone claim is required, so enabled mode refuses until
+ * QuantID emits phone_number_verified.
  *
- * With QUANTID_ENABLED unset, every path returns 404 and touches no database.
+ * With QUANTID_ENABLED unset, every path returns 404 and touches no database and no network.
  */
 import { createHash, randomBytes } from "node:crypto";
 import type { Env } from "./env";
 import { sha256 } from "./crypto";
+import { verifyIdToken, type KeyResolver } from "./quantid-token";
 
 const FLOW_TTL_MS = 5 * 60 * 1000;
 const COOKIE = "qc_flow";
 const COOKIE_PATH = "/auth/quantid";
-// `phone` is requested so the provider can return phone_number_verified. This slice does not read it.
+// `phone` is requested so the provider can return phone_number_verified.
 const SCOPE = "openid profile email phone";
 const NO_STORE = "no-store";
+const FETCH_TIMEOUT_MS = 5000;
 
 export interface QuantIdConfig {
   issuer: string;
   clientId: string;
   redirectUri: string;
+}
+
+/** Test seams. Production calls the defaults. */
+export interface QuantIdDeps {
+  fetch?: typeof fetch;
+  keys?: KeyResolver;
 }
 
 const httpsUrl = (value: string): boolean => {
@@ -57,7 +66,7 @@ const cookieHeader = (value: string, maxAgeSeconds: number): string =>
 
 const clearCookie = cookieHeader("", 0);
 
-/** Reads one cookie by name from a Cookie header. Values are base64url, so no decoding is needed. */
+/** Reads one cookie by name. Values are base64url, so no decoding is needed. */
 function readCookie(header: string, name: string): string | null {
   for (const part of header.split(";")) {
     const [key, ...rest] = part.trim().split("=");
@@ -111,31 +120,93 @@ export async function start(env: Env): Promise<Response> {
   });
 }
 
-export async function callback(env: Env, request: Request): Promise<Response> {
+interface Discovery {
+  issuer: string;
+  token_endpoint: string;
+  jwks_uri: string;
+}
+
+/** Loads discovery and checks that the document names this issuer and HTTPS endpoints. Null on any mismatch. */
+async function discover(cfg: QuantIdConfig, doFetch: typeof fetch): Promise<Discovery | null> {
+  const res = await doFetch(`${cfg.issuer}/.well-known/openid-configuration`, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    redirect: "error",
+  });
+  if (!res.ok) return null;
+  const doc = (await res.json()) as Partial<Discovery>;
+  if (doc.issuer !== cfg.issuer) return null;
+  if (typeof doc.token_endpoint !== "string" || !httpsUrl(doc.token_endpoint)) return null;
+  if (typeof doc.jwks_uri !== "string" || !httpsUrl(doc.jwks_uri)) return null;
+  return { issuer: doc.issuer, token_endpoint: doc.token_endpoint, jwks_uri: doc.jwks_uri };
+}
+
+/** Exchanges the code with PKCE. Returns the raw id_token only. The body is never logged or stored. */
+async function exchangeCode(
+  doFetch: typeof fetch,
+  discovery: Discovery,
+  cfg: QuantIdConfig,
+  code: string,
+  verifier: string,
+): Promise<string | null> {
+  const res = await doFetch(discovery.token_endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: cfg.redirectUri,
+      client_id: cfg.clientId,
+      code_verifier: verifier,
+    }).toString(),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    redirect: "error",
+  });
+  if (!res.ok) return null;
+  const body = (await res.json()) as { id_token?: unknown };
+  return typeof body.id_token === "string" ? body.id_token : null;
+}
+
+export async function callback(env: Env, request: Request, deps: QuantIdDeps = {}): Promise<Response> {
   if (env.QUANTID_ENABLED !== "1") return notFound();
   const cfg = quantIdConfig(env);
   if (!cfg) return unavailable();
+  const doFetch = deps.fetch ?? fetch;
 
   const url = new URL(request.url);
   const state = url.searchParams.get("state") ?? "";
   const code = url.searchParams.get("code") ?? "";
   const cookie = readCookie(request.headers.get("cookie") ?? "", COOKIE);
-  // Clear the flow cookie on every callback reply, so a finished or failed attempt cannot be retried from this browser.
+  // Every callback reply clears the flow cookie, so a finished or failed attempt cannot be retried from this browser.
   if (url.searchParams.has("error")) return refused(clearCookie);
   if (!state || !code || !cookie) return refused(clearCookie);
-  // RFC 9207: the authorization response must name this issuer. Required, not optional, in this slice.
+  // RFC 9207: the authorization response must name this issuer. Required here, whatever discovery advertises.
   if (url.searchParams.get("iss") !== cfg.issuer) return refused(clearCookie);
 
   // Single use, bound to the browser that started the flow, and unexpired. Two concurrent callbacks match at most one row.
   const row = await env.DB.prepare(
     `UPDATE quantid_flows SET consumed_at = ?1
      WHERE state_hash = ?2 AND cookie_hash = ?3 AND consumed_at IS NULL AND expires_at > ?1
-     RETURNING state_hash`,
+     RETURNING verifier, nonce`,
   )
     .bind(Date.now(), sha256(state), sha256(cookie))
-    .first<{ state_hash: string }>();
+    .first<{ verifier: string; nonce: string }>();
   if (!row) return refused(clearCookie);
 
-  // Slice boundary: the code exchange and ID-token verification are not implemented. Nothing is issued here.
+  const discovery = await discover(cfg, doFetch);
+  if (!discovery) return refused(clearCookie);
+  const idToken = await exchangeCode(doFetch, discovery, cfg, code, row.verifier);
+  const verdict = await verifyIdToken({
+    idToken: idToken ?? undefined,
+    issuer: cfg.issuer,
+    clientId: cfg.clientId,
+    jwksUrl: discovery.jwks_uri,
+    keys: deps.keys,
+    nonce: row.nonce,
+    requirePhoneVerified: true,
+  });
+  if (!verdict.ok) return refused(clearCookie);
+
+  // Verified, but account issuance is out of this slice. No session, user, invite, or link is written here.
   return text(503, "Sign-in is not available yet.", { "set-cookie": clearCookie });
 }
