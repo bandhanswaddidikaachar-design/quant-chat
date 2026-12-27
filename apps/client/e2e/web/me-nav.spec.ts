@@ -59,12 +59,15 @@ test('Me tab opens Channels and Stories and back returns to Me', async ({ browse
 
   const onScreen = (text: string) => page.getByText(text, { exact: true }).filter({ visible: true }).first()
 
+  // Affirmative: the profile shows the real name the test registered, so the page has loaded.
+  await expect(onScreen(user.name)).toBeVisible()
   // Both reachable entries sit on the Me page.
   await expect(onScreen('Stories')).toBeVisible()
   await expect(onScreen('Channels')).toBeVisible()
-  // The Me page must not show fixed follower/like counts; these must come from real data, or not at all.
+  // Fixed stats must be gone. Each is matched as an exact element text, not a substring.
   await expect(page.getByText('920.13W', { exact: true })).toHaveCount(0)
   await expect(page.getByText('43.15W', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('120', { exact: true })).toHaveCount(0)
   await page.screenshot({ path: test.info().outputPath('1-me-entries.png') })
 
   // Stories opens the stories screen; the composer placeholder proves the route rendered.
