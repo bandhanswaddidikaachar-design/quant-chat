@@ -147,7 +147,24 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   // The Group QR row is shown only to owners and admins (ChatSetting.vue: isAdminOrLord). Assert it before clicking.
   // Admin-gated rows use the same gate as the QR row (ChatSetting.vue:108 and :146, isAdminOrLord).
   // Asserting the manage-members row first tells us whether the owner's role has loaded.
-  await expect(onScreen(o, 'Manage Group Members', true), 'admin row: Manage Group Members').toBeVisible()
+  // [diag] DOM at the QR row. Reads only structure and the admin-gated rows; no QR canvas or payload is read.
+  const qrDom = await o.evaluate(() => {
+    const all = Array.from(document.querySelectorAll('*')).filter(
+      (el) => el.children.length === 0 && (el.textContent ?? '').trim() === 'Group QR code'
+    )
+    const manage = Array.from(document.querySelectorAll('*')).find(
+      (el) => el.children.length === 0 && (el.textContent ?? '').trim() === 'Manage Group Members'
+    )
+    const container = manage?.closest('div')?.parentElement
+    return {
+      heading: document.querySelector('h1,h2,[class*="title"]')?.textContent?.trim() ?? '',
+      qrMatches: all.length,
+      qrOuter: all[0]?.parentElement?.outerHTML.slice(0, 400) ?? '',
+      containerOuter: container?.outerHTML.slice(0, 600) ?? ''
+    }
+  })
+  console.log(`[diag] qr dom: ${JSON.stringify(qrDom)}`)
+  await expect(onScreen(o, 'Manage Group Members', true)).toBeVisible()
   await expect(onScreen(o, 'Group QR code', true)).toBeVisible()
   await onScreen(o, 'Group QR code', true).click()
   await expect(o).toHaveURL(/\/mobile\/chatRoom\/groupQr/)
