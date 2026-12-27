@@ -57,8 +57,10 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 const feedStore = useFeedStore()
 
-// Channels is on main; the Stories entry belongs with the Stories PR (#42), which adds its route
-const entries = [{ label: t('channels.title'), path: '/mobile/channels' }]
+const entries = [
+  { label: t('stories.title'), path: '/mobile/stories' },
+  { label: t('channels.title'), path: '/mobile/channels' }
+]
 
 const toPublishCommunity = () => {
   router.push('/mobile/mobileMy/publishCommunity')
