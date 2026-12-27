@@ -57,16 +57,18 @@
           header-class="py-15px! px-16px! text-14px!"
           :title="t('mobile_contact.my_chat')">
           <template #header-extra>
-            <div @click="toMessage" class="h-full flex items-center justify-end">
+            <button
+              type="button"
+              @click="toMessage"
+              :aria-label="t('mobile_contact.my_chat')"
+              class="h-full min-h-44px min-w-44px flex items-center justify-end gap-8px bg-transparent border-0 p-0">
               <span
                 v-if="contactUnreadCount > 0"
                 class="px-4px py-4px rounded-999px bg-#c14053 text-white text-12px font-600 min-w-20px text-center">
                 {{ contactUnreadCount > 99 ? '99+' : contactUnreadCount }}
               </span>
-            </div>
-            <div @click="toMessage" class="h-full flex justify-end items-center">
               <img src="@/assets/mobile/friend/right-arrow.webp" class="block h-20px dark:invert" alt="" />
-            </div>
+            </button>
           </template>
 
           <n-tabs type="segment" animated class="mt-4px p-[4px_10px_0px_8px]">
@@ -103,7 +105,6 @@
                               </span>
 
                               <div class="text leading-tight text-12px flex-y-center gap-4px flex-1 truncate">
-                                [
                                 <template v-if="isBotUser(item.uid)">{{ t('ui-mobile.friendsIndex.assistant') }}</template>
                                 <template v-else-if="getUserState(item.uid)">
                                   <img class="size-12px rounded-50%" :src="getUserState(item.uid)?.url" alt="" />
@@ -115,7 +116,6 @@
                                     dot />
                                   {{ item.activeStatus === OnlineEnum.ONLINE ? t('ui-mobile.friendsIndex.online') : t('ui-mobile.friendsIndex.offline') }}
                                 </template>
-                                ]
                               </div>
                             </n-flex>
                           </n-flex>
@@ -316,8 +316,9 @@ const handleSelect = (event: MouseEvent) => {
 
 /** 获取用户状态 */
 const getUserState = (uid: string) => {
-  const userInfo = groupStore.getUserInfo(uid)!
-  const userStateId = userInfo.userStateId
+  const userInfo = groupStore.getUserInfo(uid)
+  // The friend's profile can be missing on the first render; treat that as "no state" rather than throwing.
+  const userStateId = userInfo?.userStateId
 
   if (userStateId && userStateId !== '1') {
     return stateList.value.find((state: { id: string }) => state.id === userStateId)
