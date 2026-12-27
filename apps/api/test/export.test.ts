@@ -73,10 +73,13 @@ describe("account export", () => {
     expect((await exportPage(alice, "not-base64-@@")).code).toBe(400);
     const badSection = Buffer.from("secret:0").toString("base64url");
     expect((await exportPage(alice, badSection)).code).toBe(400);
+    // Keep this account under the 3-per-hour limit for the calls below.
     const bob = await signup("forged-other");
+    // A body uid is ignored: the reply is still alice's profile, never bob's.
     const forgedUid = await call("POST", "im/user/export", { token: alice.token, body: { uid: bob.uid } });
-    expect(forgedUid.data.profile ?? forgedUid.data.data?.account).not.toBe(bob.uid);
-    expect(JSON.stringify(forgedUid.data)).not.toContain(bob.uid);
+    expect(forgedUid.data.section).toBe("profile");
+    expect(forgedUid.data.data.id).toBe(Number(alice.uid));
+    expect(forgedUid.data.data.id).not.toBe(Number(bob.uid));
   });
 
   it("omits deleted and recalled messages and removed posts", async () => {
@@ -89,10 +92,10 @@ describe("account export", () => {
     expect(all.messages.map((m: any) => m.text)).not.toContain("to be recalled");
   });
 
-  it("is rate limited", async () => {
+  it("is rate limited per export, and paging within one export is not charged", async () => {
     const alice = await signup("busy");
-    let last = 200;
-    for (let i = 0; i < 5; i++) last = (await exportPage(alice)).code;
-    expect(last).toBe(429);
+    // Three full exports fit in the hour; the fourth is refused at its first page.
+    for (let i = 0; i < 3; i++) expect((await everything(alice)).profile).toBeDefined();
+    expect((await exportPage(alice)).code).toBe(429);
   });
 });

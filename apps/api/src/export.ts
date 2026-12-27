@@ -35,8 +35,9 @@ function nextCursor(section: Section, lastId: number, full: boolean): string | n
 }
 
 export async function exportAccount(c: AuthedCtx): Promise<unknown> {
-  await limit(c.env, c.session.uid, "export", 3, 3600_000);
   const cursor = decodeCursor(c.input.cursor);
+  // The budget counts whole exports, not pages: only the first page (no cursor) is charged.
+  if (!c.input.cursor) await limit(c.env, c.session.uid, "export", 3, 3600_000);
   const me = c.session.uid;
   const db = c.env.DB;
   const after = cursor.after;
