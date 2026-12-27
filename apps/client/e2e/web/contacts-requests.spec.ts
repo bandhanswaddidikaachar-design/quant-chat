@@ -90,7 +90,12 @@ test('the Contacts request row is labelled for what it opens and leads to the re
   await expect(status.locator('xpath=..')).not.toContainText('[')
 
   // Role-based click on the request row; it opens the request tabs.
-  await page.getByRole('button', { name: 'Friend and group requests' }).filter({ visible: true }).first().click()
+  const row = page.getByRole('button', { name: 'Friend and group requests', exact: true }).filter({ visible: true })
+  await expect(row).toHaveCount(1)
+  await expect(row).toBeEnabled()
+  const box = await row.boundingBox()
+  expect(box && box.height >= 44 && box.width >= 44, 'request row is at least 44x44 px').toBe(true)
+  await row.click()
   await expect(page).toHaveURL(/\/mobile\/mobileMy\/myMessages/)
   await expect(onScreen(page, 'Friend Messages', true)).toBeVisible()
   await expect(onScreen(page, 'Group Messages', true)).toBeVisible()

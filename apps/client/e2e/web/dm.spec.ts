@@ -190,7 +190,7 @@ test('friend request and group chat through the UI', async ({ browser, request }
 
   // Dan accepts from the contacts tab.
   await tab(d, 'Contacts')
-  await visible(d, '.n-card-header__extra > div').last().click()
+  await d.getByRole('button', { name: 'Friend and group requests', exact: true }).filter({ visible: true }).first().click()
   await button(d, 'Accept').click()
   await shot(d, '5-request-accepted')
   // Back in the app, without a reload, so the group message below has to arrive over the socket.
