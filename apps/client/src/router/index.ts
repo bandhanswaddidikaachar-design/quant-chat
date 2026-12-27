@@ -686,9 +686,9 @@ router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormali
 
     // Remember a deep link opened on page load (a reload) or while logged out, so login can return to it.
     // The first navigation has no matched route yet, which is how a page load is recognised.
-    // Record the requested page on every navigation that is not the splash or login screen. A cold
-    // reload enters at the requested page, the splash route then restores the session and reads this value.
-    rememberDeepLink(to.fullPath)
+    // Record the requested page only on the first navigation of a page load (no matched route yet).
+    // Later navigations must not overwrite the saved target with /mobile/home or the login page.
+    if (from.matched.length === 0) rememberDeepLink(to.fullPath)
 
     // 未登录且不是登录页 → 跳转登录
     if (!isLoggedIn && !isLoginPage) {
