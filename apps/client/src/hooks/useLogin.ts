@@ -364,10 +364,7 @@ export const useLogin = () => {
       globalStore.isTrayMenuShow = true
     } else {
       // 移动端使用路由跳转
-      const destination = takeDeepLinkDestination()
-      // TEMP DIAGNOSTIC (remove before merge): what restore sees at this point
-      console.log('[deeplink-diag] stored=' + sessionStorage.getItem('qc.deepLinkRestore') + ' dest=' + destination)
-      router?.push(destination)
+      router?.push(takeDeepLinkDestination())
     }
   }
 

@@ -38,7 +38,11 @@ const SHIMS: Record<string, string> = {
 }
 
 // Runs before the app so a reload restores the session through the splash screen, as the native app does.
+// It also keeps the page the user asked for, because the splash rewrite would otherwise hide it from the router.
 const BOOT_SCRIPT = `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+  if (location.pathname.indexOf('/mobile/') === 0) {
+    sessionStorage.setItem('qc.deepLinkRestore', location.pathname + location.search + location.hash)
+  }
   history.replaceState(null, '', '/mobile/splashscreen')
 }
 `
@@ -122,7 +126,11 @@ export default defineConfig((env: ConfigEnv) => {
         { find: /^@\/stores\/thumbnailCache$/, replacement: file('./src/platform/web/stores/thumbnailCache.ts') }
       ]
     },
-    define: { 'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl) },
+    // Turns on the web-only deep-link restore (src/utils/DeepLinkRestore.ts). Native never loads this file.
+    define: {
+      'import.meta.env.VITE_QC_API_URL': JSON.stringify(apiUrl),
+      'import.meta.env.VITE_QC_WEB': JSON.stringify('true')
+    },
     plugins: [webPlugin(apiUrl)],
     build: { outDir: 'dist-web' }
   })
