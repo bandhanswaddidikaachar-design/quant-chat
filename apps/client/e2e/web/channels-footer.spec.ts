@@ -3,12 +3,12 @@ import { expect, test, type Page } from '@playwright/test'
 const API = process.env.QC_API_URL ?? 'http://127.0.0.1:8787'
 const ADMIN = process.env.QC_ADMIN_TOKEN ?? ''
 
-const run = Date.now().toString(36).slice(-5)
-// Built at run time: these accounts only exist in the throwaway local database.
 const password = `Qc1!${crypto.randomUUID().slice(0, 12)}`
-const user = { name: `C${run}`, email: `c-${run}@example.test` }
 
 const signUpAndLogin = async (page: Page, request: import('@playwright/test').APIRequestContext) => {
+  // A fresh account per call: both viewport tests share this file, and a reused email fails the second registration.
+  const id = crypto.randomUUID().slice(0, 8)
+  const user = { name: `C${id}`, email: `c-${id}@example.test` }
   const inviteRes = await request.fetch(`${API}/admin/invite`, {
     method: 'POST',
     data: { email: user.email },
