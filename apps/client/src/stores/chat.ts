@@ -723,7 +723,6 @@ export const useChatStore = defineStore(
       // 获取用户信息缓存
       const uid = msg.fromUser.uid
       const cacheUser = groupStore.getUserInfo(uid)
-      console.log('[diag3] receive', msg.message.roomId, 'type=' + msg.message.type, 'bodyType=' + typeof msg.message.body, 'content=' + typeof msg.message.body?.content, JSON.stringify(msg.message.body).slice(0, 120))
 
       // 更新会话的文本属性和未读数
       const session = resolveSessionByRoomId(msg.message.roomId)
