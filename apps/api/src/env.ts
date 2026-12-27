@@ -12,6 +12,11 @@ declare global {
       GUARD: DurableObjectNamespace<GuardDO>;
       TOKEN_SECRET: string;
       ADMIN_TOKEN: string;
+      // QuantID sign-in. Off unless QUANTID_ENABLED is exactly "1". Issuer, client id and redirect URI are fail-closed HTTPS config.
+      QUANTID_ENABLED?: string;
+      QUANTID_ISSUER?: string;
+      QUANTID_CLIENT_ID?: string;
+      QUANTID_REDIRECT_URI?: string;
     }
   }
 }
