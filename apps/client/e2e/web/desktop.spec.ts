@@ -113,6 +113,10 @@ test('wide window: list and chat side by side, two-way DM, reload and back', asy
   await a.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(visibleText(a, hello)).toBeVisible()
 
+  // [diag] bob's split list state 2s after alice's send (line 117 below is unchanged)
+  await b.waitForTimeout(2000)
+  console.log('[diag] bob split list text:', JSON.stringify(await b.locator('.web-split__list').innerText()))
+  console.log('[diag] bob url:', b.url())
   // Bob sees it live in his list preview, opens the chat and replies.
   await expect(b.locator('.web-split__list')).toContainText(hello)
   await b.locator('.web-split__list').getByText(alice.name, { exact: true }).first().click()
