@@ -71,6 +71,28 @@ test.describe('Channels: Create channel is always reachable', () => {
       expect(box!.y).toBeGreaterThanOrEqual(0)
       expect(box!.height).toBeGreaterThanOrEqual(44)
 
+      // Inside the clipped container the scaffold actually shows, not just the viewport.
+      // The scaffold container is the nearest overflow-hidden ancestor of the page.
+      const clip = await page.evaluate(() => {
+        const el = document.querySelector('[data-testid="channel-create-footer"]')
+        let node = el?.parentElement ?? null
+        while (node) {
+          const s = getComputedStyle(node)
+          if (s.overflow === 'hidden' || s.overflowY === 'hidden') {
+            const r = node.getBoundingClientRect()
+            return { top: r.top, bottom: r.bottom }
+          }
+          node = node.parentElement
+        }
+        return null
+      })
+      expect(clip, 'a clipping container exists').not.toBeNull()
+      expect(box!.y).toBeGreaterThanOrEqual(clip!.top)
+      expect(box!.y + box!.height).toBeLessThanOrEqual(clip!.bottom + 1)
+
+      // Screenshot before the click, so the footer position is on record.
+      await page.screenshot({ path: test.info().outputPath(`channels-create-${viewport.width}x${viewport.height}.png`) })
+
       // The list is its own scroll area and the footer is not inside it.
       const list = page.getByTestId('channel-list')
       await expect(list).toBeVisible()
