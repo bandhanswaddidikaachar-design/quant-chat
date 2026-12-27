@@ -1,4 +1,5 @@
 <template>
+  <MobileLayout>
   <div class="web-split h-100vh w-full grid grid-cols-[minmax(300px,360px)_1fr] overflow-hidden">
     <aside class="web-split__list min-h-0 border-r border-gray-200/60">
       <MobileMessagePage />
@@ -10,6 +11,7 @@
       </RouterView>
     </section>
   </div>
+  </MobileLayout>
 </template>
 
 <script setup lang="ts">
