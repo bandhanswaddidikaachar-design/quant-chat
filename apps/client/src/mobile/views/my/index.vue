@@ -8,6 +8,14 @@
         <div>
           <PersonalInfo :is-show="isShow"></PersonalInfo>
         </div>
+        <div class="flex flex-col gap-8px px-16px">
+          <div
+            @click="router.push('/mobile/stories')"
+            class="flex justify-between items-center py-10px text-14px cursor-pointer">
+            <span>{{ t('stories.title') }}</span>
+            <span class="color-#909090">›</span>
+          </div>
+        </div>
         <div class="h-full flex-1 overflow-hidden border! border-red!" ref="scrollContainer">
           <n-card class="custom-rounded h-full" :content-class="`${!isShow ? 'h-full' : ''}`">
             <n-scrollbar :x-scrollable="false" class="m-0!" @scroll="handleScroll">
@@ -42,7 +50,9 @@ import router from '@/router'
 import { useFeedStore } from '@/stores/feed'
 import DynamicList from '@/components/common/DynamicList.vue'
 import { useSwipe } from '@vueuse/core'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const feedStore = useFeedStore()
 
 const toPublishCommunity = () => {
