@@ -10,9 +10,11 @@
         </div>
         <div class="flex flex-col gap-8px px-16px">
           <div
-            @click="router.push('/mobile/stories')"
+            v-for="entry in entries"
+            :key="entry.path"
+            @click="router.push(entry.path)"
             class="flex justify-between items-center py-10px text-14px cursor-pointer">
-            <span>{{ t('stories.title') }}</span>
+            <span>{{ entry.label }}</span>
             <span class="color-#909090">›</span>
           </div>
         </div>
@@ -54,6 +56,11 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const feedStore = useFeedStore()
+
+const entries = [
+  { label: t('stories.title'), path: '/mobile/stories' },
+  { label: t('channels.title'), path: '/mobile/channels' }
+]
 
 const toPublishCommunity = () => {
   router.push('/mobile/mobileMy/publishCommunity')
