@@ -65,13 +65,11 @@ const userStore = useUserStore()
 const settings = reactive([
   {
     key: 'notifications',
-    label: computed(() => t('mobile_setting.silent_label')),
+    label: computed(() => t('setting.notice.message_sound')),
     type: 'switch',
     value: computed({
-      get: () => true,
-      set: () => {
-        /* 更新通知设置 */
-      }
+      get: () => settingStore.notification.messageSound,
+      set: (val: boolean) => settingStore.setMessageSoundEnabled(val)
     })
   },
   {
