@@ -658,7 +658,7 @@ const webSplitRoutes = (): Array<RouteRecordRaw> => [
     component: () => import('#/layout/web-split/index.vue'),
     children: [
       { path: '', name: 'webSplitDefault', redirect: '/web/split/message' },
-      { path: 'message', name: 'webSplitMessage', component: MobileMessagePage },
+      { path: 'message', name: 'webSplitMessage', component: () => import('#/layout/web-split/empty.vue') },
       {
         path: 'chatRoom/chatMain/:uid?',
         name: 'webSplitChatMain',
