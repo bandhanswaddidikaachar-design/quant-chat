@@ -72,25 +72,6 @@
       <div class="mt-2 text-bold-style line-height-24px">
         {{ isMyPage ? userStore.userInfo?.resume : (userDetailInfo as UserInfoType).resume }}
       </div>
-      <!-- 点赞关注 -->
-      <div class="flex flex-wrap justify-around mt-4">
-        <div class="flex flex-warp gap-2 items-center">
-          <div class="min-w-10 flex flex-col items-center">
-            <n-text class="fans-number">920.13W</n-text>
-            <div class="fans-title">{{ t('mobile_personal_info.follower') }}</div>
-          </div>
-          <n-divider vertical class="h-20px" />
-          <div class="min-w-10 flex flex-col items-center">
-            <n-text class="fans-number">120</n-text>
-            <div class="fans-title">{{ t('mobile_personal_info.follow') }}</div>
-          </div>
-          <n-divider vertical class="h-20px" />
-          <div class="min-w-10 flex flex-col items-center">
-            <n-text class="fans-number">43.15W</n-text>
-            <div class="fans-title">{{ t('mobile_personal_info.like') }}</div>
-          </div>
-        </div>
-      </div>
       <div class="justify-end flex items-center gap-3 mt-30px">
         <n-button
           :disabled="loading"
