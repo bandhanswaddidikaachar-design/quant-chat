@@ -56,6 +56,7 @@ import MobileForgetPassword from '#/views/MobileForgetPassword.vue'
 import MobileServiceAgreement from '#/views/MobileServiceAgreement.vue'
 import MobilePrivacyAgreement from '#/views/MobilePrivacyAgreement.vue'
 import SyncData from '#/views/SyncData.vue'
+import { rememberDeepLink } from '@/utils/DeepLinkRestore'
 
 /**! 创建窗口后再跳转页面就会导致样式没有生效所以不能使用懒加载路由的方式，有些页面需要快速响应的就不需要懒加载 */
 const { BASE_URL } = import.meta.env
@@ -661,7 +662,7 @@ const router: any = createRouter({
 
 // 在创建路由后，添加全局前置守卫
 // 为解决 “已声明‘to’，但从未读取其值” 的问题，将 to 参数改为下划线开头表示该参数不会被使用
-router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized, next: NavigationGuardNext) => {
+router.beforeEach(async (to: RouteLocationNormalized, from: RouteLocationNormalized, next: NavigationGuardNext) => {
   // 桌面端直接放行
   if (!isMobile) {
     console.log('[守卫] 非移动端，直接放行')
@@ -682,6 +683,10 @@ router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormal
 
     const tokens = await invoke<{ token: string | null; refreshToken: string | null }>(TauriCommand.GET_USER_TOKENS)
     const isLoggedIn = !!(tokens.token && tokens.refreshToken)
+
+    // Remember a deep link opened on page load (a reload) or while logged out, so login can return to it.
+    // The first navigation has no matched route yet, which is how a page load is recognised.
+    if (from.matched.length === 0 || !isLoggedIn) rememberDeepLink(to.fullPath)
 
     // 未登录且不是登录页 → 跳转登录
     if (!isLoggedIn && !isLoginPage) {
