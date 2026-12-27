@@ -133,3 +133,17 @@ test('wide window: list and chat side by side, two-way DM, reload and back', asy
 
   expect(problems).toEqual([])
 })
+
+test('reload with a room id the user does not belong to leaves the right pane empty', async ({ browser, request }) => {
+  expect(ADMIN, 'QC_ADMIN_TOKEN is required').not.toBe('')
+  const solo = { name: `DN${run}`, email: `dn-${run}@example.test` }
+  const page = await openPage(browser, 'solo')
+  await signUp(page, solo, await invite(request, solo))
+  await signIn(page, solo)
+  // A room id that exists for no session of this user (fixed non-member value; the server refuses to list it).
+  await page.goto('/web/split/chatRoom/room/999999999')
+  await expect(page.locator('.web-split')).toBeVisible()
+  await expect(page.locator('.web-split__chat')).toContainText('Choose a conversation')
+  await expect(page.locator('#message-input')).toHaveCount(0)
+  expect(problems).toEqual([])
+})
