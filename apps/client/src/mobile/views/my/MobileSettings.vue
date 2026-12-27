@@ -16,7 +16,7 @@
             <div>
               <!-- 根据 type 渲染对应组件 -->
               <n-switch v-if="item.type === 'switch'" v-model:value="item.value" />
-              <n-input v-else-if="item.type === 'input'" v-model:value="item.value" :placeholder="t('ui-mobile.mobileSettings.inputPlaceholder')" class="w-40" />
+              <span v-else-if="item.type === 'text'" class="text-14px color-#909090">{{ item.value }}</span>
               <n-select
                 v-else-if="item.type === 'select'"
                 v-model:value="item.value"
@@ -65,23 +65,18 @@ const userStore = useUserStore()
 const settings = reactive([
   {
     key: 'notifications',
-    label: computed(() => t('mobile_setting.silent_label')),
+    label: computed(() => t('setting.notice.message_sound')),
     type: 'switch',
     value: computed({
-      get: () => true,
-      set: () => {
-        /* 更新通知设置 */
-      }
+      get: () => settingStore.notification.messageSound,
+      set: (val: boolean) => settingStore.setMessageSoundEnabled(val)
     })
   },
   {
     key: 'username',
     label: computed(() => t('mobile_setting.nickname')),
-    type: 'input',
-    value: computed({
-      get: () => userStore.userInfo?.name || '',
-      set: () => {}
-    })
+    type: 'text',
+    value: computed(() => userStore.userInfo?.name || '')
   },
   {
     key: 'theme',

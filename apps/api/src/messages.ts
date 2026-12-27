@@ -78,6 +78,13 @@ export function preview(type: number, body: string, recalled: boolean): string {
 /** Exact host names of payment pages. QuantChat only carries the link: it never sees or moves money. */
 const PAYMENT_HOSTS = new Set(["razorpay.me", "rzp.io", "pages.razorpay.com", "buy.stripe.com", "paypal.me"]);
 
+/** Validates a payment link body. Not reachable for new messages: see `admitType`. */
+export function validatePaymentLink(raw: unknown): Input {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) bad("Invalid body");
+  const input = raw as Input;
+  return { url: paymentUrl(input.url), note: str(input.note, "note", 100) };
+}
+
 function paymentUrl(value: unknown): string {
   const raw = str(value, "url", 512, 1);
   let url: URL;
@@ -100,10 +107,22 @@ const num = (value: unknown, field: string, max: number): number => {
 };
 
 /**
+ * Message types that no new send or forward may create. Rows already stored with these types still
+ * render through `wire` and `preview`; only creation is refused.
+ */
+const DENIED_TYPES: ReadonlySet<number> = new Set([TYPE.payLink]);
+
+/** Admission: refuses a type before any body is looked at. Separate from validation. */
+export function admitType(type: number): void {
+  if (DENIED_TYPES.has(type)) bad("Unsupported message type");
+}
+
+/**
  * Returns a clean body containing only the fields allowed for the type.
  * Media URLs must point at this server's own file store.
  */
 export function validateBody(type: number, raw: unknown, origin: string): Input {
+  admitType(type);
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) bad("Invalid body");
   const input = raw as Input;
   const fileUrl = (value: unknown): string => {
@@ -147,9 +166,6 @@ export function validateBody(type: number, raw: unknown, origin: string): Input 
         precision: str(input.precision === undefined ? "" : String(input.precision), "precision", 32),
         timestamp: String(num(input.timestamp, "timestamp", Number.MAX_SAFE_INTEGER)),
       };
-      break;
-    case TYPE.payLink:
-      body = { url: paymentUrl(input.url), note: str(input.note, "note", 100) };
       break;
     default:
       return bad("Unsupported message type");

@@ -39,6 +39,9 @@
 
           <!-- 头像 -->
           <img v-if="activeTab === 'login'" :src="userInfo.avatar" alt="logo" class="size-86px rounded-full" />
+          <p v-if="activeTab === 'login' && registerStatus" role="status" aria-live="polite" class="text-14px color-#13987f">
+            {{ registerStatus }}
+          </p>
 
           <!-- 登录表单 -->
           <n-flex v-if="activeTab === 'login'" class="text-center w-80%" vertical :size="16">
@@ -320,6 +323,8 @@ const isJumpDirectly = ref(false)
 
 /** 当前激活的选项卡 */
 const activeTab = ref<'login' | 'register'>('login')
+// Inline status shown on the login tab after a successful registration; cleared when leaving that tab.
+const registerStatus = ref('')
 
 /** 当前注册步骤 */
 const currentStep = ref(1)
@@ -484,7 +489,8 @@ watch(activeTab, (newTab) => {
     // 切换到登录时重置注册状态
     resetRegisterForm()
   } else {
-    // 切换到注册时重置登录表单
+    // 切换到注册时重置登录表单，并清除登录页的注册成功提示
+    registerStatus.value = ''
     resetLoginForm()
   }
 })
@@ -602,7 +608,7 @@ const handleRegisterComplete = async () => {
     // 关闭弹窗并切换到登录页面
     activeTab.value = 'login'
     userInfo.value.account = registerInfo.value.email
-    window.$message.success(t('login.mobile.register_success'))
+    registerStatus.value = t('login.mobile.register_success')
 
     // 重置注册表单
     resetRegisterForm()

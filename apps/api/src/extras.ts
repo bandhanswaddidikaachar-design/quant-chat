@@ -4,7 +4,7 @@ import { randomHex } from "./crypto";
 import { roomStub, userStub } from "./env";
 import { membership } from "./groups";
 import { ApiError, bad, bool, id, idList, str, type Input } from "./http";
-import { MESSAGE_SELECT, preview, TYPE, type MessageRow } from "./messages";
+import { admitType, MESSAGE_SELECT, preview, TYPE, type MessageRow } from "./messages";
 
 export async function mark(c: AuthedCtx) {
   await limit(c.env, c.session.uid, "mark", 30, 10_000);
@@ -147,6 +147,8 @@ export async function forward(c: AuthedCtx) {
     .bind(me, fromRoomId, JSON.stringify(messageIds))
     .all<MessageRow>();
   if (rows.length !== messageIds.length) throw new ApiError(403, "Message not found");
+  // Forwarding copies stored bodies, so it must not carry a type that new messages can no longer create.
+  for (const row of rows) admitType(row.type);
 
   const outgoing =
     mode === 1

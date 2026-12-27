@@ -114,8 +114,8 @@ const globalStore = useGlobalStore()
 
 /** 获取用户状态 */
 const getUserState = (uid: string) => {
-  const userInfo = groupStore.getUserInfo(uid)!
-  const userStateId = userInfo.userStateId
+  const userInfo = groupStore.getUserInfo(uid)
+  const userStateId = userInfo?.userStateId
 
   if (userStateId && userStateId !== '1') {
     return stateList.value.find((state: { id: string }) => state.id === userStateId)
@@ -197,7 +197,6 @@ const createGroup = async () => {
     }
 
     resetCreateGroupState()
-    window.$message.success(t('ui-mobile.startGroupChat.created'))
     if (matchedSession?.roomId) await router.replace('/mobile/chatRoom/chatMain')
   } catch (error) {
     window.$message.error(t('ui-mobile.startGroupChat.createFailed'))
