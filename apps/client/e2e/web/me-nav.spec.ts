@@ -92,5 +92,16 @@ test('Me tab opens Channels and Stories and back returns to Me', async ({ browse
   await expect(page).toHaveURL(/\/mobile\/my$/)
   await expect(onScreen('Stories')).toBeVisible()
 
+  // Edit profile opens from the Me page and returns without changing anything.
+  await page.getByRole('button', { name: 'Edit profile', exact: true }).click()
+  await expect(page).toHaveURL(/\/mobile\/mobileMy\/editProfile$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/mobile\/my$/)
+  await expect(onScreen(user.name)).toBeVisible()
+
+  // The medal pill had no destination and is removed; the real profile ID stays.
+  await expect(page.getByText('No medals yet~', { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/^ID:/).first()).toBeVisible()
+
   expect(problems).toEqual([])
 })
