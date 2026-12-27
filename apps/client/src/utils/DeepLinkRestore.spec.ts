@@ -47,10 +47,6 @@ describe('isSafeInternalPath', () => {
     ['null', null],
     ['empty', '']
   ])('rejects %s', (_label, path) => expect(isSafeInternalPath(path)).toBe(false))
-    ['not a string', 42],
-    ['null', null],
-    ['empty', '']
-  ])('rejects %s', (_label, path) => expect(isSafeInternalPath(path)).toBe(false))
 })
 
 describe('takeDeepLinkDestination', () => {
