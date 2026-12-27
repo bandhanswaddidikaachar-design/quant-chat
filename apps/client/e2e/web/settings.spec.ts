@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const API = process.env.QC_API_URL ?? 'http://127.0.0.1:8787'
 const ADMIN = process.env.QC_ADMIN_TOKEN ?? ''
@@ -32,7 +32,13 @@ const signUp = async (page: Page, code: string) => {
   await expect(page.getByPlaceholder('Enter QuantChat account')).toBeVisible()
 }
 
-test('Settings: sound switch persists across reload and nickname is read-only', async ({ browser, request }) => {
+// The row that holds a Settings label, from its visible text to the row container.
+const row = (page: Page, label: string): Locator =>
+  page.getByText(label, { exact: true }).locator('xpath=ancestor::div[contains(@class,"justify-between")][1]')
+
+const soundSwitch = (page: Page): Locator => row(page, 'New Message Alert Sound').getByRole('switch')
+
+test('Settings: sound switch state persists across reload and nickname is read-only', async ({ browser, request }) => {
   expect(ADMIN, 'QC_ADMIN_TOKEN is required').not.toBe('')
   const context = await browser.newContext()
   const page = await context.newPage()
@@ -43,25 +49,26 @@ test('Settings: sound switch persists across reload and nickname is read-only', 
   await page.getByRole('button', { name: 'Login', exact: true }).click()
   await expect(page).toHaveURL(/\/mobile\/message/)
 
-  // Me tab, then the gear icon (the last header icon) opens Settings through the app's own router.
+  // Me tab, then the Settings gear (labelled "Settings" for assistive tech).
   await page.getByRole('link', { name: /^Me$/ }).filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/\/mobile\/my$/)
-  await page.locator('use[href="#wode-shezhi"]').locator('xpath=ancestor::div[@class][1]').filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL(/\/mobile\/mobileMy\/settings$/)
 
-  const sound = page.getByText('New Message Alert Sound', { exact: true }).locator('xpath=ancestor::div[contains(@class,"justify-between")][1]').getByRole('switch')
-  const soundOn = await sound.getAttribute('aria-checked')
-  await sound.click()
-  await expect(sound).toHaveAttribute('aria-checked', soundOn === 'true' ? 'false' : 'true')
+  // Sound state before the change, then after the toggle.
+  const before = (await soundSwitch(page).getAttribute('aria-checked')) === 'true'
+  await soundSwitch(page).click()
+  await expect(soundSwitch(page)).toHaveAttribute('aria-checked', before ? 'false' : 'true')
 
-  // The preference is persisted in the app store, so a reload keeps the new state.
+  // Reload keeps the new state. Settings is not a cold-boot target, so go back in through the Me tab.
   await page.reload()
+  await page.getByRole('link', { name: /^Me$/ }).filter({ visible: true }).first().click()
+  await expect(page).toHaveURL(/\/mobile\/my$/)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page).toHaveURL(/\/mobile\/mobileMy\/settings$/)
-  const soundAfterReload = page.getByText('New Message Alert Sound', { exact: true }).locator('xpath=ancestor::div[contains(@class,"justify-between")][1]').getByRole('switch')
-  await expect(soundAfterReload).toHaveAttribute('aria-checked', soundOn === 'true' ? 'false' : 'true')
+  await expect(soundSwitch(page)).toHaveAttribute('aria-checked', before ? 'false' : 'true')
 
   // Nickname shows the real name as plain text, with no editable field.
-  const nickRow = page.getByText('Nickname', { exact: true }).locator('xpath=ancestor::div[contains(@class,"justify-between")][1]')
-  await expect(nickRow.getByText(user.name, { exact: true })).toBeVisible()
-  await expect(nickRow.locator('input')).toHaveCount(0)
+  await expect(row(page, 'Nickname').getByText(user.name, { exact: true })).toBeVisible()
+  await expect(row(page, 'Nickname').locator('input')).toHaveCount(0)
 })
