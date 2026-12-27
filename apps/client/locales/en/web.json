@@ -1,7 +1,5 @@
 {
-  "web": {
-    "split": {
-      "choose": "Choose a conversation"
-    }
+  "split": {
+    "choose": "Choose a conversation"
   }
 }

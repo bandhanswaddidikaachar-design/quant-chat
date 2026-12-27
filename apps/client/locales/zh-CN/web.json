@@ -1,7 +1,5 @@
 {
-  "web": {
-    "split": {
-      "choose": "选择一个会话"
-    }
+  "split": {
+    "choose": "选择一个会话"
   }
 }

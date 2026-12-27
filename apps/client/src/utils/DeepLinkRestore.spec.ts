@@ -17,7 +17,8 @@ describe('isSafeInternalPath', () => {
     '/mobile/channels/12',
     '/mobile/stories',
     '/mobile/my?tab=1',
-    '/mobile/channels/12#top'
+    '/mobile/channels/12#top',
+    '/web/split/chatRoom/room/1000000001'
   ])('accepts %s', (path) => expect(isSafeInternalPath(path)).toBe(true))
 
   it.each([
@@ -45,7 +46,10 @@ describe('isSafeInternalPath', () => {
     ['splash page', '/mobile/splashscreen'],
     ['not a string', 42],
     ['null', null],
-    ['empty', '']
+    ['empty', ''],
+    ['split room with a non-numeric id', '/web/split/chatRoom/room/abc'],
+    ['split room with a deeper path', '/web/split/chatRoom/room/12/x'],
+    ['split message list (context only)', '/web/split/message']
   ])('rejects %s', (_label, path) => expect(isSafeInternalPath(path)).toBe(false))
 })
 
@@ -104,15 +108,23 @@ describe('takeDeepLinkDestination', () => {
 
   it('a write that throws does not block navigation', () => {
     vi.stubEnv('VITE_QC_WEB', 'true')
-    const failing = { setItem: () => { throw new Error('QuotaExceededError') } }
+    const failing = {
+      setItem: () => {
+        throw new Error('QuotaExceededError')
+      }
+    }
     expect(() => rememberDeepLink('/mobile/my', failing)).not.toThrow()
   })
 
   it('a read or clear that throws falls back to home', () => {
     vi.stubEnv('VITE_QC_WEB', 'true')
     const failing = {
-      getItem: () => { throw new Error('SecurityError') },
-      removeItem: () => { throw new Error('SecurityError') }
+      getItem: () => {
+        throw new Error('SecurityError')
+      },
+      removeItem: () => {
+        throw new Error('SecurityError')
+      }
     }
     expect(takeDeepLinkDestination(failing)).toBe(DEFAULT_HOME)
   })

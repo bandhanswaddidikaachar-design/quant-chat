@@ -16,6 +16,8 @@ export const DEEP_LINK_RULE = {
   exact: ['/mobile/my', '/mobile/channels', '/mobile/stories'],
   // A single numeric id, for example /mobile/channels/12. Nothing deeper and no other characters.
   channelDetailPattern: '^/mobile/channels/[0-9]+$',
+  // Web split view chat: /web/split/chatRoom/room/<numeric room id>. The page shows it only for a room in the user's own session list.
+  splitRoomPattern: '^/web/split/chatRoom/room/[0-9]+$',
   // Control characters (U+0000 to U+001F, U+007F). The backslash is checked separately.
   controlPattern: '[\\u0000-\\u001f\\u007f]',
   encodedSeparatorPattern: '%(2f|5c)'
@@ -24,6 +26,7 @@ export const DEEP_LINK_RULE = {
 const controlRegex = new RegExp(DEEP_LINK_RULE.controlPattern)
 const encodedRegex = new RegExp(DEEP_LINK_RULE.encodedSeparatorPattern, 'i')
 const channelDetailRegex = new RegExp(DEEP_LINK_RULE.channelDetailPattern)
+const splitRoomRegex = new RegExp(DEEP_LINK_RULE.splitRoomPattern)
 const BACKSLASH = String.fromCharCode(92)
 
 export const isDeepLinkRestoreEnabled = (): boolean => import.meta.env.VITE_QC_WEB === 'true'
@@ -35,7 +38,7 @@ export const isSafeInternalPath = (path: unknown): path is string => {
   // Query and hash are allowed by the rule, but the page must match the allowlist exactly.
   const pathOnly = path.split(/[?#]/)[0]
   if (DEEP_LINK_RULE.exact.includes(pathOnly as never)) return true
-  return channelDetailRegex.test(pathOnly)
+  return channelDetailRegex.test(pathOnly) || splitRoomRegex.test(pathOnly)
 }
 
 // Storage can throw (quota, private mode, disabled). A failure here must never block navigation.

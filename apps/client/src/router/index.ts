@@ -698,6 +698,9 @@ const router: any = createRouter({
 // 在创建路由后，添加全局前置守卫
 // 为解决 “已声明‘to’，但从未读取其值” 的问题，将 to 参数改为下划线开头表示该参数不会被使用
 router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized, next: NavigationGuardNext) => {
+  // A restored or typed /web/split path is registered only on a wide web window. Anywhere else it goes to the phone list.
+  if (to.path.startsWith('/web/split') && !useWebSplit()) return next('/mobile/message')
+
   // 桌面端直接放行
   if (!isMobile) {
     console.log('[守卫] 非移动端，直接放行')
