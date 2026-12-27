@@ -55,7 +55,8 @@ test('the Contacts request row is labelled for what it opens and leads to the re
   await expect(onScreen(page, 'Friend and group requests', true)).toBeVisible()
   await expect(onScreen(page, 'My Chat', true)).toBeHidden()
 
-  // Online status has no literal brackets around it.
+  // Online status has no literal brackets around it. The contact list is empty here, so this is checked
+  // against a populated status line below only when a contact exists; with no contact the check is vacuous.
   await expect(page.getByText('[', { exact: false }).filter({ visible: true })).toHaveCount(0)
 
   // Only the header-extra region opens the request page (friends/index.vue toMessage), not the title.
