@@ -33,7 +33,13 @@ const openChannelFromSearch = async (page: import('@playwright/test').Page, hand
   await openChannels(page)
   await page.getByPlaceholder('Handle or name').fill(handle)
   await button(page, 'Search').click()
+  await page.waitForTimeout(1500)
+  const rows = await page.getByText(name, { exact: true }).filter({ visible: true }).count()
+  console.log(`[diag-search] handle=${handle} visibleRows=${rows} url=${new URL(page.url()).pathname}`)
   await onScreen(page, name, true).click()
+  await page.waitForTimeout(2000)
+  const toasts = await page.locator('.n-message, [role="alert"]').allInnerTexts().catch(() => [])
+  console.log(`[diag-search] after row click url=${new URL(page.url()).pathname} toasts=${JSON.stringify(toasts)}`)
   await expect(page).toHaveURL(/\/mobile\/channels\/\d+/)
 }
 
