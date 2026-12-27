@@ -75,7 +75,7 @@ test('the Contacts request row is labelled for what it opens and leads to the re
   await signIn(page)
 
   await page.getByText('Contacts', { exact: true }).filter({ visible: true }).first().click()
-  await expect(page).toHaveURL(/\/mobile\/mobileFriends/)
+  await expect(page).toHaveURL(/\/mobile\/friends$/)
 
   // Populated status line: the friend is listed with a real Online or Offline state.
   await expect(onScreen(page, peer.name, true)).toBeVisible()
