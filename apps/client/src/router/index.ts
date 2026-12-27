@@ -647,11 +647,47 @@ const getCommonRoutes = (): Array<RouteRecordRaw> => [
 const getAllRoutes = (): Array<RouteRecordRaw> => {
   const commonRoutes = getCommonRoutes()
   if (isMobile) {
+    if (useWebSplit()) {
+      return [...commonRoutes, ...webSplitHome(), ...getMobileRoutes(), ...webSplitRoutes()]
+    }
     return [...commonRoutes, ...getMobileRoutes()]
   } else {
     return [...commonRoutes, ...getDesktopRoutes()]
   }
 }
+
+/**
+ * Web only: a wide browser window shows the chat list and the open chat side by side at /web/split.
+ * The phone routes stay as they are; the split is chosen once at load and is never entered from native builds.
+ */
+export const WEB_SPLIT_MIN_WIDTH = 1024
+export const useWebSplit = (): boolean =>
+  import.meta.env.VITE_QC_WEB === 'true' &&
+  typeof window !== 'undefined' &&
+  window.matchMedia(`(min-width: ${WEB_SPLIT_MIN_WIDTH}px)`).matches
+
+// Web only: login and the root redirect go to /mobile/message; on a wide window that opens the split view instead.
+const webSplitHome = (): Array<RouteRecordRaw> => [
+  { path: '/mobile/message', name: 'mobileMessageWebSplit', redirect: '/web/split/message' }
+]
+
+const webSplitRoutes = (): Array<RouteRecordRaw> => [
+  {
+    path: '/web/split',
+    name: 'webSplit',
+    component: () => import('#/layout/web-split/index.vue'),
+    children: [
+      { path: '', name: 'webSplitDefault', redirect: '/web/split/message' },
+      { path: 'message', name: 'webSplitMessage', component: () => import('#/layout/web-split/empty.vue') },
+      {
+        path: 'chatRoom/room/:roomId',
+        name: 'webSplitChatMain',
+        component: MobileChatMain,
+        props: true
+      }
+    ]
+  }
+]
 
 // 创建路由
 const router: any = createRouter({
@@ -662,6 +698,9 @@ const router: any = createRouter({
 // 在创建路由后，添加全局前置守卫
 // 为解决 “已声明‘to’，但从未读取其值” 的问题，将 to 参数改为下划线开头表示该参数不会被使用
 router.beforeEach(async (to: RouteLocationNormalized, _from: RouteLocationNormalized, next: NavigationGuardNext) => {
+  // A restored or typed /web/split path is registered only on a wide web window. Anywhere else it goes to the phone list.
+  if (to.path.startsWith('/web/split') && !useWebSplit()) return next('/mobile/message')
+
   // 桌面端直接放行
   if (!isMobile) {
     console.log('[守卫] 非移动端，直接放行')

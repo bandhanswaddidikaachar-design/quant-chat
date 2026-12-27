@@ -41,18 +41,19 @@ const SHIMS: Record<string, string> = {
 // Runs before the app so a reload restores the session through the splash screen, as the native app does.
 // It also keeps the page the user asked for, because the splash rewrite would otherwise hide it from the router.
 // The rule is DEEP_LINK_RULE in src/utils/DeepLinkRestore.ts, serialized here as plain data. No code is evaluated.
-const bootScript = (rule: Record<string, unknown>) => `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
+const bootScript = (
+  rule: Record<string, unknown>
+) => `if (localStorage.getItem('qc-web-session') && location.pathname !== '/mobile/splashscreen') {
   var rule = ${JSON.stringify(rule)}
   var p = location.pathname + location.search + location.hash
   var only = location.pathname
-  var allowed = rule.exact.indexOf(only) !== -1 || new RegExp(rule.channelDetailPattern).test(only)
+  var allowed = rule.exact.indexOf(only) !== -1 || new RegExp(rule.channelDetailPattern).test(only) || new RegExp(rule.splitRoomPattern).test(only)
   var safe = allowed && p.indexOf('//') === -1 && p.indexOf(String.fromCharCode(92)) === -1 &&
     !new RegExp(rule.controlPattern).test(p) && !new RegExp(rule.encodedSeparatorPattern, 'i').test(p)
   try { if (safe) sessionStorage.setItem('qc.deepLinkRestore', p) } catch (e) { /* best effort */ }
   history.replaceState(null, '', '/mobile/splashscreen')
 }
 `
-
 
 // Vant lists a CDN copy of its icon font after the inlined one. The CSP refuses it, so it is removed.
 const CDN_FONT = /,\s*url\(["']?(?:https?:)?\/\/at\.alicdn\.com\/[^)]*\)\s*format\(["']?woff["']?\)/g

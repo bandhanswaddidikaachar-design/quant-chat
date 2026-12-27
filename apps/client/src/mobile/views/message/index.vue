@@ -591,17 +591,26 @@ const intoRoom = (item: any) => {
   const foundedUser = allUserMap.value.get(item.detailId)
 
   setTimeout(() => {
+    // Web split view (/web/split): open the chat in the right pane, not a full-screen phone page
+    const splitRoute = String(router.currentRoute.value.name ?? '').startsWith('webSplit')
+    const chatName = splitRoute ? 'webSplitChatMain' : 'mobileChatMain'
     // 如果找到用户，就表示该会话属于好友，那就传入好友的uid;同时排除id为1的hula小管家
-    if (foundedUser && foundedUser.uid !== '1') {
+    if (splitRoute) {
+      // The room id in the URL is the stable key, so a reload reopens this conversation
       router.push({
-        name: 'mobileChatMain',
+        name: chatName,
+        params: { roomId: item.roomId }
+      })
+    } else if (foundedUser && foundedUser.uid !== '1') {
+      router.push({
+        name: chatName,
         params: {
           uid: item.detailId
         }
       })
     } else {
       router.push({
-        name: 'mobileChatMain'
+        name: chatName
       })
     }
   }, 0)
