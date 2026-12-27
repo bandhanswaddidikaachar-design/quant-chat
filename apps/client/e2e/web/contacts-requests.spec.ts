@@ -87,9 +87,8 @@ test('the Contacts request row is labelled for what it opens and leads to the re
   await expect(onScreen(page, 'Friend and group requests', true)).toBeVisible()
   await expect(onScreen(page, 'My Chat', true)).toBeHidden()
 
-  // No literal brackets around the populated status line.
-  const status = page.getByText(/^(Online|Offline)$/).filter({ visible: true }).first()
-  await expect(status.locator('xpath=..')).not.toContainText('[')
+  // No literal brackets in the friend row's status text.
+  await expect(friendRow).not.toContainText('[')
 
   // Role-based click on the request row; it opens the request tabs.
   const row = page.getByRole('button', { name: 'Friend and group requests', exact: true }).filter({ visible: true })
