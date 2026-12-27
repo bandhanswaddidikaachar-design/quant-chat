@@ -14,6 +14,7 @@ import { ApiError, fail, ok, type Input } from "./http";
 import { describeError, logRequest, routeName } from "./log";
 import { handleDownload, handleUpload, uploadToken } from "./media";
 import * as qr from "./qr";
+import * as quantid from "./quantid";
 import * as safety from "./safety";
 import * as stories from "./stories";
 import * as users from "./users";
@@ -248,6 +249,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (path === "api/ws/ws") return await websocket(request, env, url);
     if (path.startsWith("upload/") && request.method === "PUT") return await handleUpload(env, request, path.slice(7));
     if (path.startsWith("files/") && request.method === "GET") return await handleDownload(env, request, path.slice(6));
+
+    // QuantID browser sign-in. Disabled unless QUANTID_ENABLED is "1". These are browser navigations, so they bypass the JSON envelope.
+    if (path === "auth/quantid/start" && request.method === "GET") return await quantid.start(env);
+    if (path === "auth/quantid/callback" && request.method === "GET") return await quantid.callback(env, request);
 
     const route = `${request.method} ${path}`;
     const ip = request.headers.get("cf-connecting-ip") ?? "local";
