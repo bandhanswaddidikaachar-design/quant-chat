@@ -15,7 +15,7 @@
       <svg class="iconpark-icon h-30px w-30px block"><use href="#saoma"></use></svg>
     </div>
 
-    <div @click="toSettings" class="h-32px w-32px flex items-center justify-center">
+    <div @click="toSettings" role="button" aria-label="Settings" class="h-32px w-32px flex items-center justify-center">
       <svg class="iconpark-icon h-30px w-30px block"><use href="#wode-shezhi"></use></svg>
     </div>
 
