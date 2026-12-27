@@ -145,6 +145,9 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   await o.locator('svg use[href="#more"]').locator('xpath=..').filter({ visible: true }).first().click()
   await expect(o).toHaveURL(/\/mobile\/chatRoom\/setting/)
   // The Group QR row is shown only to owners and admins (ChatSetting.vue: isAdminOrLord). Assert it before clicking.
+  // Admin-gated rows use the same gate as the QR row (ChatSetting.vue:108 and :146, isAdminOrLord).
+  // Asserting the manage-members row first tells us whether the owner's role has loaded.
+  await expect(onScreen(o, 'Manage Group Members', true), 'admin row: Manage Group Members').toBeVisible()
   await expect(onScreen(o, 'Group QR code', true)).toBeVisible()
   await onScreen(o, 'Group QR code', true).click()
   await expect(o).toHaveURL(/\/mobile\/chatRoom\/groupQr/)
