@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_HOME, DEEP_LINK_KEY, isSafeInternalPath, takeDeepLinkDestination } from './DeepLinkRestore'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  DEFAULT_HOME,
+  DEEP_LINK_KEY,
+  isSafeInternalPath,
+  rememberDeepLink,
+  takeDeepLinkDestination
+} from './DeepLinkRestore'
 
 // The web build sets VITE_QC_WEB; vitest runs without it, so the restore is checked as a no-op here.
 // isSafeInternalPath is pure, so it is tested directly.
@@ -32,19 +38,67 @@ describe('takeDeepLinkDestination', () => {
   const memory = () => {
     const data = new Map<string, string>()
     return {
+      data,
       getItem: (key: string) => data.get(key) ?? null,
       removeItem: (key: string) => void data.delete(key),
       setItem: (key: string, value: string) => void data.set(key, value)
     }
   }
 
+  afterEach(() => vi.unstubAllEnvs())
+
   it('falls back to the home page when nothing is stored', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
     expect(takeDeepLinkDestination(memory())).toBe(DEFAULT_HOME)
   })
 
-  it('returns no restore target in native builds, which never set VITE_QC_WEB', () => {
+  // Positive path: with the web flag on, a remembered page is returned once and then cleared.
+  it('sets, returns and clears a safe page in the web build', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
     const storage = memory()
+    rememberDeepLink('/mobile/channels/12', storage)
+    expect(storage.data.get(DEEP_LINK_KEY)).toBe('/mobile/channels/12')
+    expect(takeDeepLinkDestination(storage)).toBe('/mobile/channels/12')
+    expect(storage.data.has(DEEP_LINK_KEY)).toBe(false)
+    expect(takeDeepLinkDestination(storage)).toBe(DEFAULT_HOME)
+  })
+
+  it('clears a stale unsafe value and returns home', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
+    const storage = memory()
+    storage.setItem(DEEP_LINK_KEY, 'https://evil.example/mobile/my')
+    expect(takeDeepLinkDestination(storage)).toBe(DEFAULT_HOME)
+    expect(storage.data.has(DEEP_LINK_KEY)).toBe(false)
+  })
+
+  it('does not store an unsafe page on write', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
+    const storage = memory()
+    rememberDeepLink('//evil.example/mobile/my', storage)
+    expect(storage.data.has(DEEP_LINK_KEY)).toBe(false)
+  })
+
+  it('native build: remembering is a no-op and taking returns home', () => {
+    vi.stubEnv('VITE_QC_WEB', '')
+    const storage = memory()
+    rememberDeepLink('/mobile/my', storage)
+    expect(storage.data.has(DEEP_LINK_KEY)).toBe(false)
     storage.setItem(DEEP_LINK_KEY, '/mobile/my')
     expect(takeDeepLinkDestination(storage)).toBe(DEFAULT_HOME)
+  })
+
+  it('a write that throws does not block navigation', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
+    const failing = { setItem: () => { throw new Error('QuotaExceededError') } }
+    expect(() => rememberDeepLink('/mobile/my', failing)).not.toThrow()
+  })
+
+  it('a read or clear that throws falls back to home', () => {
+    vi.stubEnv('VITE_QC_WEB', 'true')
+    const failing = {
+      getItem: () => { throw new Error('SecurityError') },
+      removeItem: () => { throw new Error('SecurityError') }
+    }
+    expect(takeDeepLinkDestination(failing)).toBe(DEFAULT_HOME)
   })
 })
