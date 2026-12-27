@@ -220,6 +220,7 @@ jobs:
           TAURI_ENV_PLATFORM: android
       - name: Build debug APK
         run: |
+          set -o pipefail
           chmod +x src-tauri/gen/android/gradlew
           # Gradle fetches plugins from Maven Central, which rate-limits shared runners (HTTP 429)
           # or fails transiently (5xx). Retry only on those; any other failure stops at once.
