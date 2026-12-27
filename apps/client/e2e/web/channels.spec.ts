@@ -59,7 +59,7 @@ test('owner publishes, a follower reads and follows, a non-owner cannot write', 
   await button(o, 'Create channel').click()
   // The modal has no ARIA role, so it is scoped by its own fields.
   await o.getByPlaceholder('Name', { exact: true }).fill(channelName)
-  await o.getByPlaceholder(/^Handle/).fill(handle)
+  await o.getByPlaceholder('Handle (a-z, 0-9, _; 3 or more)', { exact: true }).fill(handle)
   await o.getByRole('button', { name: 'Create channel', exact: true }).last().click()
   // Creating a channel opens it directly.
   await expect(o).toHaveURL(/\/mobile\/channels\/\d+$/)
