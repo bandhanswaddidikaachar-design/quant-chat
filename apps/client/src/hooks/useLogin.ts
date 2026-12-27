@@ -1,6 +1,7 @@
 import { emit, listen } from '@tauri-apps/api/event'
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { useRouter } from 'vue-router'
+import { takeDeepLinkDestination } from '@/utils/DeepLinkRestore'
 import { EventEnum, MittEnum, TauriCommand } from '@/enums'
 import { useWindow } from '@/hooks/useWindow.ts'
 import { useChatStore } from '@/stores/chat'
@@ -363,7 +364,7 @@ export const useLogin = () => {
       globalStore.isTrayMenuShow = true
     } else {
       // 移动端使用路由跳转
-      router?.push('/mobile/home')
+      router?.push(takeDeepLinkDestination())
     }
   }
 

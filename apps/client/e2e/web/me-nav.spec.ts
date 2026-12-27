@@ -92,5 +92,35 @@ test('Me tab opens Channels and Stories and back returns to Me', async ({ browse
   await expect(page).toHaveURL(/\/mobile\/my$/)
   await expect(onScreen('Stories')).toBeVisible()
 
+  // Edit profile opens from the Me page and returns without changing anything.
+  await page.getByRole('button', { name: 'Edit profile', exact: true }).click()
+  await expect(page).toHaveURL(/\/mobile\/mobileMy\/editProfile$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/\/mobile\/my$/)
+  await expect(onScreen(user.name)).toBeVisible()
+
+  // The medal pill had no destination and is removed; the real profile ID stays.
+  await expect(page.getByText('No medals yet~', { exact: true })).toHaveCount(0)
+  await expect(page.getByText(/^ID:/).first()).toBeVisible()
+
+  // Small phone: the add FAB must not cover the empty-feed text, and must be a 44px+ tap target.
+  await page.setViewportSize({ width: 360, height: 640 })
+  const emptyText = page.getByText('No feeds yet, share your first moment!', { exact: true })
+  const fab = page.locator('div.absolute.rounded-full.bottom-120px').first()
+  await expect(emptyText).toBeVisible()
+  await expect(fab).toBeVisible()
+  const [textBox, fabBox] = await Promise.all([emptyText.boundingBox(), fab.boundingBox()])
+  expect(textBox, 'empty-feed text has a box').not.toBeNull()
+  expect(fabBox, 'add button has a box').not.toBeNull()
+  const overlaps =
+    textBox!.x < fabBox!.x + fabBox!.width &&
+    textBox!.x + textBox!.width > fabBox!.x &&
+    textBox!.y < fabBox!.y + fabBox!.height &&
+    textBox!.y + textBox!.height > fabBox!.y
+  expect(overlaps, 'add button must not cover the empty-feed text').toBe(false)
+  expect(fabBox!.width).toBeGreaterThanOrEqual(44)
+  expect(fabBox!.height).toBeGreaterThanOrEqual(44)
+  await page.screenshot({ path: test.info().outputPath('4-me-small-phone.png') })
+
   expect(problems).toEqual([])
 })
