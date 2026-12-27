@@ -9,12 +9,13 @@ export const DEEP_LINK_KEY = 'qc.deepLinkRestore'
 export const DEFAULT_HOME = '/mobile/home'
 
 // Declarative rule. Plain data, no code, so it can be serialized into the boot script.
+// An allowlist: only the exact pages below, plus a numeric channel detail path, can be restored.
+// Anything else (friends, chat rooms, settings, login, unknown paths) falls back to the home page.
 export const DEEP_LINK_RULE = {
   prefix: '/mobile/',
-  notRestorable: ['/mobile/login', '/mobile/splashscreen', '/mobile/MobileForgetPassword'],
-  // Context-only pages with no identity of their own. Returning to them after a reload shows an
-  // empty or wrong screen (no room id, no channel id), so the restore falls back to the message list.
-  contextOnly: ['/mobile/chatRoom/chatMain', '/mobile/message', '/mobile/home'],
+  exact: ['/mobile/my', '/mobile/channels', '/mobile/stories'],
+  // A single numeric id, for example /mobile/channels/12. Nothing deeper and no other characters.
+  channelDetailPattern: '^/mobile/channels/[0-9]+$',
   // Control characters (U+0000 to U+001F, U+007F). The backslash is checked separately.
   controlPattern: '[\\u0000-\\u001f\\u007f]',
   encodedSeparatorPattern: '%(2f|5c)'
@@ -22,18 +23,19 @@ export const DEEP_LINK_RULE = {
 
 const controlRegex = new RegExp(DEEP_LINK_RULE.controlPattern)
 const encodedRegex = new RegExp(DEEP_LINK_RULE.encodedSeparatorPattern, 'i')
+const channelDetailRegex = new RegExp(DEEP_LINK_RULE.channelDetailPattern)
 const BACKSLASH = String.fromCharCode(92)
 
 export const isDeepLinkRestoreEnabled = (): boolean => import.meta.env.VITE_QC_WEB === 'true'
 
 export const isSafeInternalPath = (path: unknown): path is string => {
   if (typeof path !== 'string') return false
-  if (!path.startsWith(DEEP_LINK_RULE.prefix)) return false
   if (path.includes('//') || path.includes(BACKSLASH)) return false
   if (controlRegex.test(path) || encodedRegex.test(path)) return false
+  // Query and hash are allowed by the rule, but the page must match the allowlist exactly.
   const pathOnly = path.split(/[?#]/)[0]
-  if (DEEP_LINK_RULE.contextOnly.includes(pathOnly as never)) return false
-  return !DEEP_LINK_RULE.notRestorable.includes(pathOnly as never)
+  if (DEEP_LINK_RULE.exact.includes(pathOnly as never)) return true
+  return channelDetailRegex.test(pathOnly)
 }
 
 // Storage can throw (quota, private mode, disabled). A failure here must never block navigation.

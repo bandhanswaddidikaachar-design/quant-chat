@@ -8,12 +8,17 @@ import {
 } from './DeepLinkRestore'
 
 // The web build sets VITE_QC_WEB; vitest runs without it, so the restore is checked as a no-op here.
-// isSafeInternalPath is pure, so it is tested directly.
+// isSafeInternalPath is pure, so it is tested directly. It is an allowlist: only the listed pages and a
+// numeric channel detail path are accepted. Everything else is rejected by default.
 describe('isSafeInternalPath', () => {
-  it.each(['/mobile/channels/12', '/mobile/my', '/mobile/Foo', '/mobile/message?x=1', '/mobile/chatRoom/chatMain#top'])(
-    'accepts %s',
-    (path) => expect(isSafeInternalPath(path)).toBe(true)
-  )
+  it.each([
+    '/mobile/my',
+    '/mobile/channels',
+    '/mobile/channels/12',
+    '/mobile/stories',
+    '/mobile/my?tab=1',
+    '/mobile/channels/12#top'
+  ])('accepts %s', (path) => expect(isSafeInternalPath(path)).toBe(true))
 
   it.each([
     ['external URL', 'https://evil.example/mobile/my'],
@@ -26,10 +31,22 @@ describe('isSafeInternalPath', () => {
     ['tab character', '/mobile/my\t'],
     ['DEL character', '/mobile/my\u007f'],
     ['backslash', '/mobile/my\\x'],
+    ['generic mobile page not on the list', '/mobile/Foo'],
+    ['friends page (sensitive, not allowlisted)', '/mobile/friends'],
+    ['chat room without an id', '/mobile/chatRoom/chatMain'],
+    ['chat room with an id (not allowlisted)', '/mobile/chatRoom/chatMain/123'],
+    ['settings page', '/mobile/mobileMy/settings'],
+    ['channel with a non-numeric id', '/mobile/channels/abc'],
+    ['channel with a deeper path', '/mobile/channels/12/posts'],
+    ['channel with an empty id', '/mobile/channels/'],
+    ['message list (context only)', '/mobile/message'],
+    ['home (context only)', '/mobile/home'],
     ['login page', '/mobile/login'],
     ['splash page', '/mobile/splashscreen'],
-    ['context-only chat (no room id)', '/mobile/chatRoom/chatMain'],
-    ['context-only message list', '/mobile/message'],
+    ['not a string', 42],
+    ['null', null],
+    ['empty', '']
+  ])('rejects %s', (_label, path) => expect(isSafeInternalPath(path)).toBe(false))
     ['not a string', 42],
     ['null', null],
     ['empty', '']
