@@ -1,10 +1,15 @@
-﻿import { type APIRequestContext, type Browser, expect, type Page, test } from '@playwright/test'
+﻿import { type APIRequestContext, type Browser, devices, expect, type Page, test } from '@playwright/test'
 
 /**
  * Wide window (1366x768): the web-only /web/split view shows the real chat list on the left and the open chat on
  * the right. Phone routes are covered by dm.spec.ts. Setup mirrors dm.spec.ts; nothing here is faked in the UI.
  */
-test.use({ viewport: { width: 1366, height: 768 }, isMobile: false, hasTouch: false })
+test.use({
+  ...devices['Desktop Chrome'],
+  viewport: { width: 1366, height: 768 },
+  isMobile: false,
+  hasTouch: false
+})
 
 const API = process.env.QC_API_URL ?? 'http://127.0.0.1:8787'
 const ADMIN = process.env.QC_ADMIN_TOKEN ?? ''
@@ -41,7 +46,12 @@ const befriend = async (request: APIRequestContext) => {
 const problems: string[] = []
 
 const openPage = async (browser: Browser, label: string): Promise<Page> => {
-  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } })
+  const context = await browser.newContext({
+    ...devices['Desktop Chrome'],
+    viewport: { width: 1366, height: 768 },
+    isMobile: false,
+    hasTouch: false
+  })
   const page = await context.newPage()
   page.on('console', (message) => {
     if (message.type() !== 'error') return
