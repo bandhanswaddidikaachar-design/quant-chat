@@ -167,7 +167,7 @@ test('owner shows group QR, another user enters it, previews, joins and sees the
   await expect(onScreen(o, 'Manage Group Members', true)).toBeVisible()
   await expect(onScreen(o, 'Group QR code', true)).toBeVisible()
   await onScreen(o, 'Group QR code', true).click()
-  await expect(o).toHaveURL(/\/mobile\/chatRoom\/groupQr/)
+  await expect(o).toHaveURL(/\/mobile\/mobileFriends\/groupQr/)
   const code = await readRenderedQr(o)
   // The decoded value is used once below and never printed or saved.
 
