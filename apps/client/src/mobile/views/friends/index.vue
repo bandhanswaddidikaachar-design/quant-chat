@@ -103,7 +103,6 @@
                               </span>
 
                               <div class="text leading-tight text-12px flex-y-center gap-4px flex-1 truncate">
-                                [
                                 <template v-if="isBotUser(item.uid)">{{ t('ui-mobile.friendsIndex.assistant') }}</template>
                                 <template v-else-if="getUserState(item.uid)">
                                   <img class="size-12px rounded-50%" :src="getUserState(item.uid)?.url" alt="" />
@@ -115,7 +114,6 @@
                                     dot />
                                   {{ item.activeStatus === OnlineEnum.ONLINE ? t('ui-mobile.friendsIndex.online') : t('ui-mobile.friendsIndex.offline') }}
                                 </template>
-                                ]
                               </div>
                             </n-flex>
                           </n-flex>
